@@ -321,6 +321,26 @@ test("contesto della domanda: si ferma al limite di caratteri ma i totali compre
   assert.match(t, /righe piu' vecchie non incluse/);
 });
 
+test("domanda troppo grande per il modello (413): riprova con meno righe, i totali restano", async () => {
+  const rr = Array.from({ length: 300 }, (_, i) => ({ id: "r" + i, data: "2026-11-" + String(1 + (i % 12)).padStart(2, "0"), cliente: "Cliente " + i,
+    stato: "completato", attivita: "x".repeat(150), rapportino_operai: [{ operaio_id: "u1", dalle: "08:00", alle: "09:00" }] }));
+  const db = dbFinto({ rpc: { nomi_utenti: [{ id: "u1", nome: "Anna" }] }, interventi: [], rapportini: rr });
+  const grande = () => new Response(JSON.stringify({ error: { code: "rate_limit_exceeded", message: "Request too large" } }), { status: 413 });
+  const g = groqFinto([grande, grande, { risposta: "300 rapportini.", dati_usati: ["TOTALI"], limiti: "" }]);
+  const r = await gestisci(richiesta({ azione: "domanda", domanda: "quanti rapportini?", dal: "2026-11-01", al: "2026-11-13" }), dipendenze({ db, groq: g }).d);
+  assert.equal(r.status, 200);
+  assert.equal((await corpo(r)).risposta, "300 rapportini.");
+  assert.equal(g.richieste.length, 3);
+  const lung = g.richieste.map((q) => JSON.stringify(q.body.messages).length);
+  assert.ok(lung[0] > lung[1] && lung[1] > lung[2], "ogni tentativo manda meno dati");
+  assert.match(JSON.stringify(g.richieste[2].body.messages), /TOTALI: interventi 0, rapportini 300/);
+  // sempre troppo grande: dopo 3 tentativi l'errore arriva all'utente
+  const g2 = groqFinto([grande]);
+  const r2 = await gestisci(richiesta({ azione: "domanda", domanda: "quanti?", dal: "2026-11-01", al: "2026-11-13" }), dipendenze({ db, groq: g2 }).d);
+  assert.equal(r2.status, 413);
+  assert.equal(g2.richieste.length, 3);
+});
+
 // ---------------------------------------------------------------- predittiva
 test("predittiva: con pochi dati nessuna previsione e nessuna chiamata al modello", async () => {
   const db = dbFinto({ rapportini: [{ id: "r1", data: "2026-10-01", cliente: "A", stato: "completato", firmatario: "X" }] });

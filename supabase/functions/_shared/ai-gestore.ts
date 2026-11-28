@@ -126,8 +126,20 @@ export async function rispondiDomanda(cfg: ConfigAI, db: DB, domanda: string, da
     return { risposta: "Nel periodo scelto non ci sono interventi o rapportini visibili al tuo account: non posso rispondere.", dati_usati: [] as string[], limiti: "", periodo,
       senzaModello: true, modello: "", token: 0 };
   }
-  const r = await chiediJson(cfg, { tipo: "testo", messaggi: promptDomanda(domanda, dal, al, contestoDomanda(interventi, rapportini, funzioneNome(nomi), oggi)),
-    maxToken: 1500, timeoutMs: 30000, valida: rispostaDomanda, fetchImpl });
+  // richiesta troppo grande per il limite del modello (es. token al minuto del piano Groq): riprova con meno righe
+  // (i TOTALI in testa al contesto restano completi)
+  const nome = funzioneNome(nomi);
+  let r: { dati: ReturnType<typeof rispostaDomanda>; modello: string; token: number } | null = null;
+  for (const max of [LIMITI.caratteriDati, 12000, 6000]) {
+    try {
+      r = await chiediJson(cfg, { tipo: "testo", messaggi: promptDomanda(domanda, dal, al, contestoDomanda(interventi, rapportini, nome, oggi, max)),
+        maxToken: 1500, timeoutMs: 30000, valida: rispostaDomanda, fetchImpl });
+      break;
+    } catch (e) {
+      if (!(e instanceof ErroreAI) || e.codice !== "troppo_grande" || max === 6000) throw e;
+    }
+  }
+  if (!r) throw new ErroreAI("Testo o immagini troppo grandi per l'assistente AI.", 413, "troppo_grande");
   return { ...r.dati, periodo, righe: { interventi: interventi.length, rapportini: rapportini.length }, modello: r.modello, token: r.token };
 }
 
