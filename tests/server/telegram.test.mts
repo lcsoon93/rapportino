@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { gestisci, segretoWebhook, type Dipendenze } from "../../supabase/functions/_shared/telegram-gestore.ts";
 import {
-  anteprima, bozzaVuota, cercaCliente, controlla, dataLavoro, datiSalvataggio, leggiPulsante, materialeNormale, risolviOre, validaRispostaAI,
+  anteprima, applicaModifiche, bozzaVuota, collegaIntervento, cercaCliente, controlla, dataLavoro, dataPredefinita, datiSalvataggio, leggiPulsante, materialeNormale, risolviOre, validaRispostaAI,
 } from "../../supabase/functions/_shared/telegram-logica.ts";
 
 const TOKEN = "123456:TOKEN_FINTO_non_reale";
@@ -236,7 +236,9 @@ test("5. dati mancanti: nessuna conferma possibile, elencati nell'anteprima; ore
   const a = ambiente({ ai: () => ({ modifiche: { attivita: "Pulizia filtri", ore: [{ tecnico: "", durata_minuti: 120 }] } }) });
   await manda(a, testo("pulizia filtri, 2 ore"));
   const t = ultimo(a);
-  assert.match(t, /Mancano:<\/b> cliente, data\./);
+  assert.match(t, /Mancano:<\/b> cliente\./);
+  assert.match(t, /Data:<\/b> 28\/11\/2026 <i>\(non detta: oggi\)<\/i>/, "data non detta: oggi, segnalato");
+  assert.equal(bozza(a).dati.data_auto, true);
   assert.match(t, /indica anche l'ora di inizio/);
   assert.ok(!pulsanti(a).some((p) => p.callback_data.startsWith("ok:")));
   // conferma forzata (pulsante vecchio o costruito a mano): rifiutata
@@ -782,4 +784,17 @@ test("intervento affidato: più interventi dello stesso cliente -> scelta obblig
   await manda(d, testo("1"));
   assert.equal(bozza(d).dati.intervento_id, I2);
   assert.equal(bozza(d).dati.data, OGGI, "data detta dal tecnico, non quella (futura) dell'intervento");
+});
+
+test("data non detta: oggi; la sostituiscono una data detta o quella (passata) dell'intervento", () => {
+  const b = dataPredefinita({ ...bozzaVuota(), cliente: "Rossi", cliente_stato: "confermato" }, OGGI);
+  assert.equal(b.data, OGGI); assert.equal(b.data_auto, true);
+  assert.deepEqual(dataPredefinita({ ...bozzaVuota(), data: "2026-11-20" }, OGGI).data, "2026-11-20", "data detta: invariata");
+  const detta = applicaModifiche(b, { data: "2026-11-27" }).bozza;
+  assert.equal(detta.data, "2026-11-27"); assert.equal(detta.data_auto, false);
+  const I = { id: "i1", data: "2026-11-25", cliente: "Rossi", stato: "pianificato" };
+  const c = collegaIntervento(b, I, OGGI);
+  assert.equal(c.data, "2026-11-25", "data messa dal bot: vale quella dell'intervento"); assert.equal(c.data_auto, false);
+  assert.equal(collegaIntervento(detta, I, OGGI).data, "2026-11-27", "data detta dal tecnico: resta");
+  assert.equal(collegaIntervento(b, { ...I, data: "2026-12-01" }, OGGI).data, OGGI, "intervento futuro: resta oggi");
 });

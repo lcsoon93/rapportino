@@ -25,6 +25,8 @@ export type Bozza = {
   // collegamento trovato dal bot (cliente del messaggio = cliente di un intervento affidato al tecnico):
   // si puo' togliere con «Non è questo». Proposti: piu' interventi possibili, da scegliere. Esclusi: scartati dal tecnico.
   intervento_auto: boolean; interventi_proposti: { id: string; etichetta: string }[]; interventi_esclusi: string[];
+  // data non detta dal tecnico: messa a oggi dal bot (mostrato nell'anteprima, si corregge a parole)
+  data_auto: boolean;
 };
 export type Tecnico = { id: string; nome: string; username: string; attivo?: boolean };
 export type ClienteAnagrafica = { id: string; nome: string; indirizzo?: string; telefono?: string; archiviato?: boolean };
@@ -32,8 +34,10 @@ export type ClienteAnagrafica = { id: string; nome: string; indirizzo?: string; 
 export const bozzaVuota = (): Bozza => ({
   cliente: "", cliente_id: null, indirizzo: "", telefono: "", cliente_stato: "", candidati: [],
   data: "", attivita: "", tipologia: "", esito: "", note: "", materiali: [], ore: [],
-  intervento_id: null, intervento: "", intervento_auto: false, interventi_proposti: [], interventi_esclusi: [],
+  intervento_id: null, intervento: "", intervento_auto: false, interventi_proposti: [], interventi_esclusi: [], data_auto: false,
 });
+// data non detta: oggi (come nell'app, dove il rapportino nuovo ha la data del giorno)
+export const dataPredefinita = (b: Bozza, oggi: string): Bozza => b.data ? b : { ...b, data: oggi, data_auto: true };
 
 const testo = (v: unknown, max: number) => String(v ?? "").split(String.fromCharCode(0)).join("").replace(/\s+$/g, "").replace(/^\s+/g, "").slice(0, max);
 const riga = (v: unknown, max: number) => testo(v, max).replace(/\s+/g, " ");
@@ -160,7 +164,10 @@ export function applicaModifiche(b: Bozza, mod: RispostaAI["modifiche"]): { bozz
       if (b.intervento_id) { Object.assign(n, scollegaIntervento(n)); tolto = true; }
       clienteCambiato = true; n.cliente = String(v); n.cliente_id = null; n.cliente_stato = ""; n.candidati = []; n.telefono = "";
       n.interventi_proposti = [];
-    } else (n as Record<string, unknown>)[k] = v;
+    } else {
+      (n as Record<string, unknown>)[k] = v;
+      if (k === "data") n.data_auto = false;
+    }
   }
   if (tolto && !Object.prototype.hasOwnProperty.call(mod, "indirizzo")) n.indirizzo = "";
   return { bozza: n, clienteCambiato };
@@ -266,7 +273,7 @@ export function anteprima(b: Bozza, versione: number, tecnici: Tecnico[], propri
     : b.interventi_proposti.length ? "<i>da scegliere</i>" : "lavoro fuori programma (non in agenda)"));
   campo("Cliente", b.cliente ? b.cliente + (b.cliente_stato === "confermato" ? (b.cliente_id ? " (anagrafica)" : " (non in anagrafica)") : " (da confermare)") : "");
   if (b.indirizzo) campo("Luogo", b.indirizzo);
-  campo("Data", dataIt(b.data));
+  r.push("<b>Data:</b> " + (b.data ? html(dataIt(b.data)) + (b.data_auto ? " <i>(non detta: oggi)</i>" : "") : "<i>mancante</i>"));
   if (b.tipologia) campo("Tipologia", b.tipologia);
   campo("Descrizione", b.attivita);
   r.push("<b>Ore:</b> " + (c.righe.length ? html(c.righe.map((x) => x.nome + (x.dalle ? " " + x.dalle + "–" + x.alle : " (orario da indicare)")).join("; ")) +
@@ -472,7 +479,8 @@ export function collegaIntervento(b: Bozza, i: RigaIntervento, oggi: string): Bo
     ...b, intervento_id: i.id, intervento: etichettaIntervento(i), intervento_auto: true, interventi_proposti: [],
     cliente: i.cliente || b.cliente, cliente_id: i.cliente_id || b.cliente_id, indirizzo: i.indirizzo || b.indirizzo, telefono: i.telefono || b.telefono,
     cliente_stato: "confermato", candidati: [], tipologia: b.tipologia || i.tipologia || "",
-    data: b.data || (i.data && i.data <= oggi ? i.data : ""),
+    // data detta dal tecnico; se non detta (o messa a oggi dal bot) quella dell'intervento, se gia' passata
+    ...(b.data && !b.data_auto ? {} : i.data && i.data <= oggi ? { data: i.data, data_auto: false } : {}),
   };
 }
 // nessuno -> invariata; uno -> collegata; piu' di uno -> da scegliere (al massimo 5)

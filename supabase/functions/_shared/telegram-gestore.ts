@@ -16,7 +16,7 @@ import { type ConfigAI, ErroreAI, chiediJson, configurazione, trascriviAudio, MA
 import { rispondiDomanda } from "./ai-gestore.ts";
 import {
   type Bozza, MAX_DURATA_VOCALE_S, MAX_TESTO_MESSAGGIO, SCADENZA_BOZZA_ORE, type Tastiera, type Tecnico, anteprima, applicaModifiche,
-  bozzaVuota, cercaCliente, clienteLibero, collegaCliente, controlla, datiSalvataggio, html, leggiPulsante, promptBozza, scegliCandidato,
+  bozzaVuota, dataPredefinita, cercaCliente, clienteLibero, collegaCliente, controlla, datiSalvataggio, html, leggiPulsante, promptBozza, scegliCandidato,
   validaRispostaAI, ELENCO_MAX, type RigaElenco, confermaEliminazioneTesto, elencoTesto, filtroElenco, leggiPulsanteElenco, richiestaElenco,
   type RigaIntervento, bozzaDaIntervento, elencoInterventiTesto, filtroInterventi, richiestaInterventi, COMANDI_MENU,
   collegaIntervento, interventiDelCliente, propostaIntervento, scollegaIntervento,
@@ -184,6 +184,7 @@ async function leggiBozza(x: Contesto): Promise<{ riga: RigaBozza | null; scadut
 const scadenza = (x: Contesto) => new Date(x.adesso + SCADENZA_BOZZA_ORE * 3600 * 1000).toISOString();
 // salva la bozza (nuova o modifica con controllo di versione). null = cambiata nel frattempo.
 async function scriviBozza(x: Contesto, riga: RigaBozza | null, dati: Bozza): Promise<RigaBozza | null> {
+  dati = dataPredefinita(dati, x.oggi);
   const ora = new Date(x.adesso).toISOString();
   if (!riga) {
     const { data, error } = await x.d.admin.from("telegram_bozze")
