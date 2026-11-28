@@ -128,6 +128,9 @@ type Contesto = {
 };
 
 // ---------------------------------------------------------------- Telegram Bot API
+// comandi del pulsante «Menu» già registrati da questa istanza della funzione
+let menuRegistrato = false;
+
 async function tg(x: Contesto, metodo: string, corpo: Record<string, unknown>): Promise<Record<string, unknown> | null> {
   const f = x.d.fetchImpl || fetch;
   const ctl = new AbortController();
@@ -550,12 +553,16 @@ export async function gestisci(req: Request, d: Dipendenze): Promise<Response> {
       else if (msg) {
         const t = typeof msg.text === "string" ? msg.text.trim() : "";
         const vocale = (msg.voice || msg.audio) as Record<string, unknown> | undefined;
-        if (/^\/start\b/i.test(t)) {
-          // registra il pulsante «Menu» con i comandi (anche senza passare dall'app)
-          await tg(x, "setMyCommands", { commands: COMANDI_MENU, scope: { type: "chat", chat_id: x.chat } });
-          await tg(x, "setChatMenuButton", { chat_id: x.chat, menu_button: { type: "commands" } });
-          await invia(x, AIUTO);
-        } else if (/^\/(aiuto|help)\b/i.test(t)) await invia(x, AIUTO);
+        const start = /^\/start\b/i.test(t);
+        // pulsante «Menu» con i comandi: registrato con /start e al primo messaggio dopo ogni avvio della funzione,
+        // così torna da solo se Telegram lo perde (es. comandi cancellati o cambiati da BotFather)
+        if (start || !menuRegistrato) {
+          const m = await tg(x, "setMyCommands", { commands: COMANDI_MENU, scope: { type: "chat", chat_id: x.chat } });
+          const b = await tg(x, "setChatMenuButton", { chat_id: x.chat, menu_button: { type: "commands" } });
+          menuRegistrato = m !== null && b !== null;
+          log(d, { evento: "menu_comandi", esito: menuRegistrato ? "ok" : "errore" });
+        }
+        if (start) await invia(x, AIUTO); else if (/^\/(aiuto|help)\b/i.test(t)) await invia(x, AIUTO);
         else if (/^\/annulla\b/i.test(t)) {
           const { riga } = await leggiBozza(x);
           if (riga) await d.admin.from("telegram_bozze").delete().eq("chat_id", x.chat).eq("versione", riga.versione);

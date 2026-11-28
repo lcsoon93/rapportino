@@ -40,6 +40,10 @@ compare in Rapportini, nella scheda del cliente, nei PDF e nelle statistiche com
 - **Domande**: scritte o a voce («quante ore ho fatto questa settimana?», «quando sono stato da Rossi?»,
   «che materiali ho usato a ottobre?»). Risponde lo stesso assistente dati dell'app, sui dati che l'utente
   collegato vede (RLS), nel periodo detto (predefinito: ultimi 90 giorni; massimo 12 mesi). La bozza non cambia.
+  Se i dati del periodo sono troppi per il modello (limite di Groq), riprova da solo con le righe più recenti
+  (i totali restano completi).
+- **Pulsante Menu**: i comandi si registrano con `/start`, quando colleghi il bot dall'app e al primo messaggio
+  dopo ogni avvio della funzione: se il pulsante sparisce, torna da solo al messaggio successivo.
 - **Vocali**: Telegram li salva come `.oga`, formato che Groq rifiuta per estensione: il bot li invia come
   `.ogg` (stesso contenuto OGG/Opus).
 - **Eliminazione**: dall'elenco, pulsante 🗑 e numero → riepilogo → «Sì, elimina». Vale la regola dell'app

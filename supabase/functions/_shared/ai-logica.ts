@@ -303,7 +303,7 @@ export function rigaInterventoTesto(i: RigaIntervento, nome: (id: string) => str
     op ? "operai: " + op : "nessun operaio", i.descrizione ? "richiesta: " + corto(i.descrizione, 140) : ""].filter(Boolean).join(" | ");
 }
 // totali esatti (il modello non deve ricalcolarli) + righe fino al limite di caratteri
-export function contestoDomanda(interventi: RigaIntervento[], rapportini: RigaRapportino[], nome: (id: string) => string, oggi: string): string {
+export function contestoDomanda(interventi: RigaIntervento[], rapportini: RigaRapportino[], nome: (id: string) => string, oggi: string, maxCaratteri = LIMITI.caratteriDati): string {
   const perCliente = new Map<string, { nome: string; n: number; min: number }>();
   const perOperaio = new Map<string, number>();
   const perMese = new Map<string, number>();
@@ -338,7 +338,7 @@ export function contestoDomanda(interventi: RigaIntervento[], rapportini: RigaRa
   let out = testa + "\nRIGHE (piu' recenti prima):";
   let incluse = 0;
   for (const r of righe) {
-    if (out.length + r.t.length + 1 > LIMITI.caratteriDati) break;
+    if (out.length + r.t.length + 1 > maxCaratteri) break;
     out += "\n" + r.t; incluse++;
   }
   if (incluse < righe.length) out += "\n(" + (righe.length - incluse) + " righe piu' vecchie non incluse: i TOTALI le comprendono)";
