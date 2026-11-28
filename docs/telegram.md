@@ -12,8 +12,10 @@ compare in Rapportini, nella scheda del cliente, nei PDF e nelle statistiche com
   AI esistente (Groq, stesso client `_shared/groq.ts` dell'assistente) che restituisce solo i campi detti →
   controllo dei dati sul server → anteprima con i pulsanti **Conferma e crea rapportino**, **Modifica**, **Annulla**.
 - **Cliente**: cercato nell'anagrafica. Un solo cliente con quel nome → collegato. Omonimi o nomi simili →
-  il bot chiede quale (pulsanti o numero) oppure «usa senza anagrafica». Senza cliente confermato,
-  data e descrizione non c'è il pulsante di conferma.
+  il bot chiede quale (pulsanti o numero) oppure «usa senza anagrafica». Senza cliente confermato
+  e descrizione non c'è il pulsante di conferma.
+- **Data**: quella detta («oggi», «ieri», «lunedì»…). Non detta → oggi, segnato nell'anteprima «(non detta: oggi)»;
+  se il lavoro si collega a un intervento già passato vale la data dell'intervento. Si corregge a parole.
 - **Ore**: per tecnico, «dalle–alle» (anche «dalle 8, 3 ore»). Tecnico non detto = utente collegato al bot.
   Solo gli operai che lavorano sul campo (come nell'app). Ore non indicate: il rapportino si può creare
   senza orari (come nell'app).
