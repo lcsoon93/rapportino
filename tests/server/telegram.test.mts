@@ -25,7 +25,7 @@ const TECNICI = [{ id: LUCA, username: "luca", nome: "Luca Admin", attivo: true 
 // ---------------------------------------------------------------- database finto (sottoinsieme di PostgREST)
 type Riga = Record<string, unknown>;
 function tabelle() { return { telegram_aggiornamenti: [] as Riga[], telegram_bozze: [] as Riga[], profili: [{ id: LUCA, username: "Luca", attivo: true, ruolo: "admin" }] as Riga[], clienti: CLIENTI as Riga[] }; }
-function dbFinto(t: Record<string, Riga[]>, opz: { erroreScrittura?: boolean; eliminaVieta?: boolean } = {}) {
+function dbFinto(t: Record<string, Riga[]>, opz: { erroreScrittura?: boolean; eliminaVieta?: boolean; vietaTabella?: string } = {}) {
   return {
     from(nome: string) {
       const filtri: ((r: Riga) => boolean)[] = [];
@@ -58,12 +58,15 @@ function dbFinto(t: Record<string, Riga[]>, opz: { erroreScrittura?: boolean; el
           const scelte = righe.filter((r) => filtri.every((f) => f(r)));
           if (op === "insert") {
             if (opz.erroreScrittura) return { data: null, error: { code: "XX000", message: "errore" } };
-            const chiave = nome === "telegram_aggiornamenti" ? "update_id" : "chat_id";
-            if (righe.some((r) => r[chiave] === valori![chiave])) return { data: null, error: { code: "23505", message: "duplicate key" } };
-            const nuova = { stato: nome === "telegram_aggiornamenti" ? "in_corso" : "aperta", versione: 1, rapportino_id: crypto.randomUUID(),
-              ricevuto_il: new Date().toISOString(), aggiornato_il: new Date().toISOString(), ...valori };
-            righe.push(nuova);
-            return { data: singolo ? nuova : [nuova], error: null };
+            const lista = (Array.isArray(valori) ? valori : [valori]) as Riga[];
+            const uguale = (r: Riga, v: Riga) => nome === "telegram_aggiornamenti" ? r.update_id === v.update_id : nome === "telegram_bozze" ? r.chat_id === v.chat_id
+              : nome === "intervento_operai" ? r.intervento_id === v.intervento_id && r.operaio_id === v.operaio_id : v.id != null && r.id === v.id;
+            if (lista.some((v) => righe.some((r) => uguale(r, v)))) return { data: null, error: { code: "23505", message: "duplicate key" } };
+            if (opz.vietaTabella === nome) return { data: null, error: { code: "42501", message: "new row violates row-level security policy" } };
+            const nuove = lista.map((v) => nome.startsWith("telegram_") ? { stato: nome === "telegram_aggiornamenti" ? "in_corso" : "aperta", versione: 1, rapportino_id: crypto.randomUUID(),
+              ricevuto_il: new Date().toISOString(), aggiornato_il: new Date().toISOString(), ...v } : { ...v });
+            righe.push(...nuove);
+            return { data: singolo ? nuove[0] : nuove, error: null };
           }
           if (op === "update") { scelte.forEach((r) => Object.assign(r, valori)); return { data: singolo ? scelte[0] ?? null : scelte, error: null }; }
           if (op === "delete") {
@@ -83,7 +86,7 @@ function dbFinto(t: Record<string, Riga[]>, opz: { erroreScrittura?: boolean; el
 // ---------------------------------------------------------------- Telegram e Groq finti
 type Ambiente = ReturnType<typeof ambiente>;
 function ambiente(opz: { ai?: (msg: string, bozza: unknown) => unknown; aiErrore?: number; trascrizione?: string; salvaErrore?: boolean; erroreScrittura?: boolean;
-  rapportini?: Riga[]; allegati?: Riga[]; eliminaVieta?: boolean; interventi?: Riga[] } = {}) {
+  rapportini?: Riga[]; allegati?: Riga[]; eliminaVieta?: boolean; interventi?: Riga[]; ruolo?: string; vietaTabella?: string } = {}) {
   const t = tabelle();
   const inviati: { metodo: string; corpo: Record<string, unknown> }[] = [];
   const salvati: Record<string, unknown>[] = [];
@@ -91,7 +94,9 @@ function ambiente(opz: { ai?: (msg: string, bozza: unknown) => unknown; aiErrore
   const richiesteAI: unknown[] = [];
   let sessioniAperte = 0, sessioniChiuse = 0, webhook = "";
   const nomiAudio: string[] = [], domande: string[] = [];
-  const sessDB: Record<string, Riga[]> = { clienti: CLIENTI as Riga[], rapportini: opz.rapportini || [], allegati: opz.allegati || [], interventi: opz.interventi || [] };
+  const sessDB: Record<string, Riga[]> = { clienti: CLIENTI as Riga[], rapportini: opz.rapportini || [], allegati: opz.allegati || [], interventi: opz.interventi || [], intervento_operai: [] };
+  if (opz.ruolo) (t.profili[0] as Riga).ruolo = opz.ruolo;
+  let notifiche = 0;
   (t as Record<string, Riga[]>).rapportini = sessDB.rapportini;          // service_role vede la stessa tabella
   const fotoRimosse: string[] = [];
   const fetchImpl = (async (url: string | URL, init?: RequestInit) => {
@@ -132,9 +137,9 @@ function ambiente(opz: { ai?: (msg: string, bozza: unknown) => unknown; aiErrore
     sessione: async (id) => {
       assert.equal(id, LUCA, "sessione dell'utente collegato al bot");
       sessioniAperte++;
-      const db = dbFinto(sessDB, { eliminaVieta: opz.eliminaVieta });
+      const db = dbFinto(sessDB, { eliminaVieta: opz.eliminaVieta, vietaTabella: opz.vietaTabella });
       return {
-        profiloId: id, chiudi: async () => { sessioniChiuse++; },
+        profiloId: id, chiudi: async () => { sessioniChiuse++; }, notifiche: async () => { notifiche++; },
         db: { from: db.from, rpc: async (f: string, a?: Record<string, unknown>) => {
           if (f === "operai_attivi") return { data: TECNICI, error: null };
           if (f === "salva_rapportino") {
@@ -152,7 +157,7 @@ function ambiente(opz: { ai?: (msg: string, bozza: unknown) => unknown; aiErrore
     },
   };
   d.rimuoviFoto = async (p) => { fotoRimosse.push(...p); };
-  return { t, d, inviati, salvati, log, richiesteAI, sessioni: () => [sessioniAperte, sessioniChiuse], sessDB, fotoRimosse, nomiAudio, domande };
+  return { t, d, inviati, salvati, log, richiesteAI, sessioni: () => [sessioniAperte, sessioniChiuse], sessDB, fotoRimosse, nomiAudio, domande, notifiche: () => notifiche };
 }
 let prossimo = 1000;
 const req = (corpo: unknown, segreto = SEGRETO) => new Request("https://x.supabase.co/functions/v1/telegram", {
@@ -636,7 +641,7 @@ test("menu dei comandi: registrato con /start (questa chat) e con «Collega il b
   const a = ambiente();
   await manda(a, testo("/start"));
   const cmd = a.inviati.find((x) => x.metodo === "setMyCommands")!.corpo;
-  assert.deepEqual((cmd.commands as { command: string }[]).map((c) => c.command), ["interventi", "rapportini", "bozza", "annulla", "aiuto"]);
+  assert.deepEqual((cmd.commands as { command: string }[]).map((c) => c.command), ["programma", "interventi", "rapportini", "bozza", "annulla", "aiuto"]);
   assert.ok((cmd.commands as { command: string }[]).every((c) => /^[a-z0-9_]{1,32}$/.test(c.command)));
   assert.deepEqual(cmd.scope, { type: "chat", chat_id: +UTENTE });
   assert.deepEqual(a.inviati.find((x) => x.metodo === "setChatMenuButton")!.corpo, { chat_id: +UTENTE, menu_button: { type: "commands" } });
@@ -797,4 +802,87 @@ test("data non detta: oggi; la sostituiscono una data detta o quella (passata) d
   assert.equal(c.data, "2026-11-25", "data messa dal bot: vale quella dell'intervento"); assert.equal(c.data_auto, false);
   assert.equal(collegaIntervento(detta, I, OGGI).data, "2026-11-27", "data detta dal tecnico: resta");
   assert.equal(collegaIntervento(b, { ...I, data: "2026-12-01" }, OGGI).data, OGGI, "intervento futuro: resta oggi");
+});
+
+// ---------------------------------------------------------------- intervento da programmare
+const PROGRAMMA = { programma: true, modifiche: { cliente: "Condominio Aurora", data: "2026-12-03", ora: "9:00", attivita: "Verificare perdita caldaia", operai: ["Mario"], priorita: "Urgente",
+  materiali: [{ a: "tubo", q: "1" }] } };
+test("intervento da programmare: dal messaggio, anteprima, conferma -> interventi + assegnazione + notifiche, nessun doppione", async () => {
+  const a = ambiente({ ai: (_m, b) => (b ? { modifiche: { ora: "10:30" } } : PROGRAMMA) });
+  await manda(a, testo("programma giovedì alle 9 al condominio aurora, perdita caldaia, urgente, assegnalo a Mario"));
+  let t = ultimo(a);
+  for (const s of ["Nuovo intervento da programmare", "Condominio Aurora (anagrafica)", "Via Aurora 5", "giovedì 03/12/2026", "<b>Ora:</b> 09:00",
+    "Verificare perdita caldaia", "<b>Priorità:</b> urgente", "<b>Assegnato a:</b> Mario Bianchi"])
+    assert.ok(t.includes(s), "manca: " + s + "\n" + t);
+  assert.equal(bozza(a).dati.modo, "intervento");
+  assert.deepEqual(bozza(a).dati.materiali, [], "niente materiali in un intervento da programmare");
+  assert.deepEqual(pulsanti(a).map((p) => p.callback_data), ["ok:1", "mod:1", "no:1"]);
+  assert.equal((a.richiesteAI[0] as Record<string, unknown>).bozza_attuale, null);
+  // correzione (la bozza arriva all'AI con modo "intervento")
+  await manda(a, testo("anzi alle 10 e mezza"));
+  assert.equal((a.richiesteAI[1] as { bozza_attuale: Riga }).bozza_attuale.modo, "intervento");
+  assert.match(ultimo(a), /<b>Ora:<\/b> 10:30/);
+  const id = bozza(a).rapportino_id;
+  await manda(a, tocco("ok:2"));
+  assert.match(ultimo(a), /Intervento programmato[\s\S]*giovedì 03\/12\/2026 alle 10:30[\s\S]*Assegnato a: Mario Bianchi/);
+  assert.deepEqual(a.sessDB.interventi, [{ id, data: "2026-12-03", ora: "10:30", cliente: "Condominio Aurora", indirizzo: "Via Aurora 5", cliente_id: "c3", telefono: "02",
+    descrizione: "Verificare perdita caldaia", priorita: "urgente", tipologia: "" }]);
+  assert.deepEqual(a.sessDB.intervento_operai, [{ intervento_id: id, operaio_id: MARIO }]);
+  assert.equal(a.notifiche(), 1, "notifiche in coda inviate");
+  assert.equal(a.t.telegram_bozze.length, 0);
+  assert.equal(a.salvati.length, 0, "nessun rapportino");
+  // conferma ripetuta (pulsante vecchio): niente doppioni
+  await manda(a, tocco("ok:2"));
+  assert.equal(a.sessDB.interventi.length, 1);
+});
+
+test("intervento da programmare: /programma, operaio predefinito (io), dati mancanti, solo chi pianifica, data passata rifiutata", async () => {
+  const a = ambiente({ ai: () => ({ modifiche: { cliente: "Bianchi Impianti Srl", data: "2026-12-01", attivita: "Sopralluogo" } }) });
+  await manda(a, testo("/programma"));
+  let t = ultimo(a);
+  assert.match(t, /Nuovo intervento: scrivimi/);
+  assert.match(t, /Mancano:<\/b> cliente, giorno, cosa c'è da fare/);
+  assert.match(t, /Assegnato a:<\/b> Luca Admin <i>\(predefinito: tu\)<\/i>/);
+  assert.ok(!pulsanti(a).some((p) => p.callback_data.startsWith("ok:")));
+  await manda(a, testo("da bianchi martedì, sopralluogo"));
+  t = ultimo(a);
+  assert.match(t, /martedì 01\/12\/2026/);
+  assert.match(t, /Ora:<\/b> <i>non indicata<\/i>/);
+  assert.ok(!/non detta: oggi/.test(t), "la data di un intervento non si inventa");
+  await manda(a, tocco("ok:2"));
+  assert.deepEqual(a.sessDB.intervento_operai.map((o) => o.operaio_id), [LUCA]);
+  assert.equal(a.sessDB.interventi[0].ora, null);
+  // /programma con il lavoro nello stesso messaggio
+  const b = ambiente({ ai: () => ({ modifiche: { cliente: "Mario Rossi", data: "2026-12-02", attivita: "Caldaia", operai: ["Zorro"] } }) });
+  await manda(b, testo("/programma Rossi mercoledì caldaia, a Zorro"));
+  assert.match(ultimo(b), /Quale cliente/);
+  assert.match(ultimo(b), /Operaio «Zorro» non trovato/);
+  // operaio (non pianifica): rifiutato senza bozza
+  const c = ambiente({ ruolo: "worker", ai: () => PROGRAMMA });
+  await manda(c, testo("programma giovedì da aurora"));
+  assert.match(ultimo(c), /solo l'amministratore o l'azienda/);
+  assert.equal(c.t.telegram_bozze.length, 0);
+  await manda(c, testo("/programma"));
+  assert.match(ultimo(c), /solo l'amministratore o l'azienda/);
+  // con una bozza di rapportino in corso non si mescolano
+  const d = ambiente({ ai: (m) => (m === "lavoro" ? LAVORO : PROGRAMMA) });
+  await manda(d, testo("lavoro"));
+  await manda(d, testo("programma giovedì"));
+  assert.match(ultimo(d), /Hai già una bozza di rapportino in corso/);
+  assert.equal(bozza(d).dati.modo, "rapportino");
+  // date: futura ammessa per l'intervento, passata da oltre una settimana no
+  assert.equal(validaRispostaAI({ programma: true, modifiche: { data: "2026-12-20" } }, OGGI).modifiche.data, "2026-12-20");
+  assert.match(validaRispostaAI({ modifiche: { data: "2026-11-01" } }, OGGI, "intervento").problemi.join(), /passata/);
+  assert.match(validaRispostaAI({ modifiche: { data: "2026-12-20" } }, OGGI).problemi.join(), /futuro/, "rapportino: futuro no");
+});
+
+test("intervento da programmare: creazione rifiutata dal database -> bozza conservata, nessuna assegnazione", async () => {
+  const a = ambiente({ vietaTabella: "interventi", ai: () => PROGRAMMA });
+  await manda(a, testo("programma"));
+  await manda(a, tocco("ok:1"));
+  assert.match(ultimo(a), /Intervento NON creato: il tuo utente non ha il permesso/);
+  assert.equal(bozza(a).dati.modo, "intervento");
+  assert.equal(bozza(a).stato, "aperta");
+  assert.equal(a.sessDB.intervento_operai.length, 0);
+  assert.equal(a.notifiche(), 0);
 });

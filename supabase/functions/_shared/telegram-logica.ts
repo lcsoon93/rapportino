@@ -27,6 +27,9 @@ export type Bozza = {
   intervento_auto: boolean; interventi_proposti: { id: string; etichetta: string }[]; interventi_esclusi: string[];
   // data non detta dal tecnico: messa a oggi dal bot (mostrato nell'anteprima, si corregge a parole)
   data_auto: boolean;
+  // "rapportino" = lavoro fatto; "intervento" = lavoro da programmare (tabella interventi, come nell'Agenda dell'app).
+  // Solo per l'intervento: ora, priorita' e operai a cui assegnarlo (nomi come detti; vuoto = il tecnico stesso).
+  modo: "rapportino" | "intervento"; ora: string; priorita: string; operai: string[];
 };
 export type Tecnico = { id: string; nome: string; username: string; attivo?: boolean };
 export type ClienteAnagrafica = { id: string; nome: string; indirizzo?: string; telefono?: string; archiviato?: boolean };
@@ -35,7 +38,15 @@ export const bozzaVuota = (): Bozza => ({
   cliente: "", cliente_id: null, indirizzo: "", telefono: "", cliente_stato: "", candidati: [],
   data: "", attivita: "", tipologia: "", esito: "", note: "", materiali: [], ore: [],
   intervento_id: null, intervento: "", intervento_auto: false, interventi_proposti: [], interventi_esclusi: [], data_auto: false,
+  modo: "rapportino", ora: "", priorita: "", operai: [],
 });
+export const bozzaInterventoVuota = (): Bozza => ({ ...bozzaVuota(), modo: "intervento" });
+export const PRIORITA = ["bassa", "normale", "alta", "urgente"];
+// campi che il messaggio puo' cambiare, per tipo di bozza
+const CAMPI_MODO: Record<Bozza["modo"], string[]> = {
+  rapportino: ["cliente", "indirizzo", "data", "attivita", "tipologia", "esito", "note", "materiali", "ore"],
+  intervento: ["cliente", "indirizzo", "data", "attivita", "tipologia", "ora", "priorita", "operai"],
+};
 // data non detta: oggi (come nell'app, dove il rapportino nuovo ha la data del giorno)
 export const dataPredefinita = (b: Bozza, oggi: string): Bozza => b.data ? b : { ...b, data: oggi, data_auto: true };
 
@@ -63,12 +74,24 @@ export function dataLavoro(v: unknown, oggi: string): { data: string; problema: 
   if (giorni(s, oggi) > 730) return { data: "", problema: "la data è più vecchia di due anni" };
   return { data: s, problema: "" };
 }
+// data di un intervento da programmare: valida, da 7 giorni fa a un anno avanti
+export function dataIntervento(v: unknown, oggi: string): { data: string; problema: string } {
+  const s = String(v ?? "").trim();
+  if (!s) return { data: "", problema: "" };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || Number.isNaN(Date.parse(s + "T12:00:00Z")) || new Date(s + "T12:00:00Z").toISOString().slice(0, 10) !== s)
+    return { data: "", problema: "data non valida" };
+  if (giorni(s, oggi) > 7) return { data: "", problema: "la data è passata da più di una settimana" };
+  if (giorni(oggi, s) > 366) return { data: "", problema: "la data è oltre un anno" };
+  return { data: s, problema: "" };
+}
 
 // ---------------------------------------------------------------- risposta dell'AI
 export type RispostaAI = {
   modifiche: Partial<Bozza> & { ore?: OraBozza[]; materiali?: Materiale[] }; annulla: boolean; fuoriTema: boolean; problemi: string[];
   // domanda sui dati (ore, interventi, rapportini, clienti...) con il periodo a cui si riferisce; aiuto = come si usa il bot
   domanda: { testo: string; dal: string; al: string } | null; aiuto: boolean;
+  // il tecnico chiede di programmare un lavoro futuro (nuovo intervento in agenda)
+  programma: boolean;
 };
 // periodo di una domanda: date valide, al massimo 12 mesi, predefinito gli ultimi 90 giorni fino a oggi
 export function periodoDomanda(dal: unknown, al: unknown, oggi: string): { dal: string; al: string } {
@@ -103,7 +126,9 @@ export function materialeNormale(a: string, q: string): Materiale {
 }
 // Valida la risposta del modello: solo campi noti, tipi e limiti controllati. I campi non validi
 // vengono scartati (e segnalati), mai "aggiustati" inventando valori.
-export function validaRispostaAI(o: Record<string, unknown>, oggi: string): RispostaAI {
+export function validaRispostaAI(o: Record<string, unknown>, oggi: string, modoAttuale: Bozza["modo"] = "rapportino"): RispostaAI {
+  const programma = o.programma === true;
+  const intervento = programma || modoAttuale === "intervento";
   const m = (o.modifiche && typeof o.modifiche === "object" && !Array.isArray(o.modifiche)) ? o.modifiche as Record<string, unknown> : {};
   const out: RispostaAI["modifiche"] = {};
   const problemi: string[] = [];
@@ -111,8 +136,20 @@ export function validaRispostaAI(o: Record<string, unknown>, oggi: string): Risp
   if (has("cliente")) out.cliente = riga(m.cliente, 200);
   if (has("indirizzo")) out.indirizzo = riga(m.indirizzo, 300);
   if (has("data")) {
-    const d = dataLavoro(m.data, oggi);
+    const d = intervento ? dataIntervento(m.data, oggi) : dataLavoro(m.data, oggi);
     if (d.problema) problemi.push("Data: " + d.problema + "."); else out.data = d.data;
+  }
+  if (has("ora")) {
+    const h = oraValida(m.ora);
+    if (h || !String(m.ora).trim()) out.ora = h; else problemi.push("Ora non valida (usa HH:MM).");
+  }
+  if (has("priorita")) {
+    const pr = PRIORITA.find((x) => x === norma(m.priorita));
+    if (pr) out.priorita = pr; else if (String(m.priorita).trim()) problemi.push("Priorità non riconosciuta.");
+  }
+  if (has("operai")) {
+    if (!Array.isArray(m.operai)) problemi.push("Operai non validi.");
+    else out.operai = m.operai.slice(0, 10).map((x) => riga(x, 100)).filter(Boolean);
   }
   if (has("attivita")) out.attivita = testo(m.attivita, 4000);
   if (has("tipologia")) out.tipologia = riga(m.tipologia, 100);
@@ -148,7 +185,7 @@ export function validaRispostaAI(o: Record<string, unknown>, oggi: string): Risp
   let domanda: RispostaAI["domanda"] = null;
   const dq = (o.domanda && typeof o.domanda === "object" && !Array.isArray(o.domanda)) ? o.domanda as Record<string, unknown> : null;
   if (dq && riga(dq.testo, 500)) domanda = { testo: riga(dq.testo, 500), ...periodoDomanda(dq.dal, dq.al, oggi) };
-  return { modifiche: out, annulla: o.annulla === true, fuoriTema: o.fuori_tema === true, problemi, domanda, aiuto: o.aiuto === true };
+  return { modifiche: out, annulla: o.annulla === true, fuoriTema: o.fuori_tema === true, problemi, domanda, aiuto: o.aiuto === true, programma };
 }
 
 export function applicaModifiche(b: Bozza, mod: RispostaAI["modifiche"]): { bozza: Bozza; clienteCambiato: boolean } {
@@ -156,6 +193,7 @@ export function applicaModifiche(b: Bozza, mod: RispostaAI["modifiche"]): { bozz
   let clienteCambiato = false;
   let tolto = false;
   for (const [k, v] of Object.entries(mod)) {
+    if (!CAMPI_MODO[b.modo || "rapportino"].includes(k)) continue;       // es. materiali in un intervento da programmare
     if (k === "cliente") {
       if (norma(v) === norma(b.cliente)) continue;
       // intervento scelto dall'elenco: il cliente e' quello dell'intervento
@@ -266,6 +304,7 @@ const oreTesto = (m: number) => { const h = Math.floor(m / 60), r = m % 60; retu
 export type Tastiera = { text: string; callback_data: string }[][];
 // testo HTML dell'anteprima e pulsanti (con la versione della bozza: un pulsante vecchio non conferma dati cambiati)
 export function anteprima(b: Bozza, versione: number, tecnici: Tecnico[], proprietario: string): { testo: string; tastiera: Tastiera } {
+  if (b.modo === "intervento") return anteprimaIntervento(b, versione, tecnici, proprietario);
   const c = controlla(b, tecnici, proprietario);
   const r: string[] = ["<b>📝 Bozza di rapportino</b>", ""];
   const campo = (et: string, v: string) => r.push("<b>" + et + ":</b> " + (v ? html(v) : "<i>mancante</i>"));
@@ -285,14 +324,7 @@ export function anteprima(b: Bozza, versione: number, tecnici: Tecnico[], propri
   c.bloccanti.forEach((x) => r.push("⛔ " + html(x)));
   c.avvisi.forEach((x) => r.push("ℹ️ " + html(x)));
   const tastiera: Tastiera = [];
-  if (b.cliente_stato === "da_scegliere") {
-    r.push("", "👤 <b>Quale cliente?</b> Tocca quello giusto" + (b.candidati.length ? " (o scrivi il numero)" : "") + ":");
-    b.candidati.forEach((x, i) => {
-      r.push((i + 1) + ". " + html(x.nome + (x.indirizzo ? " — " + x.indirizzo : "")));
-      tastiera.push([{ text: (i + 1) + ". " + (x.nome + (x.indirizzo ? " — " + x.indirizzo : "")).slice(0, 60), callback_data: "cli:" + i + ":" + versione }]);
-    });
-    tastiera.push([{ text: ("Usa «" + b.cliente + "» senza anagrafica").slice(0, 60), callback_data: "lib:" + versione }]);
-  }
+  sceltaCliente(b, versione, r, tastiera);
   if (!b.intervento_id && b.interventi_proposti.length) {
     r.push("", "📌 <b>Hai più interventi affidati per questo cliente.</b> Quale stai compilando?");
     b.interventi_proposti.forEach((x, i) => {
@@ -305,6 +337,80 @@ export function anteprima(b: Bozza, versione: number, tecnici: Tecnico[], propri
   if (c.pronto) tastiera.push([{ text: "✅ Conferma e crea rapportino", callback_data: "ok:" + versione }]);
   tastiera.push([{ text: "✏️ Modifica", callback_data: "mod:" + versione }, { text: "❌ Annulla", callback_data: "no:" + versione }]);
   return { testo: r.join("\n"), tastiera };
+}
+
+// cliente da scegliere tra omonimi o nomi simili: elenco e pulsanti (rapportino e intervento)
+function sceltaCliente(b: Bozza, versione: number, r: string[], tastiera: Tastiera) {
+  if (b.cliente_stato !== "da_scegliere") return;
+  r.push("", "👤 <b>Quale cliente?</b> Tocca quello giusto" + (b.candidati.length ? " (o scrivi il numero)" : "") + ":");
+  b.candidati.forEach((x, i) => {
+    r.push((i + 1) + ". " + html(x.nome + (x.indirizzo ? " — " + x.indirizzo : "")));
+    tastiera.push([{ text: (i + 1) + ". " + (x.nome + (x.indirizzo ? " — " + x.indirizzo : "")).slice(0, 60), callback_data: "cli:" + i + ":" + versione }]);
+  });
+  tastiera.push([{ text: ("Usa «" + b.cliente + "» senza anagrafica").slice(0, 60), callback_data: "lib:" + versione }]);
+}
+
+// ---------------------------------------------------------------- intervento da programmare
+// operai a cui assegnarlo: nomi detti -> utenti dell'app che lavorano sul campo (come nell'app).
+// Nessun nome detto: il tecnico stesso, se lavora sul campo. «nessuno»: senza assegnazione.
+const IO = ["io", "me", "a me", "io stesso", "me stesso", "mio", "mia"];
+export function risolviOperai(b: Bozza, tecnici: Tecnico[], proprietario: string): { ids: string[]; nomi: string[]; bloccanti: string[]; predefinito: boolean } {
+  const ids: string[] = [], nomi: string[] = [], bloccanti: string[] = [];
+  const nomina = b.operai.map((x) => norma(x));
+  if (nomina.some((x) => x === "nessuno")) return { ids, nomi, bloccanti, predefinito: false };
+  const aggiungi = (t: Tecnico | null) => { if (t && !ids.includes(t.id)) { ids.push(t.id); nomi.push(t.nome); } };
+  if (!b.operai.length) {
+    aggiungi(trovaTecnico("", tecnici, proprietario));
+    return { ids, nomi, bloccanti, predefinito: ids.length > 0 };
+  }
+  b.operai.forEach((x, i) => {
+    const t = trovaTecnico(IO.includes(nomina[i]) ? "" : x, tecnici, proprietario);
+    if (!t) bloccanti.push(IO.includes(nomina[i]) ? "Non puoi assegnarlo a te: il tuo utente non risulta tra gli operai che lavorano sul campo."
+      : "Operaio «" + x + "» non trovato tra gli operai dell'app.");
+    aggiungi(t);
+  });
+  return { ids, nomi, bloccanti, predefinito: false };
+}
+export function controllaIntervento(b: Bozza, tecnici: Tecnico[], proprietario: string) {
+  const op = risolviOperai(b, tecnici, proprietario);
+  const mancanti: string[] = [];
+  if (!b.cliente) mancanti.push("cliente");
+  else if (b.cliente_stato !== "confermato") mancanti.push("conferma del cliente");
+  if (!b.data) mancanti.push("giorno");
+  if (!b.attivita.trim()) mancanti.push("cosa c'è da fare");
+  const avvisi: string[] = [];
+  if (!op.ids.length && !op.bloccanti.length) avvisi.push("Nessun operaio assegnato: dimmi a chi assegnarlo (es. «assegnalo a Mario») o fallo poi dall'app.");
+  return { mancanti, bloccanti: op.bloccanti, avvisi, operai: op, pronto: !mancanti.length && !op.bloccanti.length };
+}
+const dataLunga = (iso: string) => iso ? new Intl.DateTimeFormat("it-IT", { weekday: "long", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z")) + " " + dataIt(iso) : "";
+export const quandoIntervento = (b: Bozza) => dataLunga(b.data) + (b.ora ? " alle " + b.ora : "");
+export function anteprimaIntervento(b: Bozza, versione: number, tecnici: Tecnico[], proprietario: string): { testo: string; tastiera: Tastiera } {
+  const c = controllaIntervento(b, tecnici, proprietario);
+  const r: string[] = ["<b>📅 Nuovo intervento da programmare</b>", ""];
+  const campo = (et: string, v: string) => r.push("<b>" + et + ":</b> " + (v ? html(v) : "<i>mancante</i>"));
+  campo("Cliente", b.cliente ? b.cliente + (b.cliente_stato === "confermato" ? (b.cliente_id ? " (anagrafica)" : " (non in anagrafica)") : " (da confermare)") : "");
+  if (b.indirizzo) campo("Luogo", b.indirizzo);
+  campo("Giorno", dataLunga(b.data));
+  r.push("<b>Ora:</b> " + (b.ora ? html(b.ora) : "<i>non indicata</i>"));
+  if (b.tipologia) campo("Tipologia", b.tipologia);
+  campo("Da fare", b.attivita);
+  r.push("<b>Priorità:</b> " + html(b.priorita || "normale") + (b.priorita ? "" : " <i>(predefinita)</i>"));
+  r.push("<b>Assegnato a:</b> " + (c.operai.nomi.length ? html(c.operai.nomi.join(", ")) + (c.operai.predefinito ? " <i>(predefinito: tu)</i>" : "") : "<i>nessuno</i>"));
+  if (c.mancanti.length) r.push("", "⚠️ <b>Mancano:</b> " + html(c.mancanti.join(", ")) + ". Scrivimeli o dimmeli a voce.");
+  c.bloccanti.forEach((x) => r.push("⛔ " + html(x)));
+  c.avvisi.forEach((x) => r.push("ℹ️ " + html(x)));
+  const tastiera: Tastiera = [];
+  sceltaCliente(b, versione, r, tastiera);
+  if (c.pronto) tastiera.push([{ text: "✅ Conferma e crea intervento", callback_data: "ok:" + versione }]);
+  tastiera.push([{ text: "✏️ Modifica", callback_data: "mod:" + versione }, { text: "❌ Annulla", callback_data: "no:" + versione }]);
+  return { testo: r.join("\n"), tastiera };
+}
+// riga della tabella interventi (stessi campi che scrive l'app; creato_da lo impone il database)
+export function datiIntervento(b: Bozza, id: string) {
+  return {
+    id, data: b.data, ora: b.ora || null, cliente: b.cliente, indirizzo: b.indirizzo, cliente_id: b.cliente_id, telefono: b.telefono,
+    descrizione: b.attivita.trim(), priorita: b.priorita || "normale", tipologia: b.tipologia,
+  };
 }
 
 // pulsanti: "ok:3", "mod:3", "no:3", "lib:3", "cli:1:3", "agi:1:3" (intervento proposto), "fp:3" (fuori programma)
@@ -353,6 +459,14 @@ export function promptBozza(b: Bozza | null, messaggio: string, oggi: string, te
       "Se la bozza e' di un intervento programmato (intervento_id presente) il cliente e' gia' quello dell'intervento: non cambiarlo,",
       "a meno che il tecnico dica esplicitamente che il cliente e' un altro.",
       "Se il tecnico chiede di annullare o cancellare la bozza: \"annulla\": true.",
+      "Se il tecnico chiede di PROGRAMMARE un lavoro da fare in futuro (es. «programma un intervento», «metti in agenda», «fissa da Rossi giovedì alle 9»,",
+      "«devo andare da Bianchi lunedì») e non racconta un lavoro gia' fatto: \"programma\": true, e compila le modifiche come per un intervento programmato.",
+      "Se bozza_attuale.modo e' \"intervento\" (o \"programma\": true) stai preparando un INTERVENTO PROGRAMMATO, cioe' un lavoro DA FARE:",
+      "- data: anche futura (risolvi «domani», «giovedì», «lunedì prossimo» rispetto a OGGI); ora: \"HH:MM\" se detta;",
+      "- attivita: cosa c'e' da fare (richiesta del cliente, guasto da vedere); tipologia solo se detta;",
+      "- priorita: \"bassa\", \"normale\", \"alta\" o \"urgente\", solo se detta;",
+      "- operai: elenco COMPLETO dei nomi a cui assegnarlo («assegnalo a Mario»); \"io\" per il tecnico stesso; [\"nessuno\"] se dice di non assegnarlo;",
+      "- niente ore lavorate, materiali, esito o note.",
       "Se il messaggio e' una DOMANDA o una richiesta di informazioni sui dati di lavoro (ore fatte, interventi, rapportini, clienti, materiali, chi e' andato dove, quanto, quando...)",
       "e non descrive un lavoro da registrare: lascia \"modifiche\" vuoto e metti \"domanda\": {\"testo\": domanda riformulata in modo chiaro, \"dal\": \"AAAA-MM-GG\", \"al\": \"AAAA-MM-GG\"}",
       "con il periodo a cui si riferisce (risolto rispetto a OGGI; se non indicato lascia dal e al vuoti).",
@@ -505,8 +619,15 @@ export function leggiPulsanteElenco(d: unknown): { azione: "del" | "dok" | "dno"
   return m && UUID.test(m[2]) ? { azione: m[1] as "del" | "dok" | "int", id: m[2].toLowerCase() } : null;
 }
 
+// "/programma" (anche con il lavoro dopo: "/programma Rossi giovedì alle 9 caldaia")
+export function richiestaProgramma(t: string): { resto: string } | null {
+  const m = String(t || "").trim().match(/^\/(?:programma|nuovo_intervento)(?:@\w+)?\b\s*([\s\S]*)$/i);
+  return m ? { resto: m[1].trim().slice(0, MAX_TESTO_MESSAGGIO) } : null;
+}
+
 // comandi del pulsante «Menu» a sinistra del campo di testo (setMyCommands: minuscole, cifre e _)
 export const COMANDI_MENU = [
+  { command: "programma", description: "Programma un nuovo intervento (agenda)" },
   { command: "interventi", description: "Interventi programmati da compilare" },
   { command: "rapportini", description: "Ultimi rapportini (anche oggi, settimana, cliente)" },
   { command: "bozza", description: "Mostra la bozza in corso" },

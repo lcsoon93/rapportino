@@ -34,6 +34,13 @@ compare in Rapportini, nella scheda del cliente, nei PDF e nelle statistiche com
   messaggio, «affidato a te» nell'anteprima) con il pulsante «Non è questo intervento: fuori programma». Più di
   uno → scegli quale (la conferma compare solo dopo) o «Nessuno: fuori programma». Gli interventi scartati non
   vengono riproposti; se correggi il cliente, il collegamento automatico si toglie.
+- **Programmare un intervento** (agenda): `/programma` dal Menu, oppure «programma da Rossi giovedì alle 9, perdita
+  caldaia, urgente, assegnalo a Mario» (anche a voce). Bozza separata dal rapportino: cliente (anagrafica, come sopra), giorno
+  (anche futuro, fino a un anno; non oltre una settimana fa), ora facoltativa, cosa c'è da fare, tipologia, priorità (predefinita
+  «normale») e operai (nessun nome = tu, se lavori sul campo; «nessuno» = senza assegnazione). Con **Conferma** il bot crea la riga
+  in `interventi` e le assegnazioni in `intervento_operai` con la sessione dell'utente collegato (RLS e trigger come nell'app:
+  solo amministratore o azienda), poi invia le notifiche in coda (funzione `notifiche`). Id deciso alla creazione della bozza:
+  nessun doppione con conferme ripetute. Con una bozza di rapportino aperta il bot chiede prima di confermarla o annullarla.
 - **Lavoro nuovo** (scritto o detto senza scegliere un intervento): rapportino **fuori programma**
   (`rapportini.fuori_programma = true`, migrazione `20261129090000`), mostrato nell'app in «Fuori programma di
   oggi», non tra gli imprevisti.
