@@ -20,11 +20,13 @@ import {
   validaRispostaAI, ELENCO_MAX, type RigaElenco, confermaEliminazioneTesto, elencoTesto, filtroElenco, leggiPulsanteElenco, richiestaElenco,
   type RigaIntervento, bozzaDaIntervento, elencoInterventiTesto, filtroInterventi, richiestaInterventi, COMANDI_MENU,
   collegaIntervento, interventiDelCliente, propostaIntervento, scollegaIntervento,
+  bozzaInterventoVuota, controllaIntervento, datiIntervento, quandoIntervento, richiestaProgramma,
 } from "./telegram-logica.ts";
 
 // deno-lint-ignore no-explicit-any
 export type DB = { from: (t: string) => any; rpc: (f: string, a?: Record<string, unknown>) => any };
-export type Sessione = { db: DB; profiloId: string; chiudi: () => Promise<void> };
+// notifiche: invia le notifiche push in coda (scritte dai trigger del database), come fa l'app dopo un salvataggio
+export type Sessione = { db: DB; profiloId: string; chiudi: () => Promise<void>; notifiche?: () => Promise<void> };
 export type Dipendenze = {
   env: (k: string) => string | undefined;
   // utente dell'app che chiama (per il collegamento del webhook dall'app: solo amministratore)
@@ -54,6 +56,7 @@ const AIUTO = [
   "Il rapportino si crea solo quando tocchi <b>Conferma</b>.",
   "Tutti i comandi sono nel pulsante <b>Menu</b> a sinistra del campo di testo.",
   "Comandi: /bozza mostra la bozza, /annulla la cancella. Le bozze non confermate scadono dopo " + SCADENZA_BOZZA_ORE + " ore.",
+  "/programma prepara un <b>nuovo intervento</b> in agenda (cliente, giorno, ora, cosa fare, a chi assegnarlo): anche a voce, es. <i>«programma da Rossi giovedì alle 9, perdita caldaia, assegnalo a Mario»</i>. Si crea solo con <b>Conferma</b>.",
   "/interventi elenca gli interventi programmati da compilare: scegline uno e il rapportino sarà collegato a quell'intervento. Un lavoro nuovo scritto o detto a voce diventa un rapportino <b>fuori programma</b> (non un imprevisto).",
   "/rapportini elenca gli ultimi rapportini (anche <i>/rapportini oggi</i>, <i>ieri</i>, <i>settimana</i>, <i>mese</i> o il nome di un cliente); da lì puoi eliminarne uno, con conferma.",
 ].join("\n");
@@ -184,7 +187,7 @@ async function leggiBozza(x: Contesto): Promise<{ riga: RigaBozza | null; scadut
 const scadenza = (x: Contesto) => new Date(x.adesso + SCADENZA_BOZZA_ORE * 3600 * 1000).toISOString();
 // salva la bozza (nuova o modifica con controllo di versione). null = cambiata nel frattempo.
 async function scriviBozza(x: Contesto, riga: RigaBozza | null, dati: Bozza): Promise<RigaBozza | null> {
-  dati = dataPredefinita(dati, x.oggi);
+  if (dati.modo !== "intervento") dati = dataPredefinita(dati, x.oggi);
   const ora = new Date(x.adesso).toISOString();
   if (!riga) {
     const { data, error } = await x.d.admin.from("telegram_bozze")
@@ -212,7 +215,7 @@ const cambiataNelFrattempo = async (x: Contesto) => {
 // (da 30 giorni fa a 7 giorni avanti), il rapportino completa quello e non diventa un fuori programma.
 // Un errore di lettura non blocca la bozza: resta un lavoro nuovo, come prima.
 async function agganciaIntervento(x: Contesto, b: Bozza): Promise<{ bozza: Bozza; nota: string }> {
-  if (b.intervento_id || b.interventi_proposti.length || b.cliente_stato !== "confermato" || !b.cliente) return { bozza: b, nota: "" };
+  if (b.modo === "intervento" || b.intervento_id || b.interventi_proposti.length || b.cliente_stato !== "confermato" || !b.cliente) return { bozza: b, nota: "" };
   const s = await sessione(x);
   const sposta = (n: number) => new Date(Date.parse(x.oggi + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
   const { data, error } = await s.db.from("interventi").select(CAMPI_INTERVENTO).in("stato", ["pianificato", "in_corso"])
@@ -228,7 +231,7 @@ async function agganciaIntervento(x: Contesto, b: Bozza): Promise<{ bozza: Bozza
 }
 
 // ---------------------------------------------------------------- messaggio (scritto o trascritto)
-async function messaggioTesto(x: Contesto, testo: string) {
+async function messaggioTesto(x: Contesto, testo: string): Promise<void> {
   const { riga, scaduta } = await leggiBozza(x);
   const premessa = scaduta ? "La bozza precedente era scaduta ed è stata cancellata." : "";
   if (riga && riga.stato !== "aperta") { await invia(x, "Sto ancora salvando il rapportino: attendi un attimo."); return; }
@@ -243,7 +246,7 @@ async function messaggioTesto(x: Contesto, testo: string) {
   const nomi = (await tecnici(x)).filter((t) => t.attivo !== false).map((t) => t.nome);
   const r = await chiediJson(x.cfg, {
     tipo: "testo", messaggi: promptBozza(riga ? riga.dati : null, testo.slice(0, MAX_TESTO_MESSAGGIO), x.oggi, nomi),
-    maxToken: 1500, timeoutMs: TIMEOUT.testo, fetchImpl: x.d.fetchImpl, valida: (o) => validaRispostaAI(o, x.oggi),
+    maxToken: 1500, timeoutMs: TIMEOUT.testo, fetchImpl: x.d.fetchImpl, valida: (o) => validaRispostaAI(o, x.oggi, riga ? riga.dati.modo : "rapportino"),
   });
   log(x.d, { evento: "ai", esito: "ok", modello: r.modello, token: r.token });
   const ai = r.dati;
@@ -252,7 +255,15 @@ async function messaggioTesto(x: Contesto, testo: string) {
     await invia(x, riga ? "Bozza annullata. Nessun rapportino creato." : "Non c'era nessuna bozza da annullare.");
     return;
   }
+  // richiesta di programmare un lavoro futuro: nuova bozza di intervento (solo chi pianifica, come nell'app)
+  let base = riga ? riga.dati : bozzaVuota();
+  if (ai.programma && base.modo !== "intervento") {
+    if (!pianifica(x)) { await invia(x, NON_PIANIFICA); return; }
+    if (riga) { await invia(x, bozzaInCorso(riga)); return; }
+    base = bozzaInterventoVuota();
+  }
   const vuote = !Object.keys(ai.modifiche).length;
+  if (base.modo === "intervento" && !riga && vuote) return nuovoIntervento(x, "");
   if (vuote && ai.aiuto) { await invia(x, AIUTO); return; }
   // domanda sui dati: risponde l'assistente dell'app (dati letti con la sessione dell'utente); la bozza non cambia
   if (vuote && ai.domanda) {
@@ -272,13 +283,70 @@ async function messaggioTesto(x: Contesto, testo: string) {
     await mostraBozza(x, riga!, (ai.problemi.length ? html(ai.problemi.join(" ")) : "Non ho trovato modifiche nel messaggio.") + " Ecco la bozza attuale.");
     return;
   }
-  let { bozza, clienteCambiato } = applicaModifiche(riga ? riga.dati : bozzaVuota(), ai.modifiche);
+  let { bozza, clienteCambiato } = applicaModifiche(base, ai.modifiche);
   if (clienteCambiato) bozza = collegaCliente(bozza, cercaCliente(bozza.cliente, await clienti(x)));
   const g = await agganciaIntervento(x, bozza);
   const nuova = await scriviBozza(x, riga, g.bozza);
   if (!nuova) return cambiataNelFrattempo(x);
   const avvisi = [premessa, g.nota, ai.problemi.length ? "⚠️ " + html(ai.problemi.join(" ")) : ""].filter(Boolean).join("\n");
   await mostraBozza(x, nuova, avvisi);
+}
+
+// ---------------------------------------------------------------- intervento da programmare
+const pianifica = (x: Contesto) => x.ruolo === "admin" || x.ruolo === "company";
+const NON_PIANIFICA = "Gli interventi in agenda li programma solo l'amministratore o l'azienda (come nell'app).";
+const bozzaInCorso = (riga: RigaBozza) => "Hai già una bozza " + (riga.dati.modo === "intervento" ? "di intervento" : "di rapportino") +
+  " in corso (" + html(riga.dati.cliente || "senza cliente") + "): confermala o annullala con /annulla, poi ripeti la richiesta.";
+// /programma: bozza vuota di intervento (o quella gia' aperta); il testo dopo il comando la compila subito
+async function nuovoIntervento(x: Contesto, resto: string): Promise<void> {
+  if (!pianifica(x)) { await invia(x, NON_PIANIFICA); return; }
+  const { riga } = await leggiBozza(x);
+  if (riga && riga.dati.modo !== "intervento") { await invia(x, bozzaInCorso(riga)); return; }
+  if (!riga) {
+    const nuova = await scriviBozza(x, null, bozzaInterventoVuota());
+    if (!nuova) return cambiataNelFrattempo(x);
+    if (!resto) return mostraBozza(x, nuova, "📅 Nuovo intervento: scrivimi o dimmi a voce cliente, giorno, ora, cosa c'è da fare e a chi assegnarlo.");
+  } else if (!resto) return mostraBozza(x, riga, "Stai già preparando questo intervento:");
+  return messaggioTesto(x, resto);
+}
+// crea l'intervento con la sessione dell'utente (RLS e trigger come nell'app) e lo assegna; poi le notifiche.
+// L'id e' quello deciso alla creazione della bozza: una conferma ripetuta o interrotta non crea doppioni.
+async function confermaIntervento(x: Contesto, riga: RigaBozza, togliPulsanti: () => unknown) {
+  const c = controllaIntervento(riga.dati, await tecnici(x), x.profiloId);
+  if (!c.pronto) { await mostraBozza(x, riga, "Non posso ancora creare l'intervento:"); return; }
+  if (!pianifica(x)) { await invia(x, NON_PIANIFICA); return; }
+  if (!(await prenota(x, riga))) { await invia(x, "Sto già creando questo intervento."); return; }
+  await togliPulsanti();
+  const s = await sessione(x);
+  const id = riga.rapportino_id;
+  let { error } = await s.db.from("interventi").insert(datiIntervento(riga.dati, id)).select("id").maybeSingle();
+  if (error && /23505|duplicate/i.test(String(error.code) + " " + (error.message || ""))) {
+    // gia' creato da una conferma precedente interrotta: va bene
+    const { data: gia } = await s.db.from("interventi").select("id").eq("id", id).maybeSingle();
+    if (gia) error = null;
+  }
+  if (error) {
+    await x.d.admin.from("telegram_bozze").update({ stato: "aperta" }).eq("chat_id", x.chat).eq("versione", riga.versione);
+    log(x.d, { evento: "salvataggio_intervento", esito: "errore", codice: String(error.code || "") });
+    const perm = /42501|permission|policy|row-level/i.test(String(error.code) + " " + (error.message || ""));
+    await mostraBozza(x, { ...riga }, "❌ Intervento NON creato: " + (perm ? "il tuo utente non ha il permesso di programmare interventi." : "errore del database, riprova tra poco.") + " La bozza è conservata.");
+    return;
+  }
+  let assegnazione = true;
+  if (c.operai.ids.length) {
+    const { error: ea } = await s.db.from("intervento_operai").insert(c.operai.ids.map((o) => ({ intervento_id: id, operaio_id: o })));
+    // 23505: assegnazione gia' presente (conferma ripetuta)
+    if (ea && !/23505|duplicate/i.test(String(ea.code) + " " + (ea.message || ""))) { assegnazione = false; log(x.d, { evento: "assegnazione", esito: "errore" }); }
+  }
+  if (s.notifiche) await s.notifiche().catch(() => log(x.d, { evento: "notifiche", esito: "errore" }));
+  await x.d.admin.from("telegram_bozze").delete().eq("chat_id", x.chat).eq("rapportino_id", id);
+  log(x.d, { evento: "salvataggio_intervento", esito: "ok", operai: c.operai.ids.length });
+  const b = riga.dati;
+  await invia(x, "✅ <b>Intervento programmato</b>\n" + html(b.cliente) + " — " + html(quandoIntervento(b)) +
+    "\nAssegnato a: " + (c.operai.nomi.length && assegnazione ? html(c.operai.nomi.join(", ")) : "nessuno") +
+    (assegnazione ? "" : "\n⚠️ Assegnazione non riuscita: assegna l'operaio dall'app.") +
+    "\nLo trovi nell'app in Calendario" + (c.operai.ids.length && assegnazione ? "; chi è assegnato riceve la notifica (se attiva sul suo telefono)." : ".") +
+    "\nQuando il lavoro è fatto, dettami il rapportino: lo collego a questo intervento.");
 }
 
 // ---------------------------------------------------------------- vocale
@@ -456,18 +524,23 @@ async function pulsante(x: Contesto, cb: Record<string, unknown>) {
   if (p.azione === "ok") return conferma(x, riga, togliPulsanti);
 }
 
-async function conferma(x: Contesto, riga: RigaBozza, togliPulsanti: () => unknown) {
-  const c = controlla(riga.dati, await tecnici(x), x.profiloId);
-  if (!c.pronto) { await mostraBozza(x, riga, "Non posso ancora creare il rapportino:"); return; }
-  // prenotazione: una sola conferma alla volta (anche con tocchi ripetuti o richieste concorrenti).
-  // Un salvataggio interrotto da piu' di 2 minuti si puo' ripetere: stesso id, nessun doppione.
+// prenotazione del salvataggio: una sola conferma alla volta (anche con tocchi ripetuti o richieste concorrenti).
+// Un salvataggio interrotto da piu' di 2 minuti si puo' ripetere: stesso id, nessun doppione.
+async function prenota(x: Contesto, riga: RigaBozza): Promise<boolean> {
   const limite = new Date(x.adesso - RIELABORA_DOPO_MS).toISOString();
   const { data: presa, error } = await x.d.admin.from("telegram_bozze")
     .update({ stato: "salvataggio", aggiornato_il: new Date(x.adesso).toISOString() })
     .eq("chat_id", x.chat).eq("versione", riga.versione)
     .or("stato.eq.aperta,aggiornato_il.lt." + limite).select();
   if (error) throw new Error("bozza");
-  if (!presa || !presa.length) { await invia(x, "Sto già salvando questo rapportino."); return; }
+  return !!(presa && presa.length);
+}
+
+async function conferma(x: Contesto, riga: RigaBozza, togliPulsanti: () => unknown) {
+  if (riga.dati.modo === "intervento") return confermaIntervento(x, riga, togliPulsanti);
+  const c = controlla(riga.dati, await tecnici(x), x.profiloId);
+  if (!c.pronto) { await mostraBozza(x, riga, "Non posso ancora creare il rapportino:"); return; }
+  if (!(await prenota(x, riga))) { await invia(x, "Sto già salvando questo rapportino."); return; }
   await togliPulsanti();
   const s = await sessione(x);
   const corpo = datiSalvataggio(riga.dati, riga.rapportino_id, c.righe);
@@ -571,7 +644,8 @@ export async function gestisci(req: Request, d: Dipendenze): Promise<Response> {
         } else if (/^\/bozza\b/i.test(t)) {
           const { riga } = await leggiBozza(x);
           if (riga) await mostraBozza(x, riga); else await invia(x, "Nessuna bozza in corso. Mandami il lavoro da registrare.");
-        } else if (richiestaElenco(t)) await elencaRapportini(x, richiestaElenco(t)!.filtro);
+        } else if (richiestaProgramma(t)) await nuovoIntervento(x, richiestaProgramma(t)!.resto);
+        else if (richiestaElenco(t)) await elencaRapportini(x, richiestaElenco(t)!.filtro);
         else if (richiestaInterventi(t)) await elencaInterventi(x, richiestaInterventi(t)!.filtro);
         else if (t.startsWith("/")) await invia(x, AIUTO);
         else if (t) await messaggioTesto(x, t);

@@ -22,7 +22,12 @@ async function sessione(admin: ReturnType<typeof clientAdmin>, profiloId: string
   if (e2 || !s.session) throw new Error("sessione");
   const accesso = s.session.access_token;
   const db = createClient(URL, ANON, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: "Bearer " + accesso } } });
-  return { db, profiloId, chiudi: async () => { await admin.auth.admin.signOut(accesso, "local").catch(() => {}); } };
+  // notifiche push in coda (es. operaio assegnato a un intervento): stessa funzione che chiama l'app, con la sessione dell'utente
+  const notifiche = async () => {
+    const r = await fetch(URL + "/functions/v1/notifiche", { method: "POST", headers: { Authorization: "Bearer " + accesso, apikey: ANON, "Content-Type": "application/json" }, body: "{}" });
+    await r.body?.cancel();
+  };
+  return { db, profiloId, notifiche, chiudi: async () => { await admin.auth.admin.signOut(accesso, "local").catch(() => {}); } };
 }
 
 Deno.serve((req) => {
