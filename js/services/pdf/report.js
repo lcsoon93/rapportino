@@ -5,6 +5,7 @@ import { clientiConOre, confrontoAttivo, datiMese, datiSettimana, monteOreMese, 
 import { orePerCliente } from "../../core/preferenze.js";
 import { euro, oreTesto, saldoTesto } from "../../utils/formatters.js";
 import { aggiungiPiePagina, intestazionePDF } from "./comune.js";
+import { testoRiepilogoAssenze } from "../assenze-logica.js";
 
 export function generaPDFSettimana(){
   const { jsPDF } = window.jspdf;
@@ -166,6 +167,28 @@ export function generaPDFMese(){
     doc.text("Spese anticipate", ML + 2, y);
     doc.text(euro(s.totSpese), W - MR - 3, y, {align:"right"});
     y += 6;
+  }
+
+  // ferie, malattia e permessi del mese per operaio (con i giorni)
+  const nomiAssenze = Object.keys(s.assenze || {}).sort();
+  if(nomiAssenze.length){
+    if(y > 250){ doc.addPage(); y = 22; }
+    y += 6;
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(10.5);
+    doc.text("Ferie, malattia e permessi", ML + 2, y);
+    y += 6;
+    doc.setFontSize(9.5);
+    nomiAssenze.forEach(n=>{
+      const a = s.assenze[n];
+      const righe = doc.splitTextToSize(testoRiepilogoAssenze(a, oreTesto) + " — " + a.giorni.map(g=>dataIt(g).slice(0, 5)).join(", "), CW - 48);
+      if(y + righe.length * 4.3 > 280){ doc.addPage(); y = 22; }
+      doc.setFont("helvetica","bold");
+      doc.text(doc.splitTextToSize(n, 42), ML + 2, y);
+      doc.setFont("helvetica","normal");
+      doc.text(righe, ML + 46, y);
+      y += Math.max(1, righe.length) * 4.3 + 2;
+    });
   }
 
   aggiungiPiePagina(doc);

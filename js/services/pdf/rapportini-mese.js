@@ -6,9 +6,11 @@
 // (elencati, mai tra i completati). Poi i rapportini, organizzati per giorno.
 //
 // dati = { periodo: "Novembre 2026", mese: "2026-11", operaio: "Tutti" | nome,
-//          riepilogo: riepilogoRapportini(...) con giorni[i].schede = [scheda PDF] }
+//          riepilogo: riepilogoRapportini(...) con giorni[i].schede = [scheda PDF],
+//          assenze: riepilogoAssenze(...) per nome, facoltativo }
 import { dataIt, dataLunga } from "../../utils/dates.js";
 import { oreTesto } from "../../utils/formatters.js";
+import { testoRiepilogoAssenze } from "../assenze-logica.js";
 import { COLORI, aggiungiPiePagina, coloreLinea, coloreRiempimento, stileTesto, titoloSezione } from "./comune.js";
 import { documentoPagina } from "./giornata.js";
 
@@ -78,6 +80,14 @@ export function generaPDFRapportiniMese(dati){
       "gli intervalli sovrapposti. La fascia della giornata è l'orario di riferimento del giorno e non è il totale delle ore lavorate.", CW);
     doc.text(nota, ML, im.y);
     im.y += nota.length * 3.8 + 5;
+  }
+
+  // ferie, malattia e permessi del mese (dati.assenze: riepilogoAssenze per nome)
+  const nomiAssenze = Object.keys(dati.assenze || {}).sort();
+  if(nomiAssenze.length){
+    im.y = titoloSezione(doc, "Ferie, malattia e permessi", ML, im.y + 2, CW);
+    tabella(doc, im, ML, [{ tit: "Operaio", w: 46 }, { tit: "Assenze", w: 58 }, { tit: "Giorni", w: CW - 104 }],
+      nomiAssenze.map(n=>({ celle: [n, testoRiepilogoAssenze(dati.assenze[n], oreTesto), dati.assenze[n].giorni.map(g=>dataIt(g).slice(0, 5)).join(", ")] })));
   }
 
   if(rp.esclusi.length){

@@ -3,7 +3,8 @@
 // il report delle giornate (ore, saldi, firme) resta solo a chi ha il permesso "report" (admin).
 import { dataIt, giorniMese, isoDi, oggiIso } from "../utils/dates.js";
 import { ORARIO_ORDINARIO } from "../services/calculations.js";
-import { caricaMese, clientiConOre, confrontoAttivo, datiMese, datiSettimana, giornateDelMese, meseLetto, monteOreMese, oreMeseTesto } from "./report.js";
+import { caricaMese, clientiConOre, confrontoAttivo, datiMese, datiSettimana, giornateDelMese, meseLetto, monteOperaio, monteOreMese, oreMeseTesto } from "./report.js";
+import { testoRiepilogoAssenze } from "../services/assenze-logica.js";
 import { esc, euro, oreTesto, saldoTesto } from "../utils/formatters.js";
 import { leggiDB, scriviDB } from "../core/storage.js";
 import { cancellaGiornoRemoto } from "../services/sync.js";
@@ -152,14 +153,19 @@ function disegnaReportMese(){
     html += '<div class="saldo"><span>di cui escluse dal monte ore</span><b>' + (s.giorniLavorati - s.giorniConteggiati) + '</b></div>';
   }
   if(confrontoAttivo()) html += '<div class="saldo"><span>Monte ore del mese (' + monteOreMese().giorni + ' g. x 9 ore)</span><b>' + oreTesto(monteOreMese().minuti) + '</b></div>';
-  Object.keys(s.operaiTotali).sort().forEach(n=>{
-    const info = s.operaiTotali[n];
-    html += '<div class="saldo"><span>' + n + ' (' + info.giorni + ' g.)</span><b>' + oreMeseTesto(info) + '</b></div>';
+  // operai con ore o con assenze nel mese; le assenze si tolgono dal monte ore dovuto
+  [...new Set([...Object.keys(s.operaiTotali), ...Object.keys(s.assenze)])].sort().forEach(n=>{
+    const info = s.operaiTotali[n] || { minuti: 0, giorni: 0, extra: 0 };
+    const ass = s.assenze[n];
+    html += '<div class="saldo"><span>' + esc(n) + ' (' + info.giorni + ' g.)</span><b>' + oreMeseTesto(info) + '</b></div>';
+    if(ass) html += '<div class="saldo as-saldo"><span>&nbsp;&nbsp;↳ assenze</span><b>' + esc(testoRiepilogoAssenze(ass, oreTesto)) + '</b></div>';
     if(confrontoAttivo()){
-      const dd = info.minuti - monteOreMese().minuti;
-      html += '<div class="saldo"><span>&nbsp;&nbsp;↳ ' + n + ' vs monte ore</span><b>' + (dd === 0 ? "pari" : saldoTesto(dd)) + '</b></div>';
+      const dovuto = monteOperaio(ass);
+      const dd = info.minuti - dovuto;
+      html += '<div class="saldo"><span>&nbsp;&nbsp;↳ vs monte ore' + (ass && ass.minuti ? ' (dovute ' + oreTesto(dovuto) + ', tolte le assenze)' : '') + '</span><b>' + (dd === 0 ? "pari" : saldoTesto(dd)) + '</b></div>';
     }
   });
+  if(!s.assenzeLette && meseLetto(document.getElementById("mesedata").value)) html += '<div class="og-nota err">Assenze del mese non lette: il confronto con il monte ore non le considera.</div>';
   if(s.totSpese) html += '<div class="saldo"><span>Spese anticipate</span><b>' + euro(s.totSpese) + '</b></div>';
   document.getElementById("mesericap").innerHTML = html;
 }

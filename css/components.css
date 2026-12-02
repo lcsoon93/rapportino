@@ -130,6 +130,20 @@ select{
 .og-campi .mini{min-height:44px}
 .og-nota{font-size:12.5px;color:var(--testo-2);margin-top:6px}
 .og-nota.err{color:var(--err-testo)}
+/* ferie, malattia, permessi (Home) */
+.assenze-g .as-lab-note{display:block;font-size:12px;font-weight:600;color:var(--testo-2);margin:4px 0 4px}
+.assenze-g #as-note{width:100%;min-height:44px}
+.as-riga{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bordo)}
+.as-riga:first-child{border-top:0}
+.as-riga.passata{opacity:.65}
+.as-tipo{flex:none;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;min-width:74px;text-align:center}
+.as-ferie{background:var(--azzurro-chiaro);color:var(--azzurro)}
+.as-malattia{background:var(--err-chiaro);color:var(--err-testo)}
+.as-permesso{background:var(--att-chiaro);color:var(--att-testo)}
+.as-testi{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.as-quando{font-weight:600;font-size:14px}
+.as-chi,.as-note{font-size:12.5px;color:var(--testo-2);overflow-wrap:anywhere}
+.as-riga .mini{flex:none;width:44px;min-height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .stat-griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{
   border-radius:14px;padding:12px 12px 11px;background:var(--sfondo);

@@ -9,16 +9,20 @@ import { elencoRapportini, nomeOperaio, operaiAttivi } from "../services/api-lav
 import { giornateUnite } from "../services/giornate-logica.js";
 import { archivioVisibile, caricaImportate } from "../services/importati.js";
 import { aggiornaOrari, orariInseriti } from "../services/orario-giornata.js";
+import { elencoAssenze } from "../services/assenze.js";
+import { riepilogoAssenze } from "../services/assenze-logica.js";
 
 // ---- giornate del mese: vecchio foglio + rapportini + orario della giornata (8-17 salvo inserimento) ----
 // I rapportini del mese si leggono dal server (caricaMese) e restano in memoria: report, testo e PDF
 // usano gli stessi dati. Senza rete restano i soli dati gia' sul telefono (vecchio foglio).
-let meseCaricato = { mese: "", rapportini: [], utenti: [] };
+let meseCaricato = { mese: "", rapportini: [], utenti: [], assenze: null };
 export async function caricaMese(mese){
   const giorni = giorniMese(mese);
-  const [operai, rapportini] = await Promise.all([operaiAttivi().catch(()=>[]),
-    elencoRapportini({ dal: giorni[0], al: giorni[giorni.length - 1] }), aggiornaOrari(), caricaImportate()]);
-  meseCaricato = { mese, rapportini, utenti: operai.map(o=>o.nome || o.username).filter(Boolean) };
+  const dal = giorni[0], al = giorni[giorni.length - 1];
+  // assenze (ferie, malattia, permessi): se non si leggono il report resta senza (null = non lette)
+  const [operai, rapportini, , , assenze] = await Promise.all([operaiAttivi().catch(()=>[]),
+    elencoRapportini({ dal, al }), aggiornaOrari(), caricaImportate(), elencoAssenze({ dal, al }).catch(()=>null)]);
+  meseCaricato = { mese, rapportini, utenti: operai.map(o=>o.nome || o.username).filter(Boolean), assenze };
 }
 export function meseLetto(mese){ return meseCaricato.mese === mese; }
 export function giornateDelMese(mese){
@@ -37,6 +41,11 @@ export function monteOreMese(){
   const iso = document.getElementById("mesedata").value;
   const giorni = giorniLavorativiMese(iso);
   return {giorni, minuti: giorni * ORARIO_ORDINARIO};
+}
+// monte ore dovuto da un operaio: monte del mese meno le sue assenze nei giorni lavorativi
+export function monteOperaio(assenza){
+  const mo = monteOreMese();
+  return Math.max(0, mo.minuti - (assenza ? assenza.minuti : 0));
 }
 export function confrontoAttivo(){ return document.getElementById("confronta-200").checked; }
 export function descrizioneMonte(){
@@ -241,8 +250,11 @@ export function datiMese(){
   const [aa, mm] = iso.split("-");
   const nomiMesi = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno",
                     "Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+  // assenze del mese per operaio (nome): giorni di ferie e malattia, ore di permesso, minuti da togliere dal monte ore
+  const assenzeLette = meseLetto(iso) && Array.isArray(meseCaricato.assenze);
   return {
     righe, operaiTotali, totGenerale, totSpese, totSulPosto,
+    assenze: assenzeLette ? riepilogoAssenze(meseCaricato.assenze, nomeOperaio) : {}, assenzeLette,
     giorniLavorati: righe.length,
     giorniConteggiati,
     etichetta: nomiMesi[+mm - 1] + " " + aa

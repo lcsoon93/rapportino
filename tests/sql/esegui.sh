@@ -18,6 +18,14 @@ psql_pg "-d $DB -t -f $W/clienti.sql"
 # scheda cliente evoluta: controlli, rollback e nuova applicazione (ripetibile)
 psql_pg "-d $DB -t -f $W/scheda-cliente.sql"
 psql_pg "-d $DB -t -f $W/telegram.sql"
+psql_pg "-d $DB -t -f $W/assenze.sql"
+# assenze: rollback e nuova applicazione (ripetibile)
+cp supabase/rollback/20261202090000_assenze_rollback.sql "$W"/; chmod 644 "$W"/*.sql
+psql_pg "-d $DB -f $W/20261202090000_assenze_rollback.sql" >/dev/null
+psql_pg "-d $DB -t -c \"select 'rollback assenze: ' || (case when to_regclass('public.assenze') is null then 'ok' else 'ERRORE' end)\""
+psql_pg "-d $DB -f $W/20261202090000_assenze.sql" >/dev/null
+psql_pg "-d $DB -f $W/20261202090000_assenze.sql" >/dev/null
+echo " assenze riapplicate due volte: ok"
 cp supabase/rollback/20261128090000_scheda_cliente_rollback.sql "$W"/; chmod 644 "$W"/*.sql
 psql_pg "-d $DB -f $W/20261128090000_scheda_cliente_rollback.sql" >/dev/null
 psql_pg "-d $DB -t -c \"select 'rollback scheda cliente: ' || (case when to_regclass('public.impianti_cliente') is null and to_regclass('public.documenti_cliente') is null and not exists (select 1 from information_schema.columns where table_name='clienti' and column_name='sedi') and to_regclass('public.clienti') is not null then 'ok' else 'ERRORE' end)\""

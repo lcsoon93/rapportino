@@ -31,9 +31,11 @@ import { apriPDFGiornata, azzeraPDFGiornata, condividiPDFGiornata, impostaPDFFog
 import { apriDettaglioIntervento, apriFoglioGiornoCal, apriGiornoCal, chiudiDettaglioIntervento, modificaDaDettaglio, rapportinoDaDettaglio, spostaGiornoCal } from "../modules/agenda.js";
 
 import { collegaBotTelegram, statoBotTelegram } from "../modules/telegram-bot.js";
+import { apriFormAssenza, chiudiFormAssenza, dataAssenza, eliminaAssenzaUI, salvaAssenzaUI, tipoAssenza } from "../modules/assenze.js";
 
 Object.assign(window, {
   collegaBotTelegram, statoBotTelegram,
+  apriFormAssenza, chiudiFormAssenza, dataAssenza, eliminaAssenzaUI, salvaAssenzaUI, tipoAssenza,
   mostraVista,
   vaiASezione, attivaNotificheUI, disattivaNotificheUI, provaNotificaUI,
   disegnaMese, disegnaSettimana, eliminaGiorno, eliminaGiornoMese, spostaMese, spostaSettimana,

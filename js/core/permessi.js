@@ -14,6 +14,7 @@ const PERMESSI = {
     "backup.esporta", "backup.importa", "report", "pdf", "pdf.opzioni",
     "ai.rapportino", "ai.controllo", "ai.ricerca", "ai.assistente", "ai.predittiva", "ai.modelli",
     "clienti.consulta", "clienti.crea", "clienti.gestisci", "clienti.elimina",
+    "assenze.gestisci",                                      // ferie, malattia, permessi di tutti gli operai
   ],
   company: [
     "vista.giornata", "vista.interventi", "vista.rapporti", "vista.rapportino", "vista.altro", "vista.archivio",
@@ -22,6 +23,7 @@ const PERMESSI = {
     "interventi.gestisci", "rapportini.consulta", "giornate.consulta", "pdf.consulta",
     "ai.controllo", "ai.ricerca", "ai.assistente", "ai.predittiva",   // assistente AI (stessi permessi sul server)
     "vista.cerca", "clienti.consulta", "clienti.crea", "clienti.gestisci",   // anagrafica: gestisce, non elimina
+    "assenze.gestisci",                                      // ferie, malattia, permessi degli operai
   ],
   worker: [
     "vista.giornata", "vista.rapportino", "vista.rapporti", "vista.altro",
