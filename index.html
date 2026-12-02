@@ -401,6 +401,37 @@
       </div>
       <div id="mg-lista-followup"></div>
 
+      <!-- ferie, malattia, permessi: ognuno le proprie; amministratore e azienda anche degli operai -->
+      <div class="card orario-g assenze-g" id="as-box">
+        <div class="og-testa"><h2 id="as-titolo">Ferie, malattia e permessi</h2>
+          <button type="button" class="link-btn" id="as-apri" onclick="apriFormAssenza()">+ Segna</button></div>
+        <div id="as-form" class="nascosto">
+          <div class="seg" role="group" aria-label="Tipo di assenza" style="margin:0 0 10px">
+            <button type="button" id="as-t-ferie" aria-pressed="true" onclick="tipoAssenza('ferie')">Ferie</button>
+            <button type="button" id="as-t-malattia" aria-pressed="false" onclick="tipoAssenza('malattia')">Malattia</button>
+            <button type="button" id="as-t-permesso" aria-pressed="false" onclick="tipoAssenza('permesso')">Permesso</button>
+          </div>
+          <div data-permesso="assenze.gestisci" style="margin-bottom:8px"><label for="as-operaio">Operaio</label><select id="as-operaio"></select></div>
+          <div class="og-campi">
+            <label for="as-dal"><span id="as-dal-lab">Dal</span><input type="date" id="as-dal" onchange="dataAssenza()"></label>
+            <label for="as-al" id="as-al-box">Al<input type="date" id="as-al" onchange="dataAssenza()"></label>
+          </div>
+          <div class="og-campi nascosto" id="as-orario">
+            <label for="as-dalle">Dalle<input type="time" id="as-dalle"></label>
+            <label for="as-alle">Alle<input type="time" id="as-alle"></label>
+          </div>
+          <label for="as-note" class="as-lab-note">Note (facoltative)</label>
+          <input type="text" id="as-note" maxlength="300" placeholder="es. visita medica">
+          <p class="og-nota">Ferie e malattia: si segnano i giorni da lunedì a venerdì del periodo. Nel report ore del mese le assenze si tolgono dal monte ore.</p>
+          <div class="ai-pulsanti">
+            <button type="button" class="btn btn-primario" id="as-salva" onclick="salvaAssenzaUI(this)"><svg class="i"><use href="#i-check"/></svg><span>Salva</span></button>
+            <button type="button" class="btn btn-secondario" onclick="chiudiFormAssenza()"><span>Annulla</span></button>
+          </div>
+        </div>
+        <div class="msg-info" id="as-msg" role="status" aria-live="polite"></div>
+        <div id="as-elenco"></div>
+      </div>
+
       <div class="card orario-g" id="home-orario" data-permesso="report">
           <div class="og-testa"><h2>Orario della giornata</h2><span class="og-ore" id="og-ore">9 ore</span></div>
           <label class="og-giorno" for="og-giorno">Giorno<input type="date" id="og-giorno" onchange="disegnaOrarioGiornata()"></label>
@@ -591,7 +622,7 @@
 
       <div class="modulo m-sett" data-permesso="report">
         <div class="titolo" style="margin-bottom:6px"><span class="t-icona pervinca"><svg class="i"><use href="#i-chart"/></svg></span><span id="mese-titolo">Report mensile</span></div>
-        <p class="elenco-nota" style="margin:0 2px 8px">Ore della giornata 8–17 (9 ore) per ogni operaio, salvo l'orario inserito in Giornata. Le giornate escluse dal monte ore restano in elenco ma non si sommano.</p>
+        <p class="elenco-nota" style="margin:0 2px 8px">Ore della giornata 8–17 (9 ore) per ogni operaio, salvo l'orario inserito in Giornata. Le giornate escluse dal monte ore restano in elenco ma non si sommano. Ferie, malattia e permessi (segnati in Giornata) si mostrano per operaio e si tolgono dal suo monte ore.</p>
         <div class="og-nota" id="mese-nota" role="status" aria-live="polite"></div>
         <div id="meseelenco"></div>
         <div id="mesericap" style="margin-top:12px"></div>

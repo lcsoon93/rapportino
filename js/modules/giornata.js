@@ -11,6 +11,7 @@ import { elencoFollowup, idInterventoPrevisto, leggiFollowup, rimuoviFollowup, s
 import { apriModuloIntervento } from "./gestione-interventi.js";
 import { disegnaDaInviare } from "./lavoro.js";
 import { disegnaOrarioGiornata } from "./dashboard.js";
+import { disegnaAssenze } from "./assenze.js";
 import { apriRapportino, nuovoRapportinoAutonomo, rapportinoPerIntervento, testoDescrizioneRitorno } from "./modulo-rapportino.js";
 import { calcolaGiornata, orarioScheda } from "./giornata-dati.js";
 import { isoDi, oggiIso } from "../utils/dates.js";
@@ -169,6 +170,7 @@ async function disegna(){
   // da inviare: coda completa del telefono (riprova, conflitti, elimina, sincronizza ora)
   disegnaDaInviare().catch(()=>{});
   if(puo("report")) disegnaOrarioGiornata();
+  disegnaAssenze();
 
   // fine giornata: dalle 16, se c'è stato lavoro
   const fine = c.totale > 0 && ora >= 16;

@@ -12,6 +12,8 @@ import { condividi } from "../services/condivisione.js";
 import { aggiornaOrari, orarioDelGiorno } from "../services/orario-giornata.js";
 import { limitiMese, riepilogoRapportini } from "../services/rapportini-mese-logica.js";
 import { generaPDFRapportiniMese } from "../services/pdf/rapportini-mese.js";
+import { elencoAssenze } from "../services/assenze.js";
+import { riepilogoAssenze, testoRiepilogoAssenze } from "../services/assenze-logica.js";
 import { fotoDi, orariScheda, schedaPDF } from "./stampa-giornata.js";
 import { dataIt, oggiIso } from "../utils/dates.js";
 import { esc, oreTesto } from "../utils/formatters.js";
@@ -65,13 +67,16 @@ export async function preparaPDFMese(btn){
   try{
     await operaiAttivi().catch(()=>[]);
     await aggiornaOrari();
-    const [completati, bozze, coda] = await Promise.all([
+    const [completati, bozze, coda, assenze] = await Promise.all([
       // admin/company: tutto il mese (anche i rapportini dei colleghi in cui compare l'operaio scelto);
       // l'operaio: solo i propri (come sempre)
       rapportiniCompletatiPeriodo(dal, al, consulta ? null : autore),
       elencoRapportini({ dal, al, stato: "bozza", autore }).catch(()=>[]),
       elencoCoda().then(c=>c.voci).catch(()=>[]),
+      // ferie, malattia, permessi (l'operaio vede solo le sue): se non si leggono il PDF resta senza
+      elencoAssenze({ dal, al, operaio: autore || null }).catch(()=>[]),
     ]);
+    const ass = riepilogoAssenze(assenze, nomeOperaio);
     // operaio scelto (o l'operaio stesso): solo i suoi rapportini e le sue ore; "Tutti": tutti gli operai
     const rp = riepilogoRapportini({ completati, bozze, coda, dal, al, operaio: autore, nome: nomeOperaio, fascia: iso=>orarioDelGiorno(iso) });
     let mancanti = 0, fotoNonLette = 0, fatte = 0;
@@ -94,7 +99,7 @@ export async function preparaPDFMese(btn){
     const elencoEsclusi = rp.esclusi.length ? '<div class="ai-sez-tit">Non inclusi (bozze e non inviati)</div><ul class="ai-lista att" id="rm-esclusi">' +
       rp.esclusi.map(e=>'<li>' + esc(dataIt(e.data)) + ' · ' + esc(e.cliente) + (e.operaio && consulta ? ' (' + esc(e.operaio) + ')' : '') + ' — ' + esc(e.motivo) + '</li>').join("") + '</ul>' : "";
     preparato = {
-      dati: { periodo: nomeMese(mese), mese, operaio, riepilogo: rp },
+      dati: { periodo: nomeMese(mese), mese, operaio, riepilogo: rp, assenze: ass },
       nome: "Rapportini_" + mese + (autore && consulta ? "_" + nomeOperaio(autore).replace(/[^\w]+/g, "_").slice(0, 30) : "") + ".pdf",
     };
     $("rm-esito").innerHTML = (rp.giorni.length
@@ -106,7 +111,9 @@ export async function preparaPDFMese(btn){
           '<span class="cli-ind" style="display:block;white-space:normal">' + esc(g.schede.map(c=>c.nome + (orariScheda(c) ? " (" + orariScheda(c) + ")" : "")).join("; ")) + '</span>' +
           '<span class="cli-ind" style="display:block">Ore lavorate: ' + oreTesto(g.minuti) + (g.fascia ? ' · fascia della giornata ' + g.fascia.dalle + '–' + g.fascia.alle : '') + '</span>' +
           '</span></div>').join("") + '</div>'
-      : '<div class="card nota" id="rm-riepilogo">Nessun rapportino completato in ' + esc(nomeMese(mese)) + '.</div>') + elencoEsclusi;
+      : '<div class="card nota" id="rm-riepilogo">Nessun rapportino completato in ' + esc(nomeMese(mese)) + '.</div>') +
+      (Object.keys(ass).length ? '<div class="card nota" id="rm-assenze"><b>Ferie, malattia e permessi</b><br>' +
+        Object.keys(ass).sort().map(n=>esc(n) + ': ' + esc(testoRiepilogoAssenze(ass[n], oreTesto))).join("<br>") + '</div>' : '') + elencoEsclusi;
     messaggio((mancanti ? mancanti + (mancanti === 1 ? " foto non disponibile verrà saltata. " : " foto non disponibili verranno saltate. ") : "") +
       (fotoNonLette ? "Foto non lette per " + fotoNonLette + " rapportini. " : "") +
       (rp.giorni.length ? (sulComputer() ? "Pronto: clicca «Stampa PDF»." : "Pronto: tocca «Condividi PDF».") : "Il PDF conterrà solo il riepilogo vuoto" + (rp.esclusi.length ? " e i non inclusi." : ".")),
