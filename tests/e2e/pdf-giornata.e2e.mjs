@@ -354,6 +354,10 @@ try{
     for(const t of ["REPORT MENSILE", "Novembre 2026", "13/11/2026 Venerd\xec", "Cliente", "Intervento", "Materiale utilizzato",
       "Rossi Srl", "Pulizia bruciatore", "Ugello 0.6 (1)", "Condominio Verdi", "Sostituzione valvola", "Foglio Vecchio Snc", "Verifica caldaia"]) assert.ok(pdf.includes(t.replace(/[()]/g, "\\$&")), "manca nel PDF del mese: " + t);   // nel PDF le parentesi sono precedute da \\
     assert.ok(!pdf.includes("Clienti \\(ore dal cliente\\)"), "niente piu' colonne di ore per giorno");
+    // orario di ogni lavoro (quando segnato) e lavori in ordine di orario; senza orario in fondo
+    for(const t of ["Orario", "08:00\x9610:30", "11:00\x9612:30"]) assert.ok(pdf.includes(t), "manca l'orario nel PDF del mese: " + JSON.stringify(t));
+    const pos = ["Rossi Srl", "Foglio Vecchio Snc", "Condominio Verdi"].map(t=>pdf.indexOf(t));
+    assert.ok(pos[0] < pos[1] && pos[1] < pos[2], "lavori in ordine di orario: " + pos);
     for(const t of ["Mario Bianchi", "Giorni lavorati", "5 ore", "monte ore"]) assert.ok(!pdf.includes(t), "niente orari degli operai nel PDF del mese: " + t);
   });
 

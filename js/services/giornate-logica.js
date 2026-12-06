@@ -101,6 +101,25 @@ export function giornataUnita({ foglio, rapportini = [], inserito, nome = id=>id
   };
 }
 
+// Orario di un lavoro (cliente della giornata) dalle sue fasce (orari degli operai nel rapportino o nel
+// vecchio foglio): intervalli sovrapposti o contigui uniti -> { inizio: "08:00" | "", testo: "08:00–11:00 / 14:00–16:00" | "" }
+export function orarioLavoro(fasce){
+  const iv = (fasce || []).map(f=>({ d: hm(f && f.d), a: hm(f && f.a) })).filter(f=>valida(f.d) && valida(f.a) && f.a > f.d)
+    .sort((x, y)=>x.d.localeCompare(y.d));
+  const uniti = [];
+  iv.forEach(f=>{ const u = uniti[uniti.length - 1]; if(u && f.d <= u.a){ if(f.a > u.a) u.a = f.a; } else uniti.push({ ...f }); });
+  return { inizio: uniti.length ? uniti[0].d : "", testo: uniti.map(u=>u.d + "–" + u.a).join(" / ") };
+}
+// lavori di una giornata in ordine di orario (per ora di inizio); quelli senza orario in fondo, nell'ordine di prima
+export function lavoriInOrdine(lavori){
+  return lavori.map((l, i)=>({ l, i })).sort((x, y)=>{
+    const a = x.l.inizio, b = y.l.inizio;
+    if(a && b && a !== b) return a.localeCompare(b);
+    if(!a !== !b) return a ? -1 : 1;
+    return x.i - y.i;
+  }).map(x=>x.l);
+}
+
 // tutte le giornate di un elenco di giorni: { iso: giornata }
 export function giornateUnite(giorni, { fogli = {}, rapportini = [], inseriti = {}, nome, utenti }){
   const perGiorno = {};
