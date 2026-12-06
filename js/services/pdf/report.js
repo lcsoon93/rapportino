@@ -102,16 +102,17 @@ export function generaPDFMese(){
   doc.text("Mese: " + s.etichetta, ML, y);
   y += 11;
 
-  // per ogni giorno: data e nome del giorno, poi una riga per cliente con la sintesi dell'intervento e il
-  // materiale usato (le ore per operaio sono nel riepilogo in fondo)
-  const colCliente = 44, colMateriale = 48, colSintesi = CW - colCliente - colMateriale;
-  const xCliente = ML, xSintesi = xCliente + colCliente, xMateriale = xSintesi + colSintesi;
+  // per ogni giorno: data e nome del giorno, poi una riga per lavoro in ordine di orario: orario (quando
+  // segnato nel rapportino), cliente, sintesi dell'intervento e materiale usato
+  const colOrario = 22, colCliente = 38, colMateriale = 48, colSintesi = CW - colOrario - colCliente - colMateriale;
+  const xOrario = ML, xCliente = xOrario + colOrario, xSintesi = xCliente + colCliente, xMateriale = xSintesi + colSintesi;
   const LH = 4.3;
   function intestazioneTabella(){
     doc.setFillColor(230,231,232);
     doc.rect(ML, y - 5, CW, 8, "F");
     doc.setFont("helvetica","bold");
     doc.setFontSize(9.5);
+    doc.text("Orario", xOrario + 1.5, y);
     doc.text("Cliente", xCliente + 1.5, y);
     doc.text("Intervento", xSintesi + 1.5, y);
     doc.text("Materiale utilizzato", xMateriale + 1.5, y);
@@ -128,10 +129,12 @@ export function generaPDFMese(){
   s.righe.forEach(r=>{
     doc.setFontSize(9.5);
     const lavori = r.lavori.map(l=>{
+      // piu' fasce (es. mattina e pomeriggio): una per riga
+      const ora = l.orario ? l.orario.split(" / ") : ["—"];
       const cli = doc.splitTextToSize(l.cliente || "—", colCliente - 3);
       const sin = doc.splitTextToSize(l.sintesi || "—", colSintesi - 3);
       const mat = doc.splitTextToSize(l.materiali.length ? l.materiali.map(m=>m.q ? m.a + " (" + m.q + ")" : m.a).join(", ") : "—", colMateriale - 3);
-      return { cli, sin, mat, h: Math.max(cli.length, sin.length, mat.length) * LH + 2.5 };
+      return { ora, cli, sin, mat, h: Math.max(ora.length, cli.length, sin.length, mat.length) * LH + 2.5 };
     });
     // la riga del giorno non resta sola in fondo alla pagina
     if(y + 7 + (lavori[0] ? lavori[0].h : 0) > 275){ doc.addPage(); y = 22; intestazioneTabella(); }
@@ -145,6 +148,7 @@ export function generaPDFMese(){
     doc.setFontSize(9.5);
     lavori.forEach(l=>{
       if(y + l.h > 280){ doc.addPage(); y = 22; intestazioneTabella(); }
+      doc.text(l.ora, xOrario + 1.5, y);
       doc.setFont("helvetica","bold");
       doc.text(l.cli, xCliente + 1.5, y);
       doc.setFont("helvetica","normal");

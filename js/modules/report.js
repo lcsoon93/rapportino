@@ -6,7 +6,7 @@ import { euro, oreTesto, saldoTesto } from "../utils/formatters.js";
 import { leggiDB } from "../core/storage.js";
 import { datiGiornata } from "./rapportini.js";
 import { elencoRapportini, nomeOperaio, operaiAttivi } from "../services/api-lavori.js";
-import { giornateUnite } from "../services/giornate-logica.js";
+import { giornateUnite, lavoriInOrdine, orarioLavoro } from "../services/giornate-logica.js";
 import { archivioVisibile, caricaImportate } from "../services/importati.js";
 import { aggiornaOrari, orariInseriti } from "../services/orario-giornata.js";
 import { elencoAssenze } from "../services/assenze.js";
@@ -235,8 +235,10 @@ export function datiMese(){
       iso: g,
       nome: GIORNI[(data.getDay() + 6) % 7],
       nomeEsteso: GIORNI_ESTESI[data.getDay()],
-      // report del mese: per ogni cliente del giorno sintesi dell'intervento e materiale usato
-      lavori: d.clienti.map(c=>({ cliente: c.nome, sintesi: c.sintesi || "", materiali: c.materiali || [] })),
+      // report del mese: per ogni cliente del giorno orario (quando segnato), sintesi dell'intervento e
+      // materiale usato; in ordine di orario
+      lavori: lavoriInOrdine(d.clienti.map(c=>{ const o = orarioLavoro(c.fasce);
+        return { cliente: c.nome, orario: o.testo, inizio: o.inizio, sintesi: c.sintesi || "", materiali: c.materiali || [] }; })),
       operai, totGiorno,
       escluso: !!d.escludi,
       orario: d.orario.dalle + "–" + d.orario.alle,
@@ -272,7 +274,7 @@ export function testoMese(){
   s.righe.forEach(r=>{
     righe.push(dataIt(r.iso) + " " + r.nomeEsteso);
     r.lavori.forEach(l=>{
-      righe.push("  - " + l.cliente + (l.sintesi ? ": " + l.sintesi : ""));
+      righe.push("  - " + (l.orario ? l.orario + " " : "") + l.cliente + (l.sintesi ? ": " + l.sintesi : ""));
       if(l.materiali.length) righe.push("    Materiale: " + materialeTesto(l.materiali));
     });
     righe.push("");

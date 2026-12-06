@@ -1,7 +1,7 @@
 // Giornate (js/services/giornate-logica.js): orario 8-17 salvo inserimento, unione foglio + rapportini.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { giornataUnita, giornateUnite, leggiOrarioInserito, minutiTraOre, nomeCanonico, orarioGiornata } from "../../js/services/giornate-logica.js";
+import { giornataUnita, giornateUnite, lavoriInOrdine, leggiOrarioInserito, minutiTraOre, nomeCanonico, orarioGiornata, orarioLavoro } from "../../js/services/giornate-logica.js";
 
 const NOMI = { u1: "Luca Bianchi", u2: "Francesco Neri" };
 const nome = id=>NOMI[id] || "?";
@@ -82,4 +82,16 @@ test("report del mese: sintesi dell'intervento e materiale da rapportini e vecch
     ["Rossi Srl", "Riparata perdita", [{ a: "Raccordo 1/2", q: "3" }]],
     ["Importato", "", []],
   ]);
+});
+
+test("orario di un lavoro: fasce degli operai unite (sovrapposte o contigue), separate se c'e' una pausa", ()=>{
+  assert.deepEqual(orarioLavoro([{ d: "08:00:00", a: "11:00:00" }, { d: "08:00", a: "10:30" }]), { inizio: "08:00", testo: "08:00–11:00" });
+  assert.deepEqual(orarioLavoro([{ d: "14:00", a: "16:00" }, { d: "08:00", a: "10:00" }, { d: "10:00", a: "12:00" }]), { inizio: "08:00", testo: "08:00–12:00 / 14:00–16:00" });
+  assert.deepEqual(orarioLavoro([]), { inizio: "", testo: "" });
+  assert.deepEqual(orarioLavoro([{ d: "", a: "10:00" }, { d: "12:00", a: "11:00" }]), { inizio: "", testo: "" }, "orari incompleti o al contrario ignorati");
+});
+
+test("lavori in ordine di orario; senza orario in fondo nell'ordine di prima", ()=>{
+  const l = lavoriInOrdine([{ cliente: "A", inizio: "" }, { cliente: "B", inizio: "14:00" }, { cliente: "C", inizio: "08:30" }, { cliente: "D", inizio: "" }, { cliente: "E", inizio: "08:30" }]);
+  assert.deepEqual(l.map(x=>x.cliente), ["C", "E", "B", "A", "D"]);
 });
