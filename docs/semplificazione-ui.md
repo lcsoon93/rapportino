@@ -116,3 +116,61 @@ Test: `tests/e2e/nuovo-rapportino.e2e.mjs` (operaio, amministratore, ufficio; or
 proposte, bozza ripresa, senza rete, nessuna proposta, scheda cliente, Esc/×/tocco fuori, nomi).
 Aggiornati `giornata`, `workflow-operaio` e `clienti` (scelgono «Lavoro non programmato» quando il
 foglio lo chiede).
+
+## Passo C — Una sola ricerca: «Cerca»
+
+Nel menu in basso **Cerca** prende il posto di **Clienti** (anche l'operaio ora ha Cerca). La scheda
+(`js/modules/cerca.js`, vista `cerca`) ha tre linguette e **un solo campo di testo**; l'ultima linguetta
+usata si ricorda sul telefono (solo comodità). Altro → Anagrafica clienti apre la linguetta Clienti
+(`apriCerca("clienti")`).
+
+### Rapportini
+
+- Senza scrivere: i rapportini del **mese** (‹ Dicembre 2026 ›, scritto in italiano qualunque sia la
+  lingua del telefono), raggruppati per giorno ("Oggi · giovedì 17", "Ieri · …"), i più recenti in alto.
+- Scrivendo: ricerca in **tutti i mesi**, anche negli anni passati. Il server filtra con la parola più
+  lunga (`or=(cliente|indirizzo|attivita|note|tipologia ilike *parola*)`, `cercaRapportini` in
+  `api-lavori.js`, massimo 300 righe dalla più recente). Poi il telefono controlla **tutte** le parole,
+  senza maiuscole e accenti, anche nei materiali, nella descrizione dell'intervento e nei nomi degli
+  operai (`cerca-logica.js`). I nomi degli operai non vanno al server: scrivendo solo un nome si guardano
+  i 300 rapportini più recenti.
+- Filtri rapidi: **operaio** (solo chi consulta tutti i rapportini) e **Solo bozze**.
+- Ogni riga: cliente; operai con gli orari (l'operaio vede solo gli orari); il lavoro; i badge per lo
+  stato, le foto e "Non programmato". Toccando la riga si apre il rapportino, e **Indietro** riporta a
+  Cerca.
+- **⋯** sulla riga:
+  - **Apri**;
+  - **Scarica PDF**: apre il rapportino e prepara il PDF di sempre;
+  - **Elimina rapportino**: stessa conferma e stesse regole del passo A (`eliminaRapportinoDaElenco`,
+    `motivoNonEliminabileDi`); è spenta con il motivo quando il database non lo consente. L'ufficio
+    non la vede.
+- **Stampa il mese (PDF)** (senza testo, se ci sono completati): porta a Rapportini → Stampa e report →
+  Mese, con lo stesso mese e lo stesso operaio, e prepara il PDF.
+- Senza rete: "Senza rete la ricerca non è disponibile…" (le bozze del telefono restano nella Giornata).
+
+Limiti noti: il server non cerca dentro i materiali (colonna JSON) e non ignora gli accenti. Una parola
+che compare solo nei materiali si trova se c'è anche un'altra parola presente nel testo.
+
+### Clienti
+
+È l'anagrafica di sempre (`clienti.js`), con:
+
+- le **azioni rapide** sotto ogni riga: **Chiama** (se c'è il telefono), **Intervento** (modulo già
+  compilato, per chi pianifica), **Rapportino** (flusso guidato del passo B, per chi compila) e
+  **Storico** (scheda cliente aperta su Lavori);
+- **Nuovo cliente «…»** in fondo, quando si cerca un nome che non c'è (chi può creare clienti).
+
+### Interventi
+
+- Senza scrivere: gli interventi del mese in **ordine di agenda** (giorni e orari crescenti).
+- Scrivendo: ricerca in tutte le date, i più recenti in alto (`cercaInterventi`, stessa regola sulla
+  parola).
+- Toccando un intervento si apre la sua scheda (dettaglio con le azioni del passo A).
+
+Test:
+
+- `tests/unit/cerca.test.mjs`: parole, dove si cerca, giorni, mesi;
+- `tests/e2e/cerca.e2e.mjs`: amministratore, operaio, ufficio; filtro `or` sul server; eliminazione da
+  ⋯; stampa del mese; azioni rapide; Nuovo cliente «…»; interventi; tastiera; senza rete.
+
+Aggiornati `clienti` e `scheda-cliente`, che aprono la linguetta Clienti.

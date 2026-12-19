@@ -615,13 +615,57 @@ export function completaRapportino(){ return salva(true); }
 // ---------------------------------------------------------------- menu ⋯ ed eliminazione
 // Chi puo' eliminare (regole del database, policy rapportini_eliminazione): l'amministratore qualsiasi
 // rapportino; l'autore le proprie bozze. Qui solo il motivo da mostrare accanto alla voce spenta.
-function motivoNonEliminabile(){
-  if(!corrente) return "Nessun rapportino aperto.";
+// perché questo account non può eliminare il rapportino ("" = può): stesse regole della policy
+// rapportini_eliminazione (amministratore qualsiasi; autore le proprie bozze)
+export function motivoNonEliminabileDi(r){
   if(puo("rapportino.elimina")) return "";
   if(!puo("rapportini.compila")) return "Il tuo ruolo non può eliminare rapportini.";
-  if(corrente.autore_id && corrente.autore_id !== (profilo && profilo.id)) return "È di " + nomeOperaio(corrente.autore_id) + ": può eliminarlo solo chi l'ha scritto o l'amministratore.";
-  if(corrente.stato !== "bozza") return "Già completato: può eliminarlo solo l'amministratore. Le tue bozze puoi eliminarle tu.";
+  if(r.autore_id && r.autore_id !== (profilo && profilo.id)) return "È di " + nomeOperaio(r.autore_id) + ": può eliminarlo solo chi l'ha scritto o l'amministratore.";
+  if(r.stato !== "bozza") return "Già completato: può eliminarlo solo l'amministratore. Le tue bozze puoi eliminarle tu.";
   return "";
+}
+function motivoNonEliminabile(){
+  if(!corrente) return "Nessun rapportino aperto.";
+  return motivoNonEliminabileDi(corrente);
+}
+// conferma comune (rapportino aperto o riga della ricerca): riepilogo e conseguenze
+function confermaEliminazione({ cliente, data, ore, nFoto, salvato, stato, intervento_id, interventoCliente }){
+  const conOre = (ore || []).filter(o=>o.dalle && o.alle).map(o=>({ ...o, dalle: String(o.dalle).slice(0, 5), alle: String(o.alle).slice(0, 5) }));
+  const minuti = conOre.reduce((t, o)=>t + minutiTra(o.dalle, o.alle), 0);
+  const testoStato = !salvato ? "Non ancora inviato" : stato === "completato" ? "Completato" : "Bozza";
+  const collegato = interventoCliente ? "intervento «" + interventoCliente + "»" : intervento_id ? "collegato a un intervento" : "non collegato a un intervento";
+  return conferma({
+    titolo: "Eliminare questo rapportino?",
+    riepilogo: { titolo: cliente || "Rapportino senza cliente", righe: [
+      [data ? dataLunga(data) : "", conOre.length ? conOre.map(o=>nomeOperaio(o.operaio_id) + " " + o.dalle + "–" + o.alle).join(", ") + " (" + oreTesto(minuti) + ")" : "senza ore"].filter(Boolean).join(" · "),
+      [testoStato, nFoto ? (nFoto === 1 ? "1 foto" : nFoto + " foto") : "nessuna foto", collegato].join(" · "),
+    ] },
+    avviso: [
+      "Non si può recuperare.",
+      nFoto ? "Vengono eliminate anche le foto." : "",
+      salvato ? "Le sue ore escono dal report del mese." : "Non è mai stato inviato: viene tolto da questo telefono.",
+      intervento_id ? "L'intervento resta in agenda, senza questo rapportino." : "",
+    ],
+    si: "Sì, elimina", no: "No, tienilo",
+  });
+}
+// eliminazione da un elenco (es. Cerca): r = riga letta dal server (con ore, foto e intervento).
+// Risponde true se il rapportino è stato eliminato.
+export async function eliminaRapportinoDaElenco(r){
+  const motivo = motivoNonEliminabileDi(r);
+  if(motivo){ avvisoBreve(motivo, "err"); return false; }
+  const nFoto = (r.allegati && r.allegati[0] && r.allegati[0].count) || 0;
+  const ok = await confermaEliminazione({ cliente: r.cliente, data: r.data, ore: r.rapportino_operai, nFoto, salvato: true, stato: r.stato,
+    intervento_id: r.intervento_id, interventoCliente: r.interventi && r.interventi.cliente });
+  if(!ok) return false;
+  try{
+    const res = await eliminaRapportinoOvunque(r.id, { sulServer: true });
+    if(!res.eliminato){ avvisoBreve(res.motivo, "err"); return false; }
+    const f = followupDelRapportino(r.id);
+    if(f && f.stato !== "programmato") rimuoviFollowup(f.id);
+    avvisoBreve("Rapportino eliminato.");
+    return true;
+  }catch(e){ avvisoBreve("Non eliminato: " + e.message, "err"); return false; }
 }
 export function menuRapportino(btn){
   if(!corrente) return;
@@ -641,25 +685,8 @@ export async function eliminaRapportinoAperto(){
   const motivo = motivoNonEliminabile();
   if(motivo){ messaggio(motivo, "err"); return; }
   const { rapportino: r, ore } = leggiModulo();
-  const conOre = ore.filter(o=>o.dalle && o.alle);
-  const minuti = conOre.reduce((t, o)=>t + minutiTra(o.dalle, o.alle), 0);
-  const nFoto = allegati.length + inAttesa.length;
-  const stato = !corrente.salvato ? "Non ancora inviato" : corrente.stato === "completato" ? "Completato" : "Bozza";
-  const collegato = corrente.intervento ? "intervento «" + corrente.intervento.cliente + "»" : corrente.intervento_id ? "collegato a un intervento" : "non collegato a un intervento";
-  const ok = await conferma({
-    titolo: "Eliminare questo rapportino?",
-    riepilogo: { titolo: r.cliente || "Rapportino senza cliente", righe: [
-      [r.data ? dataLunga(r.data) : "", conOre.length ? conOre.map(o=>nomeOperaio(o.operaio_id) + " " + o.dalle + "–" + o.alle).join(", ") + " (" + oreTesto(minuti) + ")" : "senza ore"].filter(Boolean).join(" · "),
-      [stato, nFoto ? (nFoto === 1 ? "1 foto" : nFoto + " foto") : "nessuna foto", collegato].join(" · "),
-    ] },
-    avviso: [
-      "Non si può recuperare.",
-      nFoto ? "Vengono eliminate anche le foto." : "",
-      corrente.salvato ? "Le sue ore escono dal report del mese." : "Non è mai stato inviato: viene tolto da questo telefono.",
-      corrente.intervento_id ? "L'intervento resta in agenda, senza questo rapportino." : "",
-    ],
-    si: "Sì, elimina", no: "No, tienilo",
-  });
+  const ok = await confermaEliminazione({ cliente: r.cliente, data: r.data, ore, nFoto: allegati.length + inAttesa.length, salvato: !!corrente.salvato,
+    stato: corrente.stato, intervento_id: corrente.intervento_id, interventoCliente: corrente.intervento && corrente.intervento.cliente });
   if(!ok || !corrente) return;
   const btn = $("rf-altro");
   btn.disabled = true;
@@ -744,6 +771,12 @@ su("rapportino-sincronizzato", async res=>{
 // PDF: stessa impaginazione delle schede del foglio giornaliero
 // Foto: quelle del server (scaricate con la sessione dell'utente), le vecchie in base64 e quelle ancora
 // sul telefono. Le foto non disponibili vengono saltate e segnalate (nessun URL nel PDF).
+// PDF da un elenco (es. Cerca): apre il rapportino e prepara il PDF (stesse foto e stessa impaginazione)
+export async function pdfRapportinoDaElenco(id){
+  await apriRapportino(id);
+  if(!corrente || corrente.id !== id || !corrente.salvato) return;
+  return pdfRapportino($("rf-pdf"));
+}
 export async function pdfRapportino(btn){
   if(!corrente || !corrente.salvato) return;
   if(allegati.some(a=>a.errore)){ allegati.forEach(a=>{ a.errore = null; }); scaricaFotoServer(); }

@@ -21,6 +21,7 @@ import { apriCambioPassword, apriPin, esciDallApp } from "../modules/accesso.js"
 import { apriModuloIntervento, chiudiModuloIntervento, disegnaInterventi, spostaPeriodoInterventi } from "../modules/gestione-interventi.js";
 import { aggiungiFotoRapportino, aggiungiMaterialeRapportino, aggiungiOreRapportino, apriRapportino, chiudiRapportino, completaRapportino, eliminaRapportinoAperto, impostaModalitaRapportino, inviaFotoOra, menuRapportino, nuovoRapportinoAutonomo, pdfRapportino, rapportinoPerIntervento, riapriRapportinoAperto, risolviConflitto, salvaBozzaRapportino } from "../modules/modulo-rapportino.js";
 import { nuovoRapportinoGuidato } from "../modules/nuovo-rapportino.js";
+import { apriCerca, apriSceltaMese, cercaDigitato, cercaScheda, disegnaCerca, interruttoreBozze, scegliMeseCerca, scegliOperaioCerca, spostaMeseCerca, stampaMeseDaCerca } from "../modules/cerca.js";
 import { disegnaArchivio, disegnaRapporti, filtraGiornoRapporti, pdfRapporto, spostaMeseArchivio, spostaMeseRapporti } from "../modules/consultazione.js";
 import { apriReportOre, azzeraPDFMese, condividiPDFMese, preparaPDFMese, spostaMesePDF, stampaPeriodo } from "../modules/stampa-mese.js";
 import { disegnaOrarioGiornata } from "../modules/dashboard.js";
@@ -38,6 +39,7 @@ Object.assign(window, {
   collegaBotTelegram, statoBotTelegram,
   apriFormAssenza, chiudiFormAssenza, dataAssenza, eliminaAssenzaUI, salvaAssenzaUI, tipoAssenza,
   mostraVista,
+  apriCerca, apriSceltaMese, cercaDigitato, cercaScheda, disegnaCerca, interruttoreBozze, scegliMeseCerca, scegliOperaioCerca, spostaMeseCerca, stampaMeseDaCerca,
   vaiASezione, attivaNotificheUI, disattivaNotificheUI, provaNotificaUI,
   disegnaMese, disegnaSettimana, eliminaGiorno, eliminaGiornoMese, spostaMese, spostaSettimana,
   apriCliente, chiudiSchedaCliente, eseguiRicerca, importaClientiUI, nuovoClienteUI, nuovoPerCliente,

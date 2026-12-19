@@ -10,7 +10,7 @@ import { puo, vistaIniziale, vocinav } from "./permessi.js";
 // suoi PDF); home e lavoro = schermate precedenti, non piu' raggiungibili (nessun permesso).
 // "reportmese" = la vista mese aperta da Rapportini come "Report ore del mese".
 export const VISTE = ["home","giornata","giorno","calgiorno","sett","mese","cerca","altro","lavoro","interventi","rapportino","rapporti","utenti","storico","archivio"];
-export const VOCE_NAV = {home:"giornata", giornata:"giornata", giorno:"altro", calgiorno:"agenda", sett:"agenda", mese:"agenda", cerca:"clienti", altro:"altro",
+export const VOCE_NAV = {home:"giornata", giornata:"giornata", giorno:"altro", calgiorno:"agenda", sett:"agenda", mese:"agenda", cerca:"cerca", altro:"altro",
   lavoro:"giornata", interventi:"agenda", storico:"altro", rapportino:"rapporti", rapporti:"rapporti", utenti:"altro", archivio:"altro"};
 let modoMese = "agenda";             // "agenda" = solo calendario; "report" = report ore del mese
 export let vistaCorrente = "home";

@@ -192,7 +192,7 @@ const esterne = [];
 try{
   // ======================= company: anagrafica
   const c = await apri(browser, base, "company");
-  await c.page.evaluate(()=>window.mostraVista("cerca"));
+  await c.page.evaluate(()=>window.apriCerca("clienti"));
   await c.page.waitForSelector("#vista-cerca:not(.nascosto)");
 
   await prova("1. clienti con nomi diversi", async()=>{
@@ -294,7 +294,7 @@ try{
 
   await prova("9. modifica dell'anagrafica: l'intervento salvato non cambia", async()=>{
     const monza = [...DB.clienti.values()].find(x=>x.telefono === "3339999999");
-    await c.page.evaluate(()=>window.mostraVista("cerca"));
+    await c.page.evaluate(()=>window.apriCerca("clienti"));
     await c.page.click('[data-cliente="' + monza.id + '"]');
     await c.page.click('#cli-azioni [data-az="modifica"]');
     await c.page.fill("#cli-telefono", "3400000000");
@@ -317,7 +317,7 @@ try{
   const w = await apri(browser, base, "worker");
   const pw = w.page;
   await prova("11. operaio: consulta e crea, non modifica/archivia/importa", async()=>{
-    await pw.evaluate(()=>window.mostraVista("cerca"));
+    await pw.evaluate(()=>window.apriCerca("clienti"));
     await pw.waitForSelector("#anag-elenco .cli-riga");
     assert.ok(await pw.isVisible("#anag-nuovo"));
     assert.ok(await pw.$eval("#anag-importa", el=>el.classList.contains("vietato")));
@@ -386,7 +386,7 @@ try{
   await prova("10. offline: nuova scheda e rapportino sul telefono; al ritorno della rete un solo invio, nessun doppione", async()=>{
     await w.ctx.setOffline(true);
     const chiamate = DB.chiamateSalvaCliente.length, clienti = DB.clienti.size;
-    await pw.evaluate(()=>window.mostraVista("cerca"));
+    await pw.evaluate(()=>window.apriCerca("clienti"));
     await nuovoClienteDaVista(pw, { nome: "Gialli Anna", indirizzo: "Strada Offline 1", telefono: "0" + "123456" });
     await pw.waitForSelector('#anag-elenco .cli-riga:has-text("Gialli Anna") .badge');
     assert.match(await pw.textContent('#anag-elenco .cli-riga:has-text("Gialli Anna")'), /Da inviare/);
@@ -426,7 +426,7 @@ try{
   // ======================= admin: eliminazione e compatibilita'
   const a = await apri(browser, base, "admin");
   await prova("eliminazione: con documenti collegati no (archiviare), senza documenti si'", async()=>{
-    await a.page.evaluate(()=>window.mostraVista("cerca"));
+    await a.page.evaluate(()=>window.apriCerca("clienti"));
     const milano = [...DB.clienti.values()].find(x=>x.indirizzo === "Via Roma 10, Milano");
     await a.page.click('[data-cliente="' + milano.id + '"]');
     await a.page.click('#cli-azioni [data-az="elimina"]');
@@ -451,7 +451,7 @@ try{
 
   await prova("10b. conflitto: stesso campo cambiato offline e da un altro utente -> scelta esplicita, niente perso", async()=>{
     const neri = [...DB.clienti.values()].find(x=>x.nome === "Neri Paolo");
-    await a.page.evaluate(()=>window.mostraVista("cerca"));
+    await a.page.evaluate(()=>window.apriCerca("clienti"));
     await a.page.waitForSelector('[data-cliente="' + neri.id + '"]');
     await a.ctx.setOffline(true);
     await a.page.click('[data-cliente="' + neri.id + '"]');
