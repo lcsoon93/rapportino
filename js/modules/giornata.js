@@ -1,5 +1,5 @@
-// "La mia giornata": dashboard principale per tutti i ruoli.
-// Interventi di oggi, imprevisti (rapportini autonomi) di oggi, bozze di ogni giorno (server + telefono),
+// «Oggi» (vista "giornata"): schermata iniziale per tutti i ruoli.
+// In alto le 4 cose di ogni giorno (solo quelle del ruolo) e una riga di numeri; poi interventi di oggi, imprevisti (rapportini autonomi) di oggi, bozze di ogni giorno (server + telefono),
 // ritorni da programmare, invii in attesa e riepilogo di fine giornata. Calcoli in giornata-dati.js.
 import { profilo } from "../core/sessione.js";
 import { puo } from "../core/permessi.js";
@@ -104,6 +104,25 @@ function disegnaGiornata(){
   if(!inDisegno) inDisegno = disegna().finally(()=>{ inDisegno = null; });
   return inDisegno;
 }
+// per chi deve portare in vista qualcosa più in basso (es. il modulo assenze): aspetta la fine del disegno
+export function attendiGiornata(){ return (inDisegno || Promise.resolve()).catch(()=>{}); }
+
+// riquadri in alto: quelli permessi al ruolo, nell'ordine dell'HTML, al massimo 4
+//   amministratore: nuovo intervento, nuovo rapportino, cerca rapportino, cerca cliente
+//   ufficio:        nuovo intervento, cerca rapportino, cerca cliente, ferie / permesso
+//   operaio:        nuovo rapportino, i miei rapportini, cerca cliente, ferie / permesso
+function disegnaAzioni(){
+  let n = 0;
+  document.querySelectorAll("#mg-azioni .mg-az").forEach(b=>{
+    const si = !b.classList.contains("vietato") && n < 4;
+    b.classList.toggle("nascosto", !si);
+    if(si) n++;
+  });
+  const tutti = puo("rapportini.consulta");          // chi vede solo i propri: «I miei rapportini»
+  $("mg-cerca-rap-tit").textContent = tutti ? "Cerca rapportino" : "I miei rapportini";
+  $("mg-cerca-rap-sotto").textContent = tutti ? "Cliente, data, operaio" : "Cerca e riprendi le bozze";
+}
+const plurale = (n, uno, tanti)=>n === 1 ? uno : tanti;
 async function disegna(){
   if(!profilo) return;
   const io = profilo.id;
@@ -112,9 +131,7 @@ async function disegna(){
   const ora = new Date().getHours();
   $("mg-saluto").textContent = (ora < 13 ? "Buongiorno" : ora < 18 ? "Buon pomeriggio" : "Buonasera") + (profilo.nome ? ", " + profilo.nome.split(" ")[0] : "");
   $("mg-data-oggi").textContent = formattaData(oggi);
-  // chi non programma interventi ha un solo pulsante: in evidenza
-  $("mg-nuovo-rapportino").classList.toggle("btn-primario", !gestisce);
-  $("mg-nuovo-rapportino").classList.toggle("btn-secondario", gestisce);
+  disegnaAzioni();
   await operaiAttivi().catch(()=>{});
 
   let errore = "";
@@ -129,8 +146,9 @@ async function disegna(){
   const c = g.conteggi;
 
   $("mg-tot").textContent = c.totale;
+  $("mg-tot-lab").textContent = plurale(c.totale, "intervento", "interventi");
   $("mg-completati").textContent = c.completati;
-  $("mg-incorso").textContent = c.inCorso;
+  $("mg-completati-lab").textContent = plurale(c.completati, "completato", "completati");
   $("mg-ore").textContent = minutiAOre(c.minuti);
 
   // interventi programmati di oggi: prima quelli da riprendere
@@ -153,7 +171,7 @@ async function disegna(){
   $("mg-lista-fuori").innerHTML = g.fuoriProgramma.map(cardImprevisto).join("");
 
   mostra("mg-sez-bozze-head", g.bozze.length);
-  $("mg-conta-bozze").textContent = g.bozze.length || "";
+  $("mg-conta-bozze").textContent = g.bozze.length ? g.bozze.length + plurale(g.bozze.length, " bozza", " bozze") : "";
   $("mg-lista-bozze").innerHTML = g.bozze.map(cardBozza).join("");
 
   const ritorni = await riconciliaRitorni(elencoFollowup());
@@ -198,7 +216,7 @@ async function disegna(){
       ${coda.conteggi.attesa ? `<p class="elenco-nota" style="margin:8px 0">${coda.conteggi.attesa} rapportini ancora da inviare dal telefono.</p>` : ""}
       <div class="mg-fine-azioni">
         ${bottone("PDF giornata", "apriPDFGiornata()", false, "file")}
-        ${bottone("Rapportini", "mostraVista('rapporti')", false, "send")}
+        ${bottone("Rapportini", "apriCerca('rapportini')", false, "search")}
       </div>`;
   }
 }

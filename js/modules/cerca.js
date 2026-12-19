@@ -97,7 +97,7 @@ function testoPerServer(testo, operai){
 const senzaRete = ()=>typeof navigator !== "undefined" && navigator.onLine === false;
 function erroreLettura(e){
   return senzaRete()
-    ? "Senza rete la ricerca non è disponibile. I rapportini salvati sul telefono sono nella Giornata."
+    ? "Senza rete la ricerca non è disponibile. I rapportini salvati sul telefono sono in «Oggi»."
     : "Ricerca non riuscita: " + e.message;
 }
 async function riempiOperai(){

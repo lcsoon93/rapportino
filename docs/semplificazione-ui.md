@@ -144,9 +144,9 @@ usata si ricorda sul telefono (solo comodità). Altro → Anagrafica clienti apr
   - **Elimina rapportino**: stessa conferma e stesse regole del passo A (`eliminaRapportinoDaElenco`,
     `motivoNonEliminabileDi`); è spenta con il motivo quando il database non lo consente. L'ufficio
     non la vede.
-- **Stampa il mese (PDF)** (senza testo, se ci sono completati): porta a Rapportini → Stampa e report →
-  Mese, con lo stesso mese e lo stesso operaio, e prepara il PDF.
-- Senza rete: "Senza rete la ricerca non è disponibile…" (le bozze del telefono restano nella Giornata).
+- **Stampa il mese (PDF)** (senza testo, se ci sono completati): porta a Stampe e report → Mese (passo D),
+  con lo stesso mese e lo stesso operaio, e prepara il PDF.
+- Senza rete: "Senza rete la ricerca non è disponibile…" (le bozze del telefono restano in Oggi).
 
 Limiti noti: il server non cerca dentro i materiali (colonna JSON) e non ignora gli accenti. Una parola
 che compare solo nei materiali si trova se c'è anche un'altra parola presente nel testo.
@@ -174,3 +174,59 @@ Test:
   ⋯; stampa del mese; azioni rapide; Nuovo cliente «…»; interventi; tastiera; senza rete.
 
 Aggiornati `clienti` e `scheda-cliente`, che aprono la linguetta Clienti.
+
+## Passo D — Home «Oggi» con 4 pulsanti e menu in basso nuovo
+
+### Menu in basso
+
+Cinque voci, **nelle stesse posizioni per tutti i ruoli**: **Oggi · Agenda · + Nuovo · Cerca · Altro**
+(`NAV` in `js/core/permessi.js`, `costruisciNav` in `navigation.js`). "Giornata" si chiama **Oggi**; la voce
+"Rapportini" non c'è più: l'elenco è in Cerca, le stampe in Altro.
+
+**+ Nuovo** è il pulsante tondo al centro (sul computer, nel menu laterale, è allineato alle altre voci).
+Apre il foglio «Cosa vuoi creare?» (`js/modules/menu-nuovo.js`, con `scegli()`) con le sole voci del ruolo:
+
+| Voce | Amministratore | Ufficio | Operaio |
+|---|---|---|---|
+| Nuovo intervento | sì | sì | — |
+| Nuovo rapportino (flusso guidato del passo B) | sì | — | sì |
+| Nuovo cliente (scheda nuova dell'anagrafica) | sì | sì | sì |
+| Ferie, malattia o permesso | sì | sì | sì |
+
+Ferie, malattia o permesso apre il modulo che sta in Oggi, già pronto, e lo porta in vista dopo che la
+schermata ha finito di caricare (`segnaAssenza`). Un doppio tocco su + Nuovo apre un solo foglio.
+
+### Oggi
+
+- In alto **4 riquadri grandi** con le cose di ogni giorno: quelli permessi al ruolo, nell'ordine
+  dell'HTML, al massimo 4 (`disegnaAzioni` in `giornata.js`):
+  - amministratore: Nuovo intervento · Nuovo rapportino · Cerca rapportino · Cerca cliente;
+  - ufficio: Nuovo intervento · Cerca rapportino · Cerca cliente · Ferie / permesso;
+  - operaio: Nuovo rapportino · **I miei rapportini** · Cerca cliente · Ferie / permesso.
+  
+  Le azioni "Nuovo" sono piene (verdi); le ricerche aprono Cerca sulla linguetta giusta. Due riquadri per
+  riga sul telefono, quattro su una riga da tablet e computer.
+- I quattro riquadri numerici diventano **una riga**: "3 interventi · 1 completato · 🕒 1h 30m". Lo stato
+  di ogni lavoro (in corso, da iniziare…) resta scritto sulla sua scheda.
+- "Bozze da completare" si chiama **Da finire**, con il numero ("1 bozza") e **Riprendi** su ogni bozza.
+- Il resto della schermata non cambia (interventi di oggi, imprevisti, ritorni, assenze, da inviare).
+
+### Altro e Stampe e report
+
+- La vista `rapporti` diventa **Stampe e report**: PDF del giorno e del mese, report ore (come prima),
+  con il ritorno ad Altro e in fondo il rimando «Cerchi un rapportino? → Cerca». L'elenco dei rapportini
+  con i filtri per giorno, stato e operaio è stato tolto: la stessa ricerca è in Cerca (raggruppata per
+  giorno, con operaio e Solo bozze).
+- **Altro** si riordina: in cima **Stampe e report** (con l'impostazione "Foglio unico"), poi
+  Consultazione, Assistente AI, Amministrazione; nella seconda colonna Account, Vecchia app, Informazioni.
+- Nel menu in basso, Stampe e report e il Report ore del mese evidenziano **Altro**; un rapportino aperto
+  non evidenzia nessuna voce.
+
+Test:
+
+- `tests/e2e/home-menu.e2e.mjs` (nuovo): menu uguale per i tre ruoli, voci di + Nuovo per ruolo, riquadri
+  per ruolo, riga dei numeri, Da finire, assenza da un'altra schermata, nuovo cliente, Stampe e report in
+  Altro, menu laterale sul computer;
+- aggiornati `nuovo-rapportino` (riquadri al posto dei pulsanti), `giornata` (contatore "in corso" tolto),
+  `rapportini-mese` (al posto dei filtri dell'elenco: Stampe e report, ritorno ad Altro, rimando a Cerca)
+  e i commenti di `pdf-giornata`.

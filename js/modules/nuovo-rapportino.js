@@ -72,7 +72,7 @@ export async function nuovoRapportinoGuidato(cliente){
     if(proposte && !proposte.miei.length && !proposte.altri.length) return await nuovoRapportinoAutonomo(c || undefined);
     const scelta = await scegli({
       titolo: "Nuovo rapportino: per quale lavoro?",
-      nota: proposte ? "" : "Senza rete non vedo gli interventi di oggi. Se il lavoro è in agenda, aprilo dalla Giornata quando torna la rete: così il rapportino resta collegato all'intervento.",
+      nota: proposte ? "" : "Senza rete non vedo gli interventi di oggi. Se il lavoro è in agenda, aprilo da «Oggi» quando torna la rete: così il rapportino resta collegato all'intervento.",
       gruppi: [
         { titolo: c ? "Interventi di oggi per " + c.cliente : "I tuoi interventi di oggi", voci: proposte ? proposte.miei.map(s=>voceIntervento(s, true)) : [] },
         { titolo: c ? "Interventi di oggi di altri operai" : "Altri interventi di oggi", voci: proposte ? proposte.altri.map(s=>voceIntervento(s, false)) : [] },

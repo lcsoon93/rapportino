@@ -22,7 +22,8 @@ import { apriModuloIntervento, chiudiModuloIntervento, disegnaInterventi, sposta
 import { aggiungiFotoRapportino, aggiungiMaterialeRapportino, aggiungiOreRapportino, apriRapportino, chiudiRapportino, completaRapportino, eliminaRapportinoAperto, impostaModalitaRapportino, inviaFotoOra, menuRapportino, nuovoRapportinoAutonomo, pdfRapportino, rapportinoPerIntervento, riapriRapportinoAperto, risolviConflitto, salvaBozzaRapportino } from "../modules/modulo-rapportino.js";
 import { nuovoRapportinoGuidato } from "../modules/nuovo-rapportino.js";
 import { apriCerca, apriSceltaMese, cercaDigitato, cercaScheda, disegnaCerca, interruttoreBozze, scegliMeseCerca, scegliOperaioCerca, spostaMeseCerca, stampaMeseDaCerca } from "../modules/cerca.js";
-import { disegnaArchivio, disegnaRapporti, filtraGiornoRapporti, pdfRapporto, spostaMeseArchivio, spostaMeseRapporti } from "../modules/consultazione.js";
+import { disegnaArchivio, pdfRapporto, spostaMeseArchivio } from "../modules/consultazione.js";
+import { apriMenuNuovo, segnaAssenza } from "../modules/menu-nuovo.js";
 import { apriReportOre, azzeraPDFMese, condividiPDFMese, preparaPDFMese, spostaMesePDF, stampaPeriodo } from "../modules/stampa-mese.js";
 import { disegnaOrarioGiornata } from "../modules/dashboard.js";
 import { annullaModificaUtente, azioneUtente, generaPasswordIniziale, modificaUtente } from "../modules/utenti.js";
@@ -60,7 +61,8 @@ Object.assign(window, {
   eliminaRapportinoAperto, inviaFotoOra, menuRapportino, nuovoRapportinoAutonomo, nuovoRapportinoGuidato, pdfRapportino, rapportinoPerIntervento, riapriRapportinoAperto, risolviConflitto, salvaBozzaRapportino,
   eliminaBozzaLocale, riprovaInvio, sincronizzaOra,
   azzeraFiltriStorico, cambiaDateStorico, cercaStorico, disegnaStorico, pdfClienteStorico, scegliMeseStorico,
-  disegnaArchivio, disegnaRapporti, filtraGiornoRapporti, pdfRapporto, spostaMeseArchivio, spostaMeseRapporti,
+  disegnaArchivio, pdfRapporto, spostaMeseArchivio,
+  apriMenuNuovo, segnaAssenza,
   apriReportOre, azzeraPDFMese, condividiPDFMese, preparaPDFMese, spostaMesePDF, stampaPeriodo, disegnaOrarioGiornata,
   annullaModificaUtente, azioneUtente, generaPasswordIniziale, modificaUtente,
   annullaDaDettaglio, apriDettaglioIntervento, apriFoglioGiornoCal, apriGiornoCal, chiudiDettaglioIntervento, eliminaDaDettaglio, modificaDaDettaglio, rapportinoDaDettaglio, spostaGiornoCal,

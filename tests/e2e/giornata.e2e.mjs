@@ -173,7 +173,7 @@ try{
     await attendiTesto(page, "#mg-lista-imprevisti", "Bar Centrale");
     assert.match(await testo(page, "#mg-lista-imprevisti"), /Imprevisto.*Bozza da completare/s);
     assert.equal(await testo(page, "#mg-tot"), "2");
-    assert.equal(await testo(page, "#mg-incorso"), "1");
+    assert.equal(await testo(page, "#mg-tot-lab"), "interventi");
     assert.equal(await page.$$eval("#mg-lista-bozze .card", l=>l.length), 0, "non ripetuto tra le bozze");
     await page.click("#mg-lista-imprevisti .btn-primario");
     await page.waitForFunction(()=>document.querySelector("#rf-cliente").value === "Bar Centrale");
