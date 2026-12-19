@@ -135,6 +135,11 @@ usata si ricorda sul telefono (solo comodità). Altro → Anagrafica clienti apr
   operai (`cerca-logica.js`). I nomi degli operai non vanno al server: scrivendo solo un nome si guardano
   i 300 rapportini più recenti.
 - Filtri rapidi: **operaio** (solo chi consulta tutti i rapportini) e **Solo bozze**.
+- **Giorno**: accanto al mese. Scelto un giorno, il mese lascia il posto a ‹ gio 17 dic › ×: le frecce
+  passano al giorno prima o dopo, × torna a tutto il mese. Il server legge solo quel giorno; scegliere un
+  giorno di un altro mese porta lì anche il mese. Mese e giorno valgono anche per la linguetta
+  Interventi. Scrivendo nel campo il giorno non conta (si cerca in tutti i mesi). Con un giorno scelto,
+  «Stampa il giorno (PDF)» porta a Stampe e report → Giorno con lo stesso giorno e operaio.
 - Ogni riga: cliente; operai con gli orari (l'operaio vede solo gli orari); il lavoro; i badge per lo
   stato, le foto e "Non programmato". Toccando la riga si apre il rapportino, e **Indietro** riporta a
   Cerca.
@@ -162,16 +167,17 @@ che compare solo nei materiali si trova se c'è anche un'altra parola presente n
 
 ### Interventi
 
-- Senza scrivere: gli interventi del mese in **ordine di agenda** (giorni e orari crescenti).
+- Senza scrivere: gli interventi del mese (o del giorno scelto) in **ordine di agenda** (giorni e orari crescenti).
 - Scrivendo: ricerca in tutte le date, i più recenti in alto (`cercaInterventi`, stessa regola sulla
   parola).
 - Toccando un intervento si apre la sua scheda (dettaglio con le azioni del passo A).
 
 Test:
 
-- `tests/unit/cerca.test.mjs`: parole, dove si cerca, giorni, mesi;
-- `tests/e2e/cerca.e2e.mjs`: amministratore, operaio, ufficio; filtro `or` sul server; eliminazione da
-  ⋯; stampa del mese; azioni rapide; Nuovo cliente «…»; interventi; tastiera; senza rete.
+- `tests/unit/cerca.test.mjs`: parole, dove si cerca, giorni, mesi, giorno prima/dopo (anche con l'ora legale);
+- `tests/e2e/cerca.e2e.mjs`: amministratore, operaio, ufficio; filtro `or` sul server; filtro per
+  giorno (rapportini, interventi, stampa del giorno); eliminazione da ⋯; stampa del mese; azioni rapide;
+  Nuovo cliente «…»; interventi; tastiera; senza rete.
 
 Aggiornati `clienti` e `scheda-cliente`, che aprono la linguetta Clienti.
 

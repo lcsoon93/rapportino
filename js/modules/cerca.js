@@ -1,21 +1,24 @@
 // "Cerca": una sola ricerca, tre linguette (Rapportini, Clienti, Interventi), un solo campo di testo.
-// - Rapportini: senza testo quelli del mese (‹ mese ›), i più recenti in alto e raggruppati per giorno;
-//   scrivendo si cerca in tutti i mesi. Filtri rapidi: operaio (chi consulta tutti), solo bozze.
+// - Rapportini: senza testo quelli del mese (‹ mese ›) o di un giorno (‹ gio 17 dic › ×), i più recenti
+//   in alto e raggruppati per giorno; scrivendo si cerca in tutti i mesi. Filtri rapidi: operaio (chi
+//   consulta tutti), solo bozze.
 //   Su ogni riga il ⋯: Apri, Scarica PDF, Elimina (spenta con il motivo quando non si può).
 // - Clienti: l'anagrafica di sempre (clienti.js) con le azioni rapide sulla riga.
-// - Interventi: senza testo quelli del mese in ordine di agenda; scrivendo in tutte le date.
+// - Interventi: senza testo quelli del mese (o del giorno) in ordine di agenda; scrivendo in tutte le date.
+// Mese e giorno sono comuni alle due linguette; scegliere un giorno porta anche il mese su quel giorno.
 // Solo letture con le API esistenti: cosa arriva lo decidono le policy RLS.
 import { mostraVista, registraVista, vistaCorrente } from "../core/navigation.js";
 import { puo } from "../core/permessi.js";
 import { su } from "../core/eventi.js";
 import { menuAzioni } from "../core/fogli.js";
 import { cercaInterventi, cercaRapportini, nomeOperaio, operaiAttivi } from "../services/api-lavori.js";
-import { corrisponde, meseSpostato, nomeMeseAnno, paroleRicerca, perGiorno, periodoMese, testoIntervento, testoRapportino } from "../services/cerca-logica.js";
+import { corrisponde, giornoBreve, giornoLungo, giornoSpostato, meseSpostato, nomeMeseAnno, paroleRicerca, perGiorno, periodoMese, testoIntervento, testoRapportino } from "../services/cerca-logica.js";
 import { disegnaVistaClienti, eseguiRicerca } from "./clienti.js";
 import { apriRapportino, eliminaRapportinoDaElenco, motivoNonEliminabileDi, pdfRapportinoDaElenco } from "./modulo-rapportino.js";
 import { apriDettaglioIntervento } from "./agenda.js";
 import { STATO_INTERVENTO, STATO_RAPPORTINO, oraBreve } from "./gestione-interventi.js";
 import { azzeraPDFMese, preparaPDFMese, stampaPeriodo } from "./stampa-mese.js";
+import { azzeraPDFGiornata, preparaPDFGiornata } from "./stampa-giornata.js";
 import { oggiIso } from "../utils/dates.js";
 import { esc } from "../utils/formatters.js";
 import { icona } from "../utils/dom.js";
@@ -31,7 +34,7 @@ const LIMITE = 300;
 const CHIAVE = "cerca:scheda";
 function schedaSalvata(){ try{ const s = localStorage.getItem(CHIAVE); return SCHEDE.includes(s) ? s : "rapportini"; }catch(e){ return "rapportini"; } }
 let scheda = schedaSalvata();
-const filtri = { mese: "", operaio: "", soloBozze: false };
+const filtri = { mese: "", giorno: "", operaio: "", soloBozze: false };      // giorno "" = tutto il mese
 let timer = null, richiesta = 0;
 let righe = new Map();                 // id -> rapportino mostrato (per il menu ⋯)
 
@@ -77,13 +80,23 @@ export function disegnaCerca(){
   return disegnaRapportini();
 }
 export function spostaMeseCerca(n){
+  filtri.giorno = "";
   filtri.mese = meseSpostato(filtri.mese || oggiIso().slice(0, 7), n);
   disegnaCerca();
 }
 export function scegliMeseCerca(input){
-  if(input.value) filtri.mese = input.value;
+  if(input.value){ filtri.mese = input.value; filtri.giorno = ""; }
   disegnaCerca();
 }
+// giorno: "AAAA-MM-GG" (il mese lo segue); vuoto = tutto il mese
+function impostaGiorno(iso){
+  filtri.giorno = /^\d{4}-\d{2}-\d{2}$/.test(iso || "") ? iso : "";
+  if(filtri.giorno) filtri.mese = filtri.giorno.slice(0, 7);
+  disegnaCerca();
+}
+export function scegliGiornoCerca(input){ if(input.value) impostaGiorno(input.value); }
+export function spostaGiornoCerca(n){ if(filtri.giorno) impostaGiorno(giornoSpostato(filtri.giorno, n)); }
+export function togliGiornoCerca(){ impostaGiorno(""); }
 export function scegliOperaioCerca(sel){ filtri.operaio = sel.value; disegnaCerca(); }
 export function interruttoreBozze(){ filtri.soloBozze = !filtri.soloBozze; disegnaCerca(); }
 
@@ -108,13 +121,24 @@ async function riempiOperai(){
   operai.forEach(o=>sel.insertAdjacentHTML("beforeend", '<option value="' + esc(o.id) + '">' + esc(o.nome || o.username) + '</option>'));
   sel.value = filtri.operaio;
 }
-function aggiornaChip(boxMese, inputMese){
-  const cerca = staCercando();
-  $(boxMese).classList.toggle("nascosto", cerca);
-  $(inputMese).value = filtri.mese;
-  $(inputMese + "-testo").textContent = nomeMeseAnno(filtri.mese);   // in italiano, qualunque sia la lingua del telefono
+// pre = "cr" (rapportini) o "ci" (interventi). Scrivendo spariscono mese e giorno (si cerca in tutte le date);
+// con un giorno scelto il mese lascia il posto a ‹ giorno › ×.
+function aggiornaChip(pre){
+  const cerca = staCercando(), g = filtri.giorno;
+  $(pre + "-mese-box").classList.toggle("nascosto", cerca || !!g);
+  $(pre + "-mese").value = filtri.mese;
+  $(pre + "-mese-testo").textContent = nomeMeseAnno(filtri.mese);   // in italiano, qualunque sia la lingua del telefono
+  const box = $(pre + "-giorno-box");
+  box.classList.toggle("nascosto", cerca);
+  box.classList.toggle("attivo", !!g);
+  $(pre + "-giorno").value = g;
+  $(pre + "-giorno-testo").textContent = g ? giornoBreve(g, oggiIso()) : "Giorno";
+  ["-giorno-prima", "-giorno-dopo", "-giorno-togli"].forEach(k=>$(pre + k).classList.toggle("nascosto", !g));
   return cerca;
 }
+// periodo letto senza testo: il giorno scelto oppure il mese
+const periodoScelto = ()=>filtri.giorno ? { dal: filtri.giorno, al: filtri.giorno } : periodoMese(filtri.mese);
+const nomePeriodo = ()=>filtri.giorno ? giornoLungo(filtri.giorno) : nomeMeseAnno(filtri.mese);
 // tocco sul mese: il calendario del telefono, dove c'è
 export function apriSceltaMese(input){ try{ input.showPicker(); }catch(e){ /* basta il campo */ } }
 
@@ -147,7 +171,7 @@ function elencoPerGiorno(elenco, riga, crescente){
 }
 async function disegnaRapportini(){
   const n = ++richiesta;
-  const cerca = aggiornaChip("cr-mese-box", "cr-mese");
+  const cerca = aggiornaChip("cr");
   const consulta = puo("rapportini.consulta");
   $("cr-bozze").setAttribute("aria-pressed", String(filtri.soloBozze));
   if(consulta) riempiOperai();
@@ -156,7 +180,7 @@ async function disegnaRapportini(){
     if(senzaRete()) throw new Error("nessuna connessione");
     const operai = await operaiAttivi().catch(()=>[]);
     const testo = testoCercato();
-    const p = cerca ? { dal: null, al: null } : periodoMese(filtri.mese);
+    const p = cerca ? { dal: null, al: null } : periodoScelto();
     const autore = consulta ? (filtri.operaio || null) : null;
     const letti = await cercaRapportini({ dal: p.dal, al: p.al, stato: filtri.soloBozze ? "bozza" : null, autore, testo: cerca ? testoPerServer(testo, operai) : "", limite: LIMITE });
     if(n !== richiesta) return;
@@ -166,11 +190,12 @@ async function disegnaRapportini(){
     righe = new Map(elenco.map(r=>[r.id, r]));
     const quanti = elenco.length === 1 ? "1 rapportino" : elenco.length + " rapportini";
     nota("cr-nota", cerca ? quanti + " in tutti i mesi" + (letti.length >= LIMITE ? " (i più recenti: scrivi qualcosa di più preciso)" : "")
-      : quanti + " · " + nomeMeseAnno(filtri.mese));
+      : quanti + " · " + nomePeriodo());
     $("cr-elenco").innerHTML = elenco.length ? elencoPerGiorno(elenco, rigaRapportino)
       : '<div class="card vuoto"><div class="v-icona">' + icona("search", "i-lg") + '</div><h3>Nessun rapportino</h3><p>' +
-        (cerca ? "Prova con un'altra parola (cliente, via, lavoro)." : "Cambia mese o togli i filtri.") + '</p></div>';
+        (cerca ? "Prova con un'altra parola (cliente, via, lavoro)." : filtri.giorno ? "Cambia giorno, togli i filtri o torna a tutto il mese (×)." : "Cambia mese o togli i filtri.") + '</p></div>';
     $("cr-stampa").classList.toggle("nascosto", cerca || !elenco.some(r=>r.stato === "completato"));
+    $("cr-stampa-testo").textContent = filtri.giorno ? "Stampa il giorno (PDF)" : "Stampa il mese (PDF)";
   }catch(e){
     if(n !== richiesta) return;
     righe = new Map();
@@ -197,12 +222,21 @@ $("cr-elenco").addEventListener("click", e=>{
   }
   menuAzioni(b, voci, "Azioni: " + (r.cliente || "rapportino"));
 });
-// "Stampa il mese": PDF dei rapportini completati del mese (e dell'operaio) scelti qui
+// "Stampa il mese" / "Stampa il giorno": PDF dei rapportini completati del mese o del giorno (e
+// dell'operaio) scelti qui, in Stampe e report
 export async function stampaMeseDaCerca(){
-  const mese = filtri.mese, operaio = puo("rapportini.consulta") ? filtri.operaio : "";
+  const mese = filtri.mese, giorno = filtri.giorno, operaio = puo("rapportini.consulta") ? filtri.operaio : "";
   mostraVista("rapporti");
   await operaiAttivi().catch(()=>{});
   await Promise.resolve();                         // l'elenco degli operai della stampa è già pronto
+  if(giorno){
+    $("rg-data").value = giorno;
+    $("rg-operaio").value = [...$("rg-operaio").options].some(o=>o.value === operaio) ? operaio : "";
+    stampaPeriodo("giorno");
+    azzeraPDFGiornata();
+    $("stampa-box").scrollIntoView({ block: "start" });
+    return preparaPDFGiornata($("rg-prepara"));
+  }
   $("rm-mese").value = mese;
   if([...$("rm-operaio").options].some(o=>o.value === operaio)) $("rm-operaio").value = operaio;
   stampaPeriodo("mese");
@@ -223,13 +257,13 @@ function rigaIntervento(i){
 }
 async function disegnaInterventi(){
   const n = ++richiesta;
-  const cerca = aggiornaChip("ci-mese-box", "ci-mese");
+  const cerca = aggiornaChip("ci");
   nota("ci-nota", "Caricamento…");
   try{
     if(senzaRete()) throw new Error("nessuna connessione");
     const operai = await operaiAttivi().catch(()=>[]);
     const testo = testoCercato();
-    const p = cerca ? { dal: null, al: null } : periodoMese(filtri.mese);
+    const p = cerca ? { dal: null, al: null } : periodoScelto();
     const letti = await cercaInterventi({ dal: p.dal, al: p.al, testo: cerca ? testoPerServer(testo, operai) : "", limite: LIMITE });
     if(n !== richiesta) return;
     const elenco = letti.filter(i=>(!cerca || corrisponde(testoIntervento(i, nomeOperaio), testo)) && (cerca || (i.data >= p.dal && i.data <= p.al)));
@@ -237,10 +271,10 @@ async function disegnaInterventi(){
     if(!cerca) elenco.sort((a, b)=>a.data.localeCompare(b.data) || String(a.ora || "99").localeCompare(String(b.ora || "99")));
     const quanti = elenco.length === 1 ? "1 intervento" : elenco.length + " interventi";
     nota("ci-nota", cerca ? quanti + " in tutte le date" + (letti.length >= LIMITE ? " (i più recenti: scrivi qualcosa di più preciso)" : "")
-      : quanti + " · " + nomeMeseAnno(filtri.mese));
+      : quanti + " · " + nomePeriodo());
     $("ci-elenco").innerHTML = elenco.length ? elencoPerGiorno(elenco, rigaIntervento, !cerca)
       : '<div class="card vuoto"><div class="v-icona">' + icona("cal", "i-lg") + '</div><h3>Nessun intervento</h3><p>' +
-        (cerca ? "Prova con un'altra parola (cliente, via, descrizione)." : "Cambia mese.") + '</p></div>';
+        (cerca ? "Prova con un'altra parola (cliente, via, descrizione)." : filtri.giorno ? "Cambia giorno o torna a tutto il mese (×)." : "Cambia mese.") + '</p></div>';
   }catch(e){
     if(n !== richiesta) return;
     $("ci-elenco").innerHTML = "";
@@ -255,7 +289,7 @@ $("ci-elenco").addEventListener("click", e=>{
 // ---------------------------------------------------------------- vista
 registraVista("cerca", ()=>cercaScheda(scheda));
 su("uscita", ()=>{
-  filtri.mese = ""; filtri.operaio = ""; filtri.soloBozze = false; righe = new Map();
+  filtri.mese = ""; filtri.giorno = ""; filtri.operaio = ""; filtri.soloBozze = false; righe = new Map();
   const s = $("cr-operaio"); while(s.options.length > 1) s.remove(1);
   $("cerca-input").value = "";
 });

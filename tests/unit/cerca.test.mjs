@@ -1,7 +1,7 @@
-// Scheda "Cerca": parole, dove si cerca, gruppi per giorno, mesi.
+// Scheda "Cerca": parole, dove si cerca, gruppi per giorno, mesi, filtro per giorno.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { corrisponde, etichettaGiornoRicerca, meseSpostato, nomeMeseAnno, perGiorno, periodoMese, testoIntervento, testoRapportino } from "../../js/services/cerca-logica.js";
+import { corrisponde, etichettaGiornoRicerca, giornoBreve, giornoLungo, giornoSpostato, meseSpostato, nomeMeseAnno, perGiorno, periodoMese, testoIntervento, testoRapportino } from "../../js/services/cerca-logica.js";
 
 const nomi = { m: "Mario Bianchi", g: "Gianni" };
 const nome = id=>nomi[id] || "";
@@ -51,4 +51,17 @@ test("mesi", ()=>{
   assert.deepEqual(periodoMese("2028-02"), { dal: "2028-02-01", al: "2028-02-29" });
   assert.equal(meseSpostato("2026-12", 1), "2027-01");
   assert.equal(meseSpostato("2026-01", -1), "2025-12");
+});
+
+test("filtro per giorno: etichette in italiano, anno solo se diverso, giorno dopo/prima su mesi, anni e ora legale", ()=>{
+  assert.equal(giornoBreve("2026-12-17", "2026-12-19"), "gio 17 dic");
+  assert.equal(giornoBreve("2025-03-10", "2026-12-19"), "lun 10 mar 2025");
+  assert.equal(giornoBreve("2026-12-13"), "dom 13 dic");
+  assert.equal(giornoLungo("2026-12-17"), "giovedì 17 dicembre 2026");
+  assert.equal(giornoLungo("2026-08-01"), "sabato 1 agosto 2026");
+  assert.equal(giornoSpostato("2026-12-31", 1), "2027-01-01");
+  assert.equal(giornoSpostato("2026-03-01", -1), "2026-02-28");
+  assert.equal(giornoSpostato("2028-02-28", 1), "2028-02-29");
+  assert.equal(giornoSpostato("2026-03-29", 1), "2026-03-30", "passaggio all'ora legale");
+  assert.equal(giornoSpostato("2026-10-25", -1), "2026-10-24", "ritorno all'ora solare");
 });

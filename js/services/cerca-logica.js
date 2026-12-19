@@ -1,7 +1,8 @@
 // Scheda "Cerca": logica pura (niente DOM né rete), provata in tests/unit/cerca.test.mjs.
 // - corrisponde(testo, ricerca): tutte le parole cercate presenti (senza maiuscole e accenti);
 // - testoRapportino / testoIntervento: dove si cerca (cliente, indirizzo, lavoro, materiali, operai…);
-// - perGiorno(elenco, oggi): righe raggruppate per giorno, il più recente in alto, con "Oggi"/"Ieri".
+// - perGiorno(elenco, oggi): righe raggruppate per giorno, il più recente in alto, con "Oggi"/"Ieri";
+// - giornoBreve / giornoLungo / giornoSpostato: il filtro per giorno.
 import { norma } from "./ricerca-logica.js";
 
 export const paroleRicerca = testo=>norma(testo).split(" ").filter(p=>p.length >= 2);
@@ -27,7 +28,11 @@ export function testoIntervento(i, nome = ()=>""){
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
 const giorno = iso=>new Date(iso + "T12:00:00");
-function spostato(iso, n){ const d = giorno(iso); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+// date locali, mai convertite in UTC (in un fuso molto avanti mezzogiorno è ancora "ieri" in UTC)
+function spostato(iso, n){
+  const d = giorno(iso); d.setDate(d.getDate() + n);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
 // "Oggi · giovedì 17", "Ieri · mercoledì 16", "Domani · venerdì 18", "lunedì 14 dicembre", "lunedì 14 dicembre 2025"
 export function etichettaGiornoRicerca(iso, oggi){
   if(!iso) return "Senza data";
@@ -44,6 +49,17 @@ export function perGiorno(elenco, oggi){
   return [...gruppi.entries()].sort((a, b)=>b[0].localeCompare(a[0]))
     .map(([data, righe])=>({ data, etichetta: etichettaGiornoRicerca(data, oggi), righe }));
 }
+// filtro per giorno: "gio 17 dic" (con l'anno se non è quello di oggi), "giovedì 17 dicembre 2026", giorno dopo/prima
+export function giornoBreve(iso, oggi){
+  const d = giorno(iso);
+  return GIORNI[d.getDay()].slice(0, 3) + " " + d.getDate() + " " + MESI[d.getMonth()].slice(0, 3) +
+    (oggi && iso.slice(0, 4) !== String(oggi).slice(0, 4) ? " " + iso.slice(0, 4) : "");
+}
+export function giornoLungo(iso){
+  const d = giorno(iso);
+  return GIORNI[d.getDay()] + " " + d.getDate() + " " + MESI[d.getMonth()] + " " + d.getFullYear();
+}
+export const giornoSpostato = (iso, n)=>spostato(iso, n);
 // "AAAA-MM" -> "Dicembre 2026"
 export function nomeMeseAnno(am){
   const [a, m] = String(am || "").split("-").map(Number);
