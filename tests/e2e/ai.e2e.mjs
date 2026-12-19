@@ -81,7 +81,6 @@ async function apri(browser, base, ruolo){
     const url = route.request().url();
     if(url.startsWith(base)) return route.continue();
     if(/\.supabase\.co\//.test(url)) return sb.gestisci(route);
-    if(/cdnjs\.cloudflare\.com/.test(url)) return route.fulfill({ status: 200, contentType: "text/javascript", body: "window.jspdf = window.jspdf || {};" });
     esterne.push(url);
     return route.fulfill({ status: 204, body: "" });           // font e altro: nessuna rete
   });

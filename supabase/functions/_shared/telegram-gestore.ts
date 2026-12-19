@@ -362,7 +362,7 @@ async function messaggioVocale(x: Contesto, v: Record<string, unknown>): Promise
   const f = x.d.fetchImpl || fetch;
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), TIMEOUT.telegram);
-  let audio: Uint8Array;
+  let audio: Uint8Array<ArrayBuffer>;
   try {
     const r = await f(TG + "/file/bot" + x.token + "/" + percorso, { signal: ctl.signal });
     if (!r.ok) throw new Error("download");

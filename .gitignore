@@ -1,4 +1,9 @@
 supabase/.temp/
 supabase/.branches/
 supabase/functions/.env
-*.env.local
+.env
+.env.*
+!.env.example
+node_modules/
+test-results/
+playwright-report/

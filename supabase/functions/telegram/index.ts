@@ -3,7 +3,7 @@
 // Secret obbligatori: TELEGRAM_BOT_TOKEN, TELEGRAM_UTENTE_ID, TELEGRAM_PROFILO, GROQ_API_KEY.
 // Facoltativi: TELEGRAM_WEBHOOK_SECRET (altrimenti ricavato dal token), GROQ_MODELLO_TESTO, GROQ_MODELLO_RISERVA, GROQ_MODELLO_AUDIO.
 // Il webhook si collega dall'app (Altro -> Bot Telegram, amministratore). Istruzioni: docs/telegram.md
-import { createClient } from "jsr:@supabase/supabase-js@2";
+import { createClient } from "jsr:@supabase/supabase-js@2.119.0";
 import { chiamante, clientAdmin, clientAnonimo } from "../_shared/comune.ts";
 import { gestisci, type Sessione } from "../_shared/telegram-gestore.ts";
 

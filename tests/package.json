@@ -1,0 +1,19 @@
+{
+  "name": "rapportino-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Dipendenze di test di Rapportino (non usate dall'app pubblicata)",
+  "scripts": {
+    "test:unit": "node --test unit/*.test.mjs",
+    "test:server": "node --experimental-strip-types --test server/*.test.mts",
+    "test:e2e": "for f in e2e/*.e2e.mjs; do echo == $f; node $f || exit 1; done",
+    "test:sql": "bash sql/esegui.sh",
+    "test:static": "bash ci/verifica-statica.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

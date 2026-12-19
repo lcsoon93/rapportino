@@ -49,5 +49,5 @@ worker) o di tutti per chi pianifica. Si segnano solo per account attivi `worker
 `node --test tests/unit/assenze.test.mjs` (periodi, fine settimana, permesso, ore, riepilogo,
 raggruppamento), `bash tests/sql/esegui.sh` (`tests/sql/assenze.sql`: permessi per ruolo, orario,
 un giorno per persona, identità imposta, disattivati, anon, rollback e riapplicazione) e
-`JSPDF=<jspdf.umd.min.js 2.5.1> node tests/e2e/assenze.e2e.mjs` (operaio e amministratore nel browser,
+`node tests/e2e/assenze.e2e.mjs` (operaio e amministratore nel browser,
 report ore con monte ore dovuto, PDF).

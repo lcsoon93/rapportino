@@ -181,7 +181,7 @@ export async function elencoModelli(chiave: string, fetchImpl?: typeof fetch): P
 // Restituisce il testo; nessun contenuto nei log.
 export const MAX_AUDIO_BYTE = 20 * 1024 * 1024;
 export async function trascriviAudio(cfg: ConfigAI, opz: {
-  audio: Uint8Array; nomeFile: string; mime: string; lingua?: string; timeoutMs: number; fetchImpl?: typeof fetch;
+  audio: Uint8Array<ArrayBuffer>; nomeFile: string; mime: string; lingua?: string; timeoutMs: number; fetchImpl?: typeof fetch;
 }): Promise<{ testo: string; modello: string }> {
   if (!opz.audio.length) throw new ErroreAI("Audio vuoto.", 400, "audio_vuoto");
   if (opz.audio.length > MAX_AUDIO_BYTE) throw new ErroreAI("Audio troppo grande.", 413, "troppo_grande");

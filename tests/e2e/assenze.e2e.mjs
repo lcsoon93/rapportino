@@ -3,7 +3,6 @@
 // (scelta dell'operaio, elenco di tutti), periodo con fine settimana saltato, giorni gia' segnati non
 // toccati, permesso con orario, eliminazione di un periodo, report ore del mese (assenze per operaio e
 // monte ore dovuto senza le assenze), PDF report ore e PDF dei rapportini del mese con le assenze.
-// Esecuzione: node tests/e2e/assenze.e2e.mjs  (con JSPDF=<jspdf.umd.min.js 2.5.1> prova anche i PDF)
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -12,7 +11,6 @@ import assert from "node:assert/strict";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
-const JSPDF = process.env.JSPDF && fs.existsSync(process.env.JSPDF) ? process.env.JSPDF : null;
 const RADICE = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 
@@ -31,7 +29,7 @@ const ADMIN = { id: "c0000000-0000-4000-8000-000000000001", username: "luca", no
 const MARIO = { id: "c0000000-0000-4000-8000-000000000002", username: "mario", nome: "Mario", cognome: "", ruolo: "worker", ruoli: ["worker"] };
 const OPERAI = [ADMIN, MARIO].map(u=>({ id: u.id, username: u.username, nome: u.nome, attivo: true }));
 const b64u = o=>Buffer.from(JSON.stringify(o)).toString("base64url");
-const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: 4102444800 }) + ".x";
+const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 }) + ".firma-finta";
 // stato condiviso tra i due utenti (come il database vero)
 const DB = { assenze: [], rapportini: [] };
 // un rapportino completato di Mario a dicembre (giornata 8-17)
@@ -52,7 +50,7 @@ function supabase(utente){
     const req = route.request(), url = new URL(req.url()), m = req.method(), p = url.pathname;
     if(m === "OPTIONS") return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
     const corpo = ()=>JSON.parse(req.postData() || "null");
-    if(p === "/functions/v1/accesso") return json(route, { sessione: { access_token: jwt(utente.id), refresh_token: "r", expires_in: 3600, expires_at: 4102444800, token_type: "bearer", user: { id: utente.id, aud: "authenticated", role: "authenticated" } } });
+    if(p === "/functions/v1/accesso") return json(route, { sessione: { access_token: jwt(utente.id), refresh_token: "r", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: "bearer", user: { id: utente.id, aud: "authenticated", role: "authenticated" } } });
     if(p === "/auth/v1/user") return json(route, { id: utente.id, aud: "authenticated", role: "authenticated" });
     if(p.startsWith("/auth/v1/") || p.startsWith("/functions/v1/")) return json(route, {});
     if(p.startsWith("/storage/")) return json(route, { error: "x" }, 503);
@@ -101,8 +99,6 @@ async function apri(browser, base, utente){
     const url = route.request().url();
     if(url.startsWith(base)) return route.continue();
     if(/\.supabase\.co\//.test(url)) return gestisci(route);
-    if(JSPDF && /cdnjs\.cloudflare\.com\/ajax\/libs\/jspdf\/2\.5\.1\//.test(url)) return route.fulfill({ status: 200, contentType: "text/javascript", body: fs.readFileSync(JSPDF) });
-    if(/cdnjs\.cloudflare\.com/.test(url)) return route.fulfill({ status: 200, contentType: "text/javascript", body: "window.jspdf = window.jspdf || {};" });
     return route.fulfill({ status: 204, body: "" });
   });
   const page = await ctx.newPage();
@@ -220,7 +216,7 @@ try{
     assert.match(t, /dovute 159 ore, tolte le assenze\)\s*-150 ore/, t);   // 207 - 5 x 9 - 3 = 159; 9 - 159 = -150
   });
 
-  if(JSPDF){
+  {
     const pdfDi = async (page, sel)=>{
       const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), page.click(sel)]);
       return fs.readFileSync(await dl.path()).toString("latin1");
@@ -241,7 +237,7 @@ try{
       const pdf = await pdfDi(pa, "#rm-condividi");
       for(const t of ["RAPPORTINI DEL MESE", "FERIE, MALATTIA E PERMESSI", "Mario", "ferie 3 g.", "03/12, 04/12"]) assert.ok(pdf.includes(t), "manca nel PDF: " + t);
     });
-  } else console.log("(PDF non provati: serve JSPDF=<jspdf.umd.min.js 2.5.1>)");
+  }
 
   await prova("eliminazione di un periodo (con conferma) e dei soli dati visibili all'operaio", async()=>{
     await pm.evaluate(()=>mostraVista("giornata"));

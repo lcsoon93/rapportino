@@ -1,9 +1,9 @@
 // Service worker di Rapportino: app installabile, apertura anche senza rete, notifiche push.
 // File dell'app: prima la rete (cosi' si vede sempre l'ultima versione pubblicata), la copia salvata
 // solo se la rete manca. I dati (Supabase) non passano mai di qui.
-const CACHE = "rapportino-v2";
+const CACHE = "rapportino-v3";
 const STESSA_ORIGINE = self.location.origin;
-const ESTERNI = ["https://cdnjs.cloudflare.com/", "https://fonts.googleapis.com/", "https://fonts.gstatic.com/"];
+const ESTERNI = ["https://fonts.googleapis.com/", "https://fonts.gstatic.com/"];
 
 self.addEventListener("install", ()=>self.skipWaiting());
 self.addEventListener("activate", e=>{

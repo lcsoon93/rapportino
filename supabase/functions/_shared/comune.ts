@@ -1,6 +1,6 @@
 // Parti comuni alle Edge Functions di Rapportino.
 // La service_role key esiste SOLO qui, sul server (variabile d'ambiente fornita da Supabase).
-import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2.119.0";
 
 const URL = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;

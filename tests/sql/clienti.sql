@@ -120,7 +120,7 @@ begin
   begin
     perform pg_temp.come(admin, format('with x as (delete from public.clienti where id = %L returning 1) select to_jsonb(count(*)) from x', id1));
     raise exception 'eliminato un cliente con documenti';
-  exception when foreign_key_violation then reset role;
+  exception when foreign_key_violation or restrict_violation then reset role;
   end;
   perform pg_temp.come(admin, format('with x as (delete from public.clienti where id = %L returning 1) select to_jsonb(count(*)) from x', id4));
   if exists (select 1 from public.clienti where id = id4) then raise exception 'admin non riesce a eliminare un cliente senza documenti'; end if;

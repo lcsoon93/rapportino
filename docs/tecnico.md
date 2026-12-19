@@ -532,7 +532,7 @@ Pubblicazione: basta fare push su `main`; GitHub Pages serve la cartella così c
 (https://lcsoon93.github.io/rapportino/). Tutti i percorsi sono relativi (`./css/…`, `./js/…`),
 quindi funzionano anche nella sottocartella `/rapportino/`.
 
-La versione precedente in un unico file è nel ramo `versione-monolitica` e in `backup.html`.
+La versione precedente in un unico file resta solo nel ramo `versione-monolitica`; le vecchie pagine autonome non sono più pubblicate con l’app.
 
 ## Importazione delle giornate della vecchia app
 

@@ -4,8 +4,10 @@ Web app per i rapporti di lavoro: interventi, rapportini con orari, materiali, f
 anagrafica clienti, ferie e permessi, notifiche, assistente AI e bot Telegram. Pensata per iPhone,
 usabile anche dal computer. Pubblicata con GitHub Pages: https://lcsoon93.github.io/rapportino/
 
-- **Tecnologia**: HTML, CSS e JavaScript a moduli ES, senza framework né build. jsPDF 2.5.1 e
-  supabase-js (copia in `js/vendor/`). Backend: Supabase (database con RLS, Auth, Storage, Edge Functions).
+- **Tecnologia**: HTML, CSS e JavaScript a moduli ES, senza framework né build. jsPDF 4.2.1 e
+  supabase-js 2.120.1 sono copie locali pinnate in `js/vendor/` (versioni e SHA-256 in
+  `js/vendor/LEGGIMI.txt`); nessuna libreria JavaScript arriva da CDN. Backend: Supabase
+  (database con RLS, Auth, Storage, Edge Functions).
 - **Accesso**: username e password, oppure PIN di 6 cifre. Nessuna registrazione pubblica.
 - **Ruoli**: `admin` (amministratore, lavora anche come operaio), `company` (ufficio), `worker` (operaio).
 
@@ -66,8 +68,6 @@ Amministratore e ufficio hanno anche `search.html` (riepilogo del mese, filtri, 
 | `supabase/functions` | Edge Functions: `accesso`, `pin`, `cambia-password`, `utenti`, `inizializza`, `notifiche`, `ai`, `telegram` |
 | `tests/` | test unitari, delle Edge Functions, end-to-end (browser) e SQL |
 | `docs/` | documentazione (sotto) |
-| `backup.html`, `rapporto.html` | versioni precedenti in un solo file (anche nel ramo `versione-monolitica`) |
-| `rubrica.html`, `copertina.html` | pagine autonome, non collegate all'app |
 
 Dove mettere le mani:
 
@@ -83,15 +83,19 @@ Dove mettere le mani:
 python3 -m http.server 8000                                   # poi http://localhost:8000/ (i moduli non vanno da file://)
 node --test tests/unit/*.test.mjs                             # logica pura
 node --experimental-strip-types --test tests/server/*.test.mts   # Edge Functions ai e telegram (Node 22+)
-for f in tests/e2e/*.e2e.mjs; do JSPDF=<jspdf.umd.min.js 2.5.1> node "$f"; done   # app nel browser (Playwright)
+npm ci --prefix tests && npx --prefix tests playwright install chromium
+for f in tests/e2e/*.e2e.mjs; do node "$f" || break; done        # app nel browser (Playwright)
 bash tests/sql/esegui.sh                                      # migrazioni e RLS su Postgres 16 locale
 ```
 
 Nessun test tocca la produzione: Supabase e Groq sono finti. Dettagli in `tests/LEGGIMI.md`.
+La CI GitHub Actions (`.github/workflows/ci.yml`) esegue controlli statici, unit, server, E2E
+Chromium, SQL su Postgres 16 e `deno check` a ogni push su `main`/`test` e a ogni pull request.
 
 Pubblicazione:
 
-- **App**: push su `main` (GitHub Pages, aggiornamento in pochi minuti).
+- **App**: merge/push su `main` solo con CI verde (GitHub Pages, aggiornamento in pochi minuti).
+  Il ramo `test` serve per provare le novità senza modificare l'app pubblicata.
 - **Database**: le migrazioni di `supabase/migrations`, in ordine, prima del frontend che le usa.
 - **Edge Functions**: `supabase functions deploy <nome>`.
 

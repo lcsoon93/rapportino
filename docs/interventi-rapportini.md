@@ -526,7 +526,7 @@ foglio giornaliero di questo giorno"; il foglio resta in Altro → "Rapportino d
 - Orari senza ore: `dati.soloIntervalli` (PDF del rapportino e della giornata) → `conOrePerCliente` non
   applica "solo ore per cliente"; `datiGenerali({ senzaOre })` stampa solo l'intervallo (niente colonna ORE,
   niente "(2h 30m)"), salta chi non ha orario. Il foglio giornaliero della vecchia app non cambia.
-- Test: `tests/e2e/pdf-giornata.e2e.mjs` (PDF generato con jsPDF 2.5.1 e letto: contenuto, formato,
+- Test: `tests/e2e/pdf-giornata.e2e.mjs` (PDF generato con jsPDF 4.2.1 locale e letto: contenuto, formato,
   esclusi, filtri, operaio, offline).
 
 ## Anagrafica clienti (Fase J)

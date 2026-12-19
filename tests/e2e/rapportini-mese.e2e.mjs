@@ -1,7 +1,6 @@
 // Stampe e report (Altro): mese predefinito locale, rimando a Cerca per l'elenco dei rapportini e
 // PDF del mese (tutti / un operaio, più giorni, ore effettive, esclusi, cambio mese e anno, mese vuoto,
-// condivisione). Playwright + Chromium con un finto Supabase; il PDF è generato davvero con jsPDF 2.5.1.
-// Esecuzione: JSPDF=<percorso di jspdf.umd.min.js 2.5.1> node tests/e2e/rapportini-mese.e2e.mjs
+// condivisione). Playwright + Chromium con un finto Supabase; il PDF è generato davvero con jsPDF 4.2.1 locale.
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -11,8 +10,6 @@ import assert from "node:assert/strict";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const RADICE = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
-const JSPDF = process.env.JSPDF;
-if(!JSPDF || !fs.existsSync(JSPDF)){ console.error("Serve JSPDF=<percorso di jspdf.umd.min.js 2.5.1>"); process.exit(2); }
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 function avviaServer(){
   const srv = http.createServer((req, res)=>{
@@ -27,7 +24,7 @@ function avviaServer(){
 
 
 const b64u = o=>Buffer.from(JSON.stringify(o)).toString("base64url");
-const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: 4102444800 }) + ".x";
+const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 }) + ".firma-finta";
 const UTENTI = {
   admin: { id: "b0000000-0000-4000-8000-000000000001", username: "luca", nome: "Luca Admin", cognome: "", ruolo: "admin", ruoli: ["admin", "worker"] },
   mario: { id: "b0000000-0000-4000-8000-000000000002", username: "mario", nome: "Mario Bianchi" },
@@ -104,7 +101,6 @@ async function apri(browser, base, immagini){
     const url = route.request().url();
     if(url.startsWith(base)) return route.continue();
     if(/\.supabase\.co\//.test(url)) return sb.gestisci(route);
-    if(/cdnjs\.cloudflare\.com\/ajax\/libs\/jspdf\/2\.5\.1\//.test(url)) return route.fulfill({ status: 200, contentType: "text/javascript", body: fs.readFileSync(JSPDF) });
     return route.fulfill({ status: 204, body: "" });
   });
   const page = await ctx.newPage();

@@ -1,2 +1,10 @@
-supabase.js e 591.supabase.js: @supabase/supabase-js 2.45.4 (build UMD), licenza MIT, https://github.com/supabase/supabase-js
-Copiati dal pacchetto npm senza modifiche: nessun servizio esterno a runtime.
+Librerie frontend copiate dai pacchetti npm ufficiali, senza modifiche funzionali:
+- jspdf.umd.min.js: jspdf 4.2.1 (build UMD), licenza MIT, https://github.com/parallax/jsPDF
+  SHA-256: 97cff153c9765f25b5bafb6938f33239fb98f3211759e1aa56ff9a5186c81649
+  Rimossa solo la riga finale sourceMappingURL, perche' la mappa non e' distribuita con l'app.
+- supabase.js: @supabase/supabase-js 2.120.1 (build UMD), licenza MIT, https://github.com/supabase/supabase-js
+  SHA-256: cd6b2c20154d569a06b18f3e73493db0e2d59b2ae44dd8317a046a8613ca5246
+
+Nessuna libreria JavaScript viene caricata da CDN a runtime. A ogni aggiornamento sostituire il file
+con la build UMD della versione scelta, aggiornare versione e SHA-256 qui e in
+tests/ci/verifica-statica.sh, poi eseguire l'intera suite E2E.

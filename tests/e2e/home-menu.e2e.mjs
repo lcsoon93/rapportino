@@ -31,7 +31,7 @@ const MARIO = { id: "d0000000-0000-4000-8000-000000000002", username: "mario", n
 const UFFICIO = { id: "d0000000-0000-4000-8000-000000000003", username: "anna", nome: "Anna", cognome: "", ruolo: "company", ruoli: ["company"] };
 const OPERAI = [ADMIN, MARIO].map(u=>({ id: u.id, username: u.username, nome: u.nome, attivo: true }));
 const b64u = o=>Buffer.from(JSON.stringify(o)).toString("base64url");
-const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: 4102444800 }) + ".x";
+const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 }) + ".firma-finta";
 const ore = (op, d, a)=>({ operaio_id: op, dalle: d + ":00", alle: a + ":00" });
 const rap = (id, autore, stato, cliente, intervento_id, o)=>({ id, intervento_id, autore_id: autore, data: OGGI, cliente, indirizzo: "", cliente_id: null, telefono: "",
   tipologia: "", attivita: "Lavoro", materiali: [], note: "", esito: "Completato", fuori_programma: false, firma: "", firmatario: "", stato,
@@ -75,7 +75,7 @@ function supabase(utente){
     const req = route.request(), url = new URL(req.url()), m = req.method(), p = url.pathname;
     if(m === "OPTIONS") return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
     if(m !== "GET" && m !== "HEAD" && p.startsWith("/rest/v1/") && !p.startsWith("/rest/v1/rpc/") || p.startsWith("/storage/") && m === "DELETE") RICHIESTE.push([m, p, url.search, req.postData() || ""]);
-    if(p === "/functions/v1/accesso") return json(route, { sessione: { access_token: jwt(utente.id), refresh_token: "r", expires_in: 3600, expires_at: 4102444800, token_type: "bearer", user: { id: utente.id, aud: "authenticated", role: "authenticated" } } });
+    if(p === "/functions/v1/accesso") return json(route, { sessione: { access_token: jwt(utente.id), refresh_token: "r", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: "bearer", user: { id: utente.id, aud: "authenticated", role: "authenticated" } } });
     if(p === "/auth/v1/user") return json(route, { id: utente.id, aud: "authenticated", role: "authenticated" });
     if(p.startsWith("/auth/v1/") || p.startsWith("/functions/v1/")) return json(route, {});
     if(p.startsWith("/storage/")) return m === "DELETE" ? json(route, []) : json(route, { error: "x" }, 503);
@@ -133,7 +133,6 @@ async function apri(browser, base, utente){
     const url = route.request().url();
     if(url.startsWith(base)) return route.continue();
     if(/\.supabase\.co\//.test(url)) return gestisci(route);
-    if(/cdnjs\.cloudflare\.com/.test(url)) return route.fulfill({ status: 200, contentType: "text/javascript", body: "window.jspdf = window.jspdf || {};" });
     return route.fulfill({ status: 204, body: "" });
   });
   const page = await ctx.newPage();

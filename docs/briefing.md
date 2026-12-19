@@ -6,7 +6,7 @@ Rispondi sempre in italiano. Lavora in modo sintetico: leggi solo i file che ser
 - App web per rapportini di intervento di COMP.HAS assistance SRL.
 - Repo GitHub `lcsoon93/rapportino`. GitHub Pages pubblica dal ramo `main` (https://lcsoon93.github.io/rapportino/).
 - Backend Supabase, progetto `kdzgtvnimqvxfweomxdo`.
-- Frontend: moduli ES vanilla, nessun bundler. PDF con jsPDF 2.5.1 (Helvetica).
+- Frontend: moduli ES vanilla, nessun bundler. PDF con jsPDF 4.2.1 locale (Helvetica).
 - Stato attuale: `main` = `47fb369`. Tutto quanto descritto sotto è già in produzione.
 
 ## Struttura essenziale

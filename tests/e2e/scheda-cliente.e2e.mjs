@@ -32,7 +32,7 @@ const UTENTI = {
   company: { id: "b0000000-0000-4000-8000-000000000004", username: "comphas", nome: "Comphas", cognome: "", ruolo: "company", ruoli: ["company"] },
 };
 const b64u = o=>Buffer.from(JSON.stringify(o)).toString("base64url");
-const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 }) + ".x";
+const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 }) + ".firma-finta";
 const uuid = ()=>crypto.randomUUID();
 const DB = {
   clienti: new Map(), interventi: new Map(), rapportini: new Map(), impianti: new Map(), documenti: new Map(), file: new Map(),
@@ -177,7 +177,6 @@ async function apri(browser, base, ruolo){
     const url = route.request().url();
     if(url.startsWith(base)) return route.continue();
     if(/\.supabase\.co\//.test(url)) return gestisci(route);
-    if(/cdnjs\.cloudflare\.com/.test(url)) return route.fulfill({ status: 200, contentType: "text/javascript", body: "window.jspdf = window.jspdf || {};" });
     esterne.push(url);
     return route.fulfill({ status: 204, body: "" });
   });

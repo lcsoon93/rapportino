@@ -1,8 +1,5 @@
 // PDF della giornata (Altro -> Stampe e report -> Giorno): solo i rapportini COMPLETATI del giorno.
-// Playwright + Chromium con un finto Supabase; il PDF e' generato davvero con jsPDF 2.5.1 (stessa
-// versione dell'app) e poi letto per controllarne il contenuto. Nessuna richiesta esterna reale.
-// jsPDF: JSPDF=<percorso di jspdf.umd.min.js> (es. npm i jspdf@2.5.1 in una cartella temporanea).
-// Esecuzione: JSPDF=... node tests/e2e/pdf-giornata.e2e.mjs
+// Playwright + Chromium con un finto Supabase; il PDF e' generato davvero con jsPDF locale in js/vendor/ (stessa versione dell'app) e poi letto per controllarne il contenuto. Nessuna richiesta esterna reale.
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -12,8 +9,6 @@ import assert from "node:assert/strict";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const RADICE = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
-const JSPDF = process.env.JSPDF;
-if(!JSPDF || !fs.existsSync(JSPDF)){ console.error("Serve JSPDF=<percorso di jspdf.umd.min.js 2.5.1>"); process.exit(2); }
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 function avviaServer(){
   const srv = http.createServer((req, res)=>{
@@ -33,7 +28,7 @@ const UTENTI = {
   anna:   { id: "b0000000-0000-4000-8000-000000000003", nome: "Anna Verdi" },
 };
 const b64u = o=>Buffer.from(JSON.stringify(o)).toString("base64url");
-const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 }) + ".x";
+const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 }) + ".firma-finta";
 
 function nuovoSupabase(ruolo, immagini){
   const u = UTENTI[ruolo];
@@ -117,7 +112,6 @@ async function apri(browser, base, ruolo, immagini){
     const url = route.request().url();
     if(url.startsWith(base)) return route.continue();
     if(/\.supabase\.co\//.test(url)) return sb.gestisci(route);
-    if(/cdnjs\.cloudflare\.com\/ajax\/libs\/jspdf\/2\.5\.1\//.test(url)) return route.fulfill({ status: 200, contentType: "text/javascript", body: fs.readFileSync(JSPDF) });
     esterne.push(url);
     return route.fulfill({ status: 204, body: "" });
   });

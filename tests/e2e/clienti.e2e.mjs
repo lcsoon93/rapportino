@@ -32,7 +32,7 @@ const UTENTI = {
   company: { id: "b0000000-0000-4000-8000-000000000004", username: "comphas", nome: "Comphas", cognome: "", ruolo: "company", ruoli: ["company"] },
 };
 const b64u = o=>Buffer.from(JSON.stringify(o)).toString("base64url");
-const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 }) + ".x";
+const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 }) + ".firma-finta";
 const uuid = ()=>crypto.randomUUID();
 const DB = {
   clienti: new Map(), interventi: new Map(), rapportini: new Map(),
@@ -152,7 +152,6 @@ async function apri(browser, base, ruolo){
     const url = route.request().url();
     if(url.startsWith(base)) return route.continue();
     if(/\.supabase\.co\//.test(url)) return gestisci(route);
-    if(/cdnjs\.cloudflare\.com/.test(url)) return route.fulfill({ status: 200, contentType: "text/javascript", body: "window.jspdf = window.jspdf || {};" });
     esterne.push(url);
     return route.fulfill({ status: 204, body: "" });
   });
@@ -480,14 +479,14 @@ try{
   });
 
   await prova("Agenda -> Giorno: interventi da eseguire, eseguiti, annullati e lavori non programmati", async()=>{
-    const g = "2026-12-20";
+    const g = "2030-12-20";
     const nuovo = (cliente, stato, ora)=>{ const i = { id: uuid(), data: g, ora, cliente, indirizzo: "", telefono: "", descrizione: "", priorita: "normale", tipologia: "", stato }; DB.interventi.set(i.id, i); };
     nuovo("Programmato Fatto", "completato", "08:00:00"); nuovo("Programmato Da Fare", "pianificato", "10:00:00"); nuovo("Programmato Annullato", "annullato", "12:00:00");
     const rid = uuid();
     DB.rapportini.set(rid, { id: rid, intervento_id: null, autore_id: UTENTI.worker.id, data: g, cliente: "Lavoro Fatto A Mano", indirizzo: "", stato: "completato",
       rapportino_operai: [{ operaio_id: UTENTI.worker.id, dalle: "15:00", alle: "16:00" }], aggiornato_il: g + "T16:00:00Z" });
     const altro = uuid();
-    DB.rapportini.set(altro, { id: altro, intervento_id: null, autore_id: UTENTI.worker.id, data: "2026-12-21", cliente: "Altro Giorno", stato: "completato", rapportino_operai: [] });
+    DB.rapportini.set(altro, { id: altro, intervento_id: null, autore_id: UTENTI.worker.id, data: "2030-12-21", cliente: "Altro Giorno", stato: "completato", rapportino_operai: [] });
     await a.page.evaluate(g=>window.apriGiornoCal(g), g);
     await a.page.waitForSelector("#vista-calgiorno:not(.nascosto) .ag-sez");
     await a.page.waitForFunction(()=>document.querySelectorAll("#cg-elenco .ag-sez").length === 4);

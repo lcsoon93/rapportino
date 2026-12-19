@@ -30,7 +30,7 @@ create or replace function pg_temp.negato(p_uid text, p_sql text) returns boolea
 begin
   perform pg_temp.come(p_uid, p_sql);
   return false;
-exception when insufficient_privilege or check_violation or raise_exception or no_data_found or foreign_key_violation then
+exception when insufficient_privilege or check_violation or raise_exception or no_data_found or foreign_key_violation or restrict_violation then
   reset role; return true;
 end $$;
 

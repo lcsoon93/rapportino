@@ -28,7 +28,7 @@ function avviaServer(){
 const ADMIN = { id: "b0000000-0000-4000-8000-000000000001", username: "luca", nome: "Luca", cognome: "", ruolo: "admin", ruoli: ["admin", "worker"] };
 const OPERAIO = { id: "b0000000-0000-4000-8000-000000000002", username: "marco", nome: "Marco", cognome: "", ruolo: "worker", ruoli: ["worker"] };
 const b64u = o=>Buffer.from(JSON.stringify(o)).toString("base64url");
-const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: 4102444800 }) + ".x";
+const jwt = id=>b64u({ alg: "HS256", typ: "JWT" }) + "." + b64u({ sub: id, role: "authenticated", aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 }) + ".firma-finta";
 const DB = { interventi: new Map(), ass: [], rapportini: new Map() };
 const GUASTI = { perdiRispostaIntervento: 0, erroreAssegnazioni: 0 };
 const assegnati = id=>DB.ass.filter(a=>a.intervento_id === id && !a.rimosso_il).map(a=>a.operaio_id);
@@ -62,7 +62,7 @@ function supabase(utente){
     const req = route.request(), url = new URL(req.url()), m = req.method(), p = url.pathname;
     if(m === "OPTIONS") return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
     const corpo = ()=>JSON.parse(req.postData() || "null");
-    if(p === "/functions/v1/accesso") return json(route, { sessione: { access_token: jwt(utente.id), refresh_token: "r", expires_in: 3600, expires_at: 4102444800, token_type: "bearer", user: { id: utente.id, aud: "authenticated", role: "authenticated" } } });
+    if(p === "/functions/v1/accesso") return json(route, { sessione: { access_token: jwt(utente.id), refresh_token: "r", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: "bearer", user: { id: utente.id, aud: "authenticated", role: "authenticated" } } });
     if(p === "/auth/v1/user") return json(route, { id: utente.id, aud: "authenticated", role: "authenticated" });
     if(p.startsWith("/auth/v1/") || p.startsWith("/functions/v1/")) return json(route, {});
     if(p.startsWith("/storage/")) return json(route, { error: "x" }, 503);
@@ -125,7 +125,6 @@ async function apri(browser, base, oraUtc, utente){
     const url = route.request().url();
     if(url.startsWith(base)) return route.continue();
     if(/\.supabase\.co\//.test(url)) return gestisci(route);
-    if(/cdnjs\.cloudflare\.com/.test(url)) return route.fulfill({ status: 200, contentType: "text/javascript", body: "window.jspdf = window.jspdf || {};" });
     return route.fulfill({ status: 204, body: "" });
   });
   const page = await ctx.newPage();
