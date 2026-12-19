@@ -122,6 +122,13 @@ const tornaAllaGiornata = async page=>{ await page.evaluate(()=>mostraVista("gio
 
 const srv = await avviaServer();
 const base = "http://127.0.0.1:" + srv.address().port;
+// «Nuovo rapportino» → se chiede "per quale lavoro?", «Lavoro non programmato»
+async function nuovoNonProgrammato(page){
+  await page.click("#mg-nuovo-rapportino");
+  await page.waitForSelector(".foglio.scelta, #vista-rapportino:not(.nascosto)", { timeout: 8000 });
+  if(await page.$(".foglio.scelta")) await page.click("#nr-non-programmato");
+  await page.waitForSelector("#vista-rapportino:not(.nascosto)");
+}
 const browser = await chromium.launch();
 let idImprevisto = null;
 try{
@@ -135,7 +142,9 @@ try{
   });
 
   await prova("imprevisto autonomo: Veloce/Completo sulla stessa bozza, nessun intervento creato", async()=>{
-    await page.click("#mg-imprevisto");
+    await page.click("#mg-nuovo-rapportino");                 // chiede per quale lavoro: c'è un intervento di oggi
+    await page.waitForSelector(".foglio.scelta #nr-int-i-oggi", { timeout: 8000 });
+    await page.click("#nr-non-programmato");
     await page.waitForSelector("#vista-rapportino:not(.nascosto)");
     assert.equal(await page.$eval("#rf-data", el=>el.value), OGGI, "data del rapportino = giorno locale");
     assert.ok(await page.$eval("#rf-modo-rapido", el=>el.classList.contains("attivo")));
@@ -232,8 +241,7 @@ try{
 
   await prova("bozza offline: resta sul telefono, visibile in dashboard e recuperabile", async()=>{
     await page.context().setOffline(true);
-    await page.click("#mg-imprevisto");
-    await page.waitForSelector("#vista-rapportino:not(.nascosto)");
+    await nuovoNonProgrammato(page);
     await page.fill("#rf-cliente", "Cliente Offline");
     await page.fill("#rf-attivita", "Appunti senza rete");
     await page.waitForTimeout(600);                 // scrittura della bozza sul telefono (300 ms)

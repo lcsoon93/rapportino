@@ -12,6 +12,8 @@ Componenti comuni in `js/core/fogli.js`:
 - `conferma({ titolo, riepilogo, avviso, si, no, tono })`: domanda dal basso con il riepilogo di cosa
   cambia. I pulsanti dicono l'azione ("Sì, elimina" / "No, tienilo"); il fuoco parte dalla scelta
   prudente. Sostituisce i `confirm()` del browser per le eliminazioni.
+- `scegli({ titolo, nota, gruppi })`: foglio dal basso con righe da toccare (un tocco = una scelta);
+  risponde con il valore scelto, oppure `null` (×, Esc, tocco fuori).
 - `avvisoBreve(testo)`: messaggio in basso che sparisce da solo (es. "Rapportino eliminato.").
 
 ## Passo A — Eliminazioni chiare
@@ -67,3 +69,50 @@ Dopo ogni azione la vista sotto il foglio si ridisegna (`ridisegnaVista` in `cor
 
 Test: `tests/e2e/eliminazioni.e2e.mjs` (amministratore, operaio, ufficio; foto dallo Storage, 0 righe,
 bozza mai inviata, Annulla/Ripristina/Elimina, voci spente con il motivo).
+
+## Passo B — Nuovo rapportino guidato e nomi chiari
+
+### «Nuovo rapportino»: una sola domanda
+
+`nuovoRapportinoGuidato(cliente?)` in `js/modules/nuovo-rapportino.js`, usato da Giornata, Home,
+«Il mio lavoro» e dal pulsante «Rapportino» della scheda cliente. Chiede **"per quale lavoro?"**:
+
+- **I tuoi interventi di oggi** ancora da rendicontare: assegnati a me (o con un mio rapportino),
+  esclusi gli annullati e quelli in cui il mio rapportino è già completato. Prima quelli con una
+  **bozza da riprendere**, poi per orario (senza orario in fondo);
+- **Altri interventi di oggi** (solo chi gestisce gli interventi, cioè l'amministratore), con "Di
+  *operaio*";
+- **Oppure → Lavoro non programmato** (imprevisto o chiamata del momento).
+
+Scegliendo un intervento si usa `rapportinoPerIntervento`: se c'è già una bozza (sul telefono o sul
+server) la riprende, altrimenti prepara un rapportino collegato con i dati del cliente. Niente viene
+scritto sul server finché non si salva.
+
+Casi particolari:
+
+- **niente da proporre** → si apre subito il rapportino non programmato (nessuna domanda inutile);
+- **senza rete** → avviso "Senza rete non vedo gli interventi di oggi…" e solo «Lavoro non programmato»;
+- **dalla scheda cliente** → solo gli interventi di oggi di quel cliente (per scheda d'anagrafica, o per
+  nome senza maiuscole/spazi); il rapportino non programmato parte con il cliente già scritto;
+- doppio tocco → un solo foglio.
+
+L'ufficio (company) non compila rapportini: il pulsante non compare (`data-permesso="rapportini.compila"`).
+Per l'operaio, che non programma interventi, «Nuovo rapportino» è il pulsante in evidenza.
+
+### Nomi chiari
+
+| Prima | Dopo |
+|---|---|
+| Registra imprevisto | **Nuovo rapportino** (guidato) |
+| Programma intervento | **Nuovo intervento** |
+| Annulla (per chiudere i moduli intervento, assenza, cliente, utente) | **Chiudi** |
+| 🔍 sulle schede degli interventi | **Dettagli** |
+| 🗑 sui ritorni da programmare | **Elimina** scritto |
+
+"Annulla" resta solo dove vuol dire davvero annullare (es. «Annulla intervento»).
+`window.registraImprevisto` resta come vecchio nome e apre il flusso guidato.
+
+Test: `tests/e2e/nuovo-rapportino.e2e.mjs` (operaio, amministratore, ufficio; ordine e filtri delle
+proposte, bozza ripresa, senza rete, nessuna proposta, scheda cliente, Esc/×/tocco fuori, nomi).
+Aggiornati `giornata`, `workflow-operaio` e `clienti` (scelgono «Lavoro non programmato» quando il
+foglio lo chiede).

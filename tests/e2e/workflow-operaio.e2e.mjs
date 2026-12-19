@@ -152,10 +152,16 @@ const tornaAllaGiornata = async page=>{ await page.evaluate(()=>mostraVista("gio
 
 const ore = async (page, dalle, alle)=>{ await page.fill("#rf-ore .rf-ore-riga:first-child .rf-dalle", dalle); await page.fill("#rf-ore .rf-ore-riga:first-child .rf-alle", alle); };
 const rapDi = (iid, autore)=>[...DB.rapportini.values()].filter(r=>r.intervento_id === iid && (!autore || r.autore_id === autore));
+// «Nuovo rapportino» → se chiede "per quale lavoro?", «Lavoro non programmato»
+async function nuovoNonProgrammato(page){
+  await page.click("#mg-nuovo-rapportino");
+  await page.waitForSelector(".foglio.scelta, #vista-rapportino:not(.nascosto)", { timeout: 8000 });
+  if(await page.$(".foglio.scelta")) await page.click("#nr-non-programmato");
+  await page.waitForSelector("#vista-rapportino:not(.nascosto)");
+}
 async function imprevistoDaUltimare(page, cliente, dalle, alle){
   await tornaAllaGiornata(page);
-  await page.click("#mg-imprevisto");
-  await page.waitForSelector("#vista-rapportino:not(.nascosto)");
+  await nuovoNonProgrammato(page);
   await page.fill("#rf-cliente", cliente);
   await page.fill("#rf-attivita", "Lavoro parziale");
   await ore(page, dalle, alle);

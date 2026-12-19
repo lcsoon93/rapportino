@@ -12,7 +12,8 @@ import { apriModuloIntervento } from "./gestione-interventi.js";
 import { disegnaDaInviare } from "./lavoro.js";
 import { disegnaOrarioGiornata } from "./dashboard.js";
 import { disegnaAssenze } from "./assenze.js";
-import { apriRapportino, nuovoRapportinoAutonomo, rapportinoPerIntervento, testoDescrizioneRitorno } from "./modulo-rapportino.js";
+import { apriRapportino, rapportinoPerIntervento, testoDescrizioneRitorno } from "./modulo-rapportino.js";
+import { nuovoRapportinoGuidato } from "./nuovo-rapportino.js";
 import { calcolaGiornata, orarioScheda } from "./giornata-dati.js";
 import { isoDi, oggiIso } from "../utils/dates.js";
 import { esc, formattaData, minutiAOre } from "./giornata-utils.js";
@@ -47,7 +48,7 @@ function cardIntervento({ intervento: i, stato: st }){
   if(st.codice === "completato" && rap) azione = bottone("Vedi rapportino", `apriRapportino('${rap.id}')`, false, "file");
   else if(st.codice === "da_completare") azione = bottone("Riprendi rapportino", `compilaRapportinoIntervento('${i.id}')`, true, "pen");
   else if(st.codice !== "completato" && puo("rapportini.compila")) azione = bottone("Compila rapportino", `compilaRapportinoIntervento('${i.id}')`, true, "pen");
-  const dettaglio = `<button type="button" class="btn btn-secondario btn-dettagli" aria-label="Dettagli" onclick="apriDettaglioIntervento('${i.id}')"><svg class="i"><use href="#i-search"/></svg></button>`;
+  const dettaglio = `<button type="button" class="btn btn-secondario btn-dettagli" onclick="apriDettaglioIntervento('${i.id}')"><svg class="i"><use href="#i-info"/></svg>Dettagli</button>`;
   // orario programmato, effettivo (dal rapportino) o nessuno: distinti dallo stato del rapportino
   const o = orarioScheda(i, st, profilo && profilo.id);
   const oraHtml = o.tipo === "programmato" ? `<div class="int-ora" title="Orario programmato">${o.ora}</div>`
@@ -83,7 +84,7 @@ function cardFollowup(f){
     badge: (f.daCompletare ? badge("Intervento creato: operai da assegnare", "err") : badge("Da programmare", "att")) + (f.data_rapportino ? badge("Rapportino del " + formattaData(f.data_rapportino), "neutro") : ""),
     azioni: (gestisce ? bottone("Programma", `programmaFollowup('${esc(f.id)}')`, true, "cal") : `<span class="nota" style="padding:0">Da comunicare a chi programma gli interventi</span>`) +
       (f.rapportino_id ? bottone("Rapportino", `apriRapportino('${esc(f.rapportino_id)}')`, false, "file") : "") +
-      `<button type="button" class="btn btn-secondario" aria-label="Elimina" onclick="eliminaFollowup('${esc(f.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>` });
+      `<button type="button" class="btn btn-secondario" onclick="eliminaFollowup('${esc(f.id)}')"><svg class="i"><use href="#i-trash"/></svg>Elimina</button>` });
 }
 
 // Ritorni con un tentativo di creazione già fatto: se l'intervento è sul server (risposta persa)
@@ -111,6 +112,9 @@ async function disegna(){
   const ora = new Date().getHours();
   $("mg-saluto").textContent = (ora < 13 ? "Buongiorno" : ora < 18 ? "Buon pomeriggio" : "Buonasera") + (profilo.nome ? ", " + profilo.nome.split(" ")[0] : "");
   $("mg-data-oggi").textContent = formattaData(oggi);
+  // chi non programma interventi ha un solo pulsante: in evidenza
+  $("mg-nuovo-rapportino").classList.toggle("btn-primario", !gestisce);
+  $("mg-nuovo-rapportino").classList.toggle("btn-secondario", gestisce);
   await operaiAttivi().catch(()=>{});
 
   let errore = "";
@@ -137,7 +141,8 @@ async function disegna(){
     ? `<div class="vuoto"><p>${esc(errore)}</p><p>Imprevisti e bozze salvati sul telefono restano disponibili qui sotto.</p></div>`
     : g.schede.length ? g.schede.map(cardIntervento).join("")
     : `<div class="vuoto"><div class="v-icona"><svg class="i"><use href="#i-cal"/></svg></div><h3>Nessun intervento programmato per oggi</h3>
-        <p>${gestisce ? "Programma un intervento o registra un imprevisto" : "Per un lavoro non programmato usa \"Registra imprevisto\""}</p></div>`;
+        <p>${gestisce ? (puo("rapportini.compila") ? "Usa «Nuovo intervento» per programmarne uno, o «Nuovo rapportino» per un lavoro non programmato." : "Usa «Nuovo intervento» per programmarne uno.")
+          : "Per un lavoro non programmato usa «Nuovo rapportino»."}</p></div>`;
 
   mostra("mg-sez-imprevisti-head", g.imprevisti.length);
   $("mg-conta-imprevisti").textContent = g.imprevisti.length || "";
@@ -199,7 +204,7 @@ async function disegna(){
 }
 
 // ---------------------------------------------------------------- azioni
-window.registraImprevisto = ()=>nuovoRapportinoAutonomo();
+window.registraImprevisto = ()=>nuovoRapportinoGuidato();      // vecchio nome: ora chiede "per quale lavoro?"
 window.compilaRapportinoIntervento = id=>rapportinoPerIntervento(id);
 window.apriRapportinoGiornata = id=>apriRapportino(id);
 
