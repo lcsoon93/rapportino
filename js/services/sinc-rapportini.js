@@ -19,7 +19,7 @@ import { SUPABASE_KEY, SUPABASE_URL } from "../core/config.js";
 import { client, profilo } from "../core/sessione.js";
 import { puo } from "../core/permessi.js";
 import { emetti } from "../core/eventi.js";
-import { caricaFotoStorage, registraAllegato, rimuoviFotoStorage, salvaRapportino } from "./api-lavori.js";
+import { caricaFotoStorage, eliminaRapportino, registraAllegato, rimuoviFotoStorage, salvaRapportino } from "./api-lavori.js";
 import { sincronizzaClienti } from "./clienti-archivio.js";
 import { bozzeDi, fotoDelRapportino, importaDaLocalStorage, leggiBozza, metti, salvaBozza, togli, togliBozza, tutteLeFoto } from "./coda-locale.js";
 
@@ -345,6 +345,24 @@ export async function eliminaBozzaMaiInviata(id){
   await togliBozza(id);
   emetti("coda-aggiornata", { id });
   return true;
+}
+// elimina un rapportino su richiesta esplicita: prima sul server (se c'e' gia'), poi la copia del
+// telefono (bozza e foto in coda). Sotto lo stesso blocco dell'invio: un invio automatico in corso
+// termina prima e nessuno puo' ricrearlo dopo. Risultato: { eliminato, motivo? }.
+export async function eliminaRapportinoOvunque(id, { sulServer } = {}){
+  const io = profilo && profilo.id;
+  if(!io) return { eliminato: false, motivo: "Sessione scaduta: accedi di nuovo." };
+  return blocca(id, async()=>{
+    const rec = await leggiBozza(id);
+    if(sulServer || (rec && rec.salvato)){
+      const n = await eliminaRapportino(id);
+      if(!n) return { eliminato: false, motivo: "Il server non ha eliminato il rapportino: questo account non può eliminarlo (o è già stato eliminato)." };
+    }
+    for(const v of await fotoDelRapportino(id)) if(v.autore === io) await togli(v.id);
+    if(rec && rec.autore === io) await togliBozza(id);
+    emetti("coda-aggiornata", { id });
+    return { eliminato: true };
+  }, true);
 }
 export function messaggioConnessione(stato){
   return { online: "Online", offline: "Offline: nessuna rete", server: "Server non raggiungibile (rete senza Internet o Supabase non disponibile)",

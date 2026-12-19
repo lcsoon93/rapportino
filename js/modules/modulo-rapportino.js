@@ -16,13 +16,14 @@ import {
 import { aggiornaAnteprimaFirma } from "../services/signature.js";
 import { blobInDataUrl, improntaFile, mostraFotoIntera, preparaFoto } from "../services/immagini.js";
 import { codaPersistente, fotoDelRapportino, leggiBozza, metti, salvaBozza, togli, togliBozza } from "../services/coda-locale.js";
-import { elencoCoda, inviaRapportino, segnaApertoNelModulo, segnaModificaNelModulo } from "../services/sinc-rapportini.js";
+import { elencoCoda, eliminaRapportinoOvunque, inviaRapportino, segnaApertoNelModulo, segnaModificaNelModulo } from "../services/sinc-rapportini.js";
+import { avvisoBreve, conferma, menuAzioni } from "../core/fogli.js";
 import { condividi } from "../services/condivisione.js";
 import { generaPDFPerCliente } from "../services/pdf/giornata.js";
 import { controllaRapportino, elencoTesto } from "../services/controlli.js";
 import { collegaSceltaCliente } from "./scelta-cliente.js";
 import { followupDelRapportino, idInterventoPrevisto, rimuoviFollowup, salvaFollowup, segnaProgrammato } from "../services/followup.js";
-import { dataIt, oggiIso } from "../utils/dates.js";
+import { dataIt, dataLunga, oggiIso } from "../utils/dates.js";
 import { esc, oreTesto } from "../utils/formatters.js";
 import { icona } from "../utils/dom.js";
 import { PRIORITA, STATO_RAPPORTINO, oraBreve } from "./gestione-interventi.js";
@@ -204,7 +205,8 @@ function aggiornaStatoUI(){
   if(scrivibile) impostaModalitaRapportino(modalitaRapportino);
   sceltaCliente.aggiorna();
   $("rf-riapri").classList.toggle("nascosto", !(corrente && corrente.stato === "completato" && puo("rapportini.riapri")));
-  $("rf-pdf").classList.toggle("nascosto", !corrente || !corrente.salvato);
+  // in bozza la barra tiene solo Salva / Completa (PDF ed Elimina nel menu ⋯); a rapportino chiuso il PDF resta a portata
+  $("rf-pdf").classList.toggle("nascosto", !corrente || !corrente.salvato || scrivibile);
   const stato = corrente.salvato ? STATO_RAPPORTINO[corrente.stato] : '<span class="badge neutro">Non ancora inviato</span>';
   $("rap-sottotitolo").innerHTML = stato + (corrente.autore_id && profilo && corrente.autore_id !== profilo.id ? ' <span class="badge pervinca">di ' + esc(nomeOperaio(corrente.autore_id)) + '</span>' : '');
   $("rf-foto-invia").classList.toggle("nascosto", !inAttesa.length || !scrivibile);
@@ -610,6 +612,73 @@ async function mostraEsito(res, completa){
 }
 export function salvaBozzaRapportino(){ return salva(false); }
 export function completaRapportino(){ return salva(true); }
+// ---------------------------------------------------------------- menu ⋯ ed eliminazione
+// Chi puo' eliminare (regole del database, policy rapportini_eliminazione): l'amministratore qualsiasi
+// rapportino; l'autore le proprie bozze. Qui solo il motivo da mostrare accanto alla voce spenta.
+function motivoNonEliminabile(){
+  if(!corrente) return "Nessun rapportino aperto.";
+  if(puo("rapportino.elimina")) return "";
+  if(!puo("rapportini.compila")) return "Il tuo ruolo non può eliminare rapportini.";
+  if(corrente.autore_id && corrente.autore_id !== (profilo && profilo.id)) return "È di " + nomeOperaio(corrente.autore_id) + ": può eliminarlo solo chi l'ha scritto o l'amministratore.";
+  if(corrente.stato !== "bozza") return "Già completato: può eliminarlo solo l'amministratore. Le tue bozze puoi eliminarle tu.";
+  return "";
+}
+export function menuRapportino(btn){
+  if(!corrente) return;
+  const voci = [{ id: "rf-m-pdf", testo: "Scarica PDF", icona: "file", tono: "blu", spenta: !corrente.salvato,
+    motivo: "Prima salva il rapportino sul server.", azione: ()=>pdfRapportino($("rf-pdf")) }];
+  if(corrente.salvato && corrente.stato === "completato" && puo("rapportini.riapri")){
+    voci.push({ id: "rf-m-riapri", testo: "Riapri per modificare", icona: "pen", tono: "blu", azione: riapriRapportinoAperto });
+  }
+  if(puo("rapportini.compila") || puo("rapportino.elimina")){
+    const motivo = motivoNonEliminabile();
+    voci.push({ id: "rf-m-elimina", testo: "Elimina rapportino", icona: "trash", tono: "rosso", spenta: !!motivo, motivo, azione: eliminaRapportinoAperto });
+  }
+  menuAzioni(btn, voci, "Azioni del rapportino");
+}
+export async function eliminaRapportinoAperto(){
+  if(!corrente) return;
+  const motivo = motivoNonEliminabile();
+  if(motivo){ messaggio(motivo, "err"); return; }
+  const { rapportino: r, ore } = leggiModulo();
+  const conOre = ore.filter(o=>o.dalle && o.alle);
+  const minuti = conOre.reduce((t, o)=>t + minutiTra(o.dalle, o.alle), 0);
+  const nFoto = allegati.length + inAttesa.length;
+  const stato = !corrente.salvato ? "Non ancora inviato" : corrente.stato === "completato" ? "Completato" : "Bozza";
+  const collegato = corrente.intervento ? "intervento «" + corrente.intervento.cliente + "»" : corrente.intervento_id ? "collegato a un intervento" : "non collegato a un intervento";
+  const ok = await conferma({
+    titolo: "Eliminare questo rapportino?",
+    riepilogo: { titolo: r.cliente || "Rapportino senza cliente", righe: [
+      [r.data ? dataLunga(r.data) : "", conOre.length ? conOre.map(o=>nomeOperaio(o.operaio_id) + " " + o.dalle + "–" + o.alle).join(", ") + " (" + oreTesto(minuti) + ")" : "senza ore"].filter(Boolean).join(" · "),
+      [stato, nFoto ? (nFoto === 1 ? "1 foto" : nFoto + " foto") : "nessuna foto", collegato].join(" · "),
+    ] },
+    avviso: [
+      "Non si può recuperare.",
+      nFoto ? "Vengono eliminate anche le foto." : "",
+      corrente.salvato ? "Le sue ore escono dal report del mese." : "Non è mai stato inviato: viene tolto da questo telefono.",
+      corrente.intervento_id ? "L'intervento resta in agenda, senza questo rapportino." : "",
+    ],
+    si: "Sì, elimina", no: "No, tienilo",
+  });
+  if(!ok || !corrente) return;
+  const btn = $("rf-altro");
+  btn.disabled = true;
+  messaggio("Eliminazione…");
+  try{
+    clearTimeout(timerLocale); timerLocale = null;      // nessuna copia sul telefono scritta dopo l'eliminazione
+    const res = await eliminaRapportinoOvunque(corrente.id, { sulServer: !!corrente.salvato });
+    if(!res.eliminato){ messaggio(res.motivo, "err"); return; }
+    const f = followupDelRapportino(corrente.id);
+    if(f && f.stato !== "programmato") rimuoviFollowup(f.id);
+    sporco = false;
+    segnaApertoNelModulo(null);
+    corrente = null;
+    mostraVista(vistaDiRitorno || "giornata");
+    avvisoBreve("Rapportino eliminato.");
+  }catch(e){
+    messaggio("Non eliminato: " + e.message, "err");
+  }finally{ btn.disabled = false; }
+}
 export async function riapriRapportinoAperto(){
   if(!corrente || !corrente.salvato || !confirm("Riaprire il rapportino? Tornerà in bozza e l'autore potrà modificarlo.")) return;
   try{ await riapriRapportino(corrente.id); await apriRapportino(corrente.id); messaggio("Rapportino riaperto."); }catch(e){ messaggio(e.message, "err"); }

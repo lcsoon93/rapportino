@@ -18,8 +18,8 @@ import { annullaFirmaOverlay, apriFirmaOverlay, chiudiFirmaOverlay, pulisciFirma
 import { sincronizza } from "../services/sync.js";
 import { oraAdesso } from "../utils/dom.js";
 import { apriCambioPassword, apriPin, esciDallApp } from "../modules/accesso.js";
-import { annullaInterventoUI, apriModuloIntervento, chiudiModuloIntervento, disegnaInterventi, eliminaInterventoUI, spostaPeriodoInterventi } from "../modules/gestione-interventi.js";
-import { aggiungiFotoRapportino, aggiungiMaterialeRapportino, aggiungiOreRapportino, apriRapportino, chiudiRapportino, completaRapportino, impostaModalitaRapportino, inviaFotoOra, nuovoRapportinoAutonomo, pdfRapportino, rapportinoPerIntervento, riapriRapportinoAperto, risolviConflitto, salvaBozzaRapportino } from "../modules/modulo-rapportino.js";
+import { apriModuloIntervento, chiudiModuloIntervento, disegnaInterventi, spostaPeriodoInterventi } from "../modules/gestione-interventi.js";
+import { aggiungiFotoRapportino, aggiungiMaterialeRapportino, aggiungiOreRapportino, apriRapportino, chiudiRapportino, completaRapportino, eliminaRapportinoAperto, impostaModalitaRapportino, inviaFotoOra, menuRapportino, nuovoRapportinoAutonomo, pdfRapportino, rapportinoPerIntervento, riapriRapportinoAperto, risolviConflitto, salvaBozzaRapportino } from "../modules/modulo-rapportino.js";
 import { disegnaArchivio, disegnaRapporti, filtraGiornoRapporti, pdfRapporto, spostaMeseArchivio, spostaMeseRapporti } from "../modules/consultazione.js";
 import { apriReportOre, azzeraPDFMese, condividiPDFMese, preparaPDFMese, spostaMesePDF, stampaPeriodo } from "../modules/stampa-mese.js";
 import { disegnaOrarioGiornata } from "../modules/dashboard.js";
@@ -28,7 +28,7 @@ import { eliminaBozzaLocale, riprovaInvio, sincronizzaOra } from "../modules/lav
 import { azzeraFiltriStorico, cambiaDateStorico, cercaStorico, disegnaStorico, pdfClienteStorico, scegliMeseStorico } from "../modules/storico.js";
 import { aiAssistente, aiControlloRapportino, aiFotoRapportino, aiPreparaIntervento, aiRicercaStorico, aiSuggerimentiRapportino, aiTestoRapportino, chiudiPannelloAI } from "../modules/assistente-ai.js";
 import { apriPDFGiornata, azzeraPDFGiornata, condividiPDFGiornata, impostaPDFFoglioUnico, preparaPDFGiornata } from "../modules/stampa-giornata.js";
-import { apriDettaglioIntervento, apriFoglioGiornoCal, apriGiornoCal, chiudiDettaglioIntervento, modificaDaDettaglio, rapportinoDaDettaglio, spostaGiornoCal } from "../modules/agenda.js";
+import { annullaDaDettaglio, apriDettaglioIntervento, apriFoglioGiornoCal, apriGiornoCal, chiudiDettaglioIntervento, eliminaDaDettaglio, modificaDaDettaglio, rapportinoDaDettaglio, spostaGiornoCal } from "../modules/agenda.js";
 
 import { collegaBotTelegram, statoBotTelegram } from "../modules/telegram-bot.js";
 import { apriFormAssenza, chiudiFormAssenza, dataAssenza, eliminaAssenzaUI, salvaAssenzaUI, tipoAssenza } from "../modules/assenze.js";
@@ -52,15 +52,15 @@ Object.assign(window, {
   sincronizza,
   oraAdesso,
   apriCambioPassword, apriPin, esciDallApp,
-  annullaInterventoUI, apriModuloIntervento, chiudiModuloIntervento, disegnaInterventi, eliminaInterventoUI, spostaPeriodoInterventi,
+  apriModuloIntervento, chiudiModuloIntervento, disegnaInterventi, spostaPeriodoInterventi,
   aggiungiFotoRapportino, aggiungiMaterialeRapportino, aggiungiOreRapportino, apriRapportino, chiudiRapportino, completaRapportino, impostaModalitaRapportino,
-  inviaFotoOra, nuovoRapportinoAutonomo, pdfRapportino, rapportinoPerIntervento, riapriRapportinoAperto, risolviConflitto, salvaBozzaRapportino,
+  eliminaRapportinoAperto, inviaFotoOra, menuRapportino, nuovoRapportinoAutonomo, pdfRapportino, rapportinoPerIntervento, riapriRapportinoAperto, risolviConflitto, salvaBozzaRapportino,
   eliminaBozzaLocale, riprovaInvio, sincronizzaOra,
   azzeraFiltriStorico, cambiaDateStorico, cercaStorico, disegnaStorico, pdfClienteStorico, scegliMeseStorico,
   disegnaArchivio, disegnaRapporti, filtraGiornoRapporti, pdfRapporto, spostaMeseArchivio, spostaMeseRapporti,
   apriReportOre, azzeraPDFMese, condividiPDFMese, preparaPDFMese, spostaMesePDF, stampaPeriodo, disegnaOrarioGiornata,
   annullaModificaUtente, azioneUtente, generaPasswordIniziale, modificaUtente,
-  apriDettaglioIntervento, apriFoglioGiornoCal, apriGiornoCal, chiudiDettaglioIntervento, modificaDaDettaglio, rapportinoDaDettaglio, spostaGiornoCal,
+  annullaDaDettaglio, apriDettaglioIntervento, apriFoglioGiornoCal, apriGiornoCal, chiudiDettaglioIntervento, eliminaDaDettaglio, modificaDaDettaglio, rapportinoDaDettaglio, spostaGiornoCal,
   apriPDFGiornata, azzeraPDFGiornata, condividiPDFGiornata, impostaPDFFoglioUnico, preparaPDFGiornata,
   aiAssistente, aiControlloRapportino, aiFotoRapportino, aiPreparaIntervento, aiRicercaStorico, aiSuggerimentiRapportino, aiTestoRapportino, chiudiPannelloAI
 });

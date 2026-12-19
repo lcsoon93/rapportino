@@ -5,11 +5,12 @@
 // Nessuna logica nuova sui dati: si leggono le tabelle interventi/rapportini con la sessione
 // dell'utente (le policy RLS decidono cosa arriva) e si riusano le funzioni gia' esistenti
 // (rapportinoPerIntervento, apriRapportino, apriModuloIntervento).
-import { mostraVista, registraVista, vistaCorrente } from "../core/navigation.js";
+import { mostraVista, registraVista, ridisegnaVista, vistaCorrente } from "../core/navigation.js";
+import { avvisoBreve, conferma } from "../core/fogli.js";
 import { puo } from "../core/permessi.js";
 import { profilo } from "../core/sessione.js";
 import { emetti, su } from "../core/eventi.js";
-import { elencoRapportini, interventiPeriodo, invalidaInterventi, leggiIntervento, minutiTra, nomeOperaio, operaiAttivi } from "../services/api-lavori.js";
+import { annullaIntervento, elencoRapportini, eliminaIntervento, interventiPeriodo, invalidaInterventi, leggiIntervento, minutiTra, nomeOperaio, operaiAttivi } from "../services/api-lavori.js";
 import { dataIt, dataLunga, giorniMese, giorniSettimana, isoDi, oggiIso } from "../utils/dates.js";
 import { esc, oreTesto } from "../utils/formatters.js";
 import { avanzamento } from "../services/avanzamento.js";
@@ -146,7 +147,9 @@ function sezioneOperai(i){
   else if(tutti && av.mancanti.length && attivo(i)) html += '<div class="nota" id="idt-mancano" style="padding:6px 2px">Mancano: ' + esc(av.mancanti.map(nomeOperaio).join(", ")) + '</div>';
   return html;
 }
+let dettaglio = null;          // intervento mostrato nel foglio (per Annulla / Ripristina / Elimina)
 function disegnaDettaglio(i){
+  dettaglio = i;
   const operai = avanzamento(i).attivi;
   const rapp = i.rapportini || [];
   const mio = profilo ? rapp.filter(r=>r.autore_id === profilo.id).sort((a, b)=>a.stato === "bozza" ? -1 : b.stato === "bozza" ? 1 : 0)[0] : null;
@@ -180,10 +183,84 @@ function disegnaDettaglio(i){
   if(puo("interventi.gestisci")){
     azioni.push('<button type="button" class="btn btn-secondario btn-blocco" id="idt-modifica" onclick="modificaDaDettaglio(\'' + i.id + '\')">' + icona("pen") + 'Modifica o riassegna</button>');
   }
+  const altre = altreAzioni(i);
+  if(altre) azioni.push(altre);
   $("idt-azioni").innerHTML = azioni.join("");
+}
+// "Altre azioni" scritte per esteso e spiegate; visibili solo a chi puo' usarle (il database ricontrolla).
+// Elimina con rapportini: resta visibile, spenta, con il motivo (il database lo impedisce comunque).
+function voceAzione(id, tono, ic, testo, sotto, onclick, spenta){
+  return '<button type="button" class="tendina-voce ' + tono + (spenta ? ' spenta" aria-disabled="true"' : '"') + ' id="' + id + '"' + (spenta ? '' : ' onclick="' + onclick + '"') + '>' +
+    '<span class="tv-ic">' + icona(ic) + '</span><span class="tv-testi"><b>' + testo + '</b><small>' + esc(sotto) + '</small></span></button>';
+}
+function altreAzioni(i){
+  const voci = [];
+  if(puo("interventi.gestisci") && i.stato === "annullato"){
+    voci.push(voceAzione("idt-ripristina", "blu", "refresh", "Ripristina intervento", "Torna in programma e gli operai assegnati lo rivedono.", "annullaDaDettaglio(false)"));
+  } else if(puo("interventi.gestisci") && i.stato !== "completato"){
+    voci.push(voceAzione("idt-annulla", "arancio", "minus", "Annulla intervento", "Resta in agenda barrato; gli operai lo vedono annullato. Si può ripristinare.", "annullaDaDettaglio(true)"));
+  }
+  if(puo("interventi.elimina")){
+    const rapp = i.rapportini || [];
+    const motivo = rapp.length
+      ? "Ha " + (rapp.length === 1 ? "1 rapportino" : rapp.length + " rapportini") +
+        (rapp.length <= 2 ? " (" + rapp.map(r=>nomeOperaio(r.autore_id) + ", " + dataIt(r.data).slice(0, 5)).join("; ") + ")" : "") +
+        ": eliminalo prima, oppure usa «Annulla intervento»."
+      : "Lo toglie per sempre dall'agenda di tutti.";
+    voci.push(voceAzione("idt-elimina", "rosso", "trash", "Elimina intervento", motivo, "eliminaDaDettaglio()", rapp.length > 0));
+  }
+  return voci.length ? '<div class="idt-altre"><div class="gruppo-tit" style="margin:6px 0 2px">Altre azioni</div>' + voci.join("") + '</div>' : "";
+}
+function riepilogoIntervento(i){
+  const operai = avanzamento(i).attivi.map(nomeOperaio);
+  const rapp = (i.rapportini || []).length;
+  return { titolo: i.cliente, righe: [
+    [dataLunga(i.data) + (i.ora ? " ore " + oraBreve(i.ora) : ""), i.descrizione ? String(i.descrizione).slice(0, 120) : ""].filter(Boolean).join(" · "),
+    (operai.length ? "Assegnato a " + operai.join(", ") : "Nessun operaio assegnato") + " · " + (rapp ? (rapp === 1 ? "1 rapportino" : rapp + " rapportini") : "nessun rapportino"),
+  ] };
+}
+function erroreDettaglio(testo){
+  const box = $("idt-corpo");
+  const m = box.querySelector(".idt-errore") || box.insertAdjacentElement("afterbegin", Object.assign(document.createElement("div"), { className: "msg-info err idt-errore" }));
+  m.setAttribute("role", "alert");
+  m.textContent = testo;
+}
+export async function annullaDaDettaglio(annullato){
+  const i = dettaglio;
+  if(!i) return;
+  if(annullato){
+    const operai = avanzamento(i).attivi.map(nomeOperaio);
+    const ok = await conferma({ titolo: "Annullare l'intervento?", icona: "minus", tono: "arancio", riepilogo: riepilogoIntervento(i),
+      avviso: ["Resta in agenda barrato" + (operai.length ? " e " + operai.join(", ") + " lo vedono annullato." : "."), "Puoi ripristinarlo quando vuoi."],
+      si: "Sì, annulla", no: "No, lascialo" });
+    if(!ok) return;
+  }
+  try{ await annullaIntervento(i.id, annullato); }
+  catch(e){ erroreDettaglio((annullato ? "Intervento non annullato: " : "Intervento non ripristinato: ") + e.message); return; }
+  avvisoBreve(annullato ? "Intervento annullato." : "Intervento ripristinato.");
+  ridisegnaVista();
+  apriDettaglioIntervento(i.id);
+}
+export async function eliminaDaDettaglio(){
+  const i = dettaglio;
+  if(!i || (i.rapportini || []).length) return;
+  const operai = avanzamento(i).attivi.map(nomeOperaio);
+  const ok = await conferma({ titolo: "Eliminare l'intervento?", riepilogo: riepilogoIntervento(i),
+    avviso: [(operai.length ? "Sparisce dall'agenda di " + operai.join(", ") + ". " : "") + "Non si può recuperare.",
+      i.stato !== "annullato" ? "Se il lavoro è solo saltato, meglio «Annulla intervento»." : ""],
+    si: "Sì, elimina", no: "No, tienilo" });
+  if(!ok) return;
+  let n;
+  try{ n = await eliminaIntervento(i.id); }
+  catch(e){ erroreDettaglio("Intervento non eliminato: " + e.message); return; }
+  if(!n){ erroreDettaglio("Intervento non eliminato: questo account non può eliminarlo (o è già stato eliminato)."); return; }
+  chiudiDettaglioIntervento();
+  ridisegnaVista();
+  avvisoBreve("Intervento eliminato.");
 }
 export function chiudiDettaglioIntervento(){
   richiestaDettaglio++;
+  dettaglio = null;
   $("int-dettaglio").classList.add("nascosto");
   document.body.classList.remove("foglio-aperto");
   if(focusPrima && document.contains(focusPrima)) focusPrima.focus({ preventScroll: true });

@@ -172,8 +172,9 @@ export async function controllaInterventoPrevisto(id){
 export async function annullaIntervento(id, annullato){
   try{ controlla(await client.from("interventi").update({ stato: annullato ? "annullato" : "pianificato" }).eq("id", id)); }finally{ dopoScrittura(); }
 }
+// risultato: quanti interventi ha eliminato il database (0 = non consentito da questo account: RLS)
 export async function eliminaIntervento(id){
-  try{ controlla(await client.from("interventi").delete().eq("id", id)); }finally{ dopoScrittura(); }
+  try{ return controlla(await client.from("interventi").delete().eq("id", id).select("id")).length; }finally{ dopoScrittura(); }
 }
 
 // ---------------------------------------------------------------- rapportini
@@ -237,11 +238,13 @@ export async function salvaRapportino(rapportino, ore, completa){
 export async function riapriRapportino(id){
   try{ controlla(await client.from("rapportini").update({ stato: "bozza" }).eq("id", id)); }finally{ dopoScrittura(); }
 }
+// risultato: quanti rapportini ha eliminato il database (0 = non consentito da questo account: RLS).
+// Prima i file delle foto nello Storage: la cancellazione del rapportino porta via i metadati, e la
+// policy dello Storage (modifica_rapportino) e' la stessa della cancellazione del rapportino.
 export async function eliminaRapportino(id){
-  // prima i file delle foto nello Storage (la cancellazione del rapportino porta via i metadati)
   const percorsi = controlla(await client.from("allegati").select("percorso").eq("rapportino_id", id).not("percorso", "is", null)).map(a=>a.percorso);
   if(percorsi.length) await client.storage.from(BUCKET_FOTO).remove(percorsi);
-  try{ controlla(await client.from("rapportini").delete().eq("id", id)); }finally{ dopoScrittura(); }
+  try{ return controlla(await client.from("rapportini").delete().eq("id", id).select("id")).length; }finally{ dopoScrittura(); }
 }
 
 // ---------------------------------------------------------------- allegati (foto)
