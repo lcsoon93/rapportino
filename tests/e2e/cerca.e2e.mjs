@@ -1,5 +1,5 @@
 // Test end-to-end della scheda "Cerca" (Playwright, Chromium) con un finto Supabase in memoria:
-// tre linguette (Rapportini, Clienti, Interventi) e un solo campo. Rapportini del mese per giorno,
+// tre linguette (Rapportini, Clienti, Interventi) e un solo campo. Rapportini del mese o di un giorno,
 // ricerca in tutti i mesi (filtro "or" sul server + tutte le parole sul telefono), filtri operaio e
 // bozze, ⋯ con Apri / PDF / Elimina (spenta con il motivo), Stampa del mese; clienti con azioni
 // rapide e "Nuovo cliente «…»"; interventi del mese e ricerca; ruoli; senza rete.
@@ -254,6 +254,55 @@ try{
     await attendiNota(pa, "#cr-nota", /4 rapportini · Dicembre/);
   });
 
+  await prova("filtro per giorno: solo quel giorno, ‹ › tra i giorni, × torna al mese; il server legge solo quel giorno", async()=>{
+    assert.equal(await testo(pa, "#cr-giorno-testo"), "Giorno");
+    assert.equal(await pa.isVisible("#cr-giorno-togli"), false);
+    await pa.fill("#cr-giorno", "2026-12-16"); await pa.dispatchEvent("#cr-giorno", "change");
+    await attendiNota(pa, "#cr-nota", /1 rapportino · mercoledì 16 dicembre 2026/);
+    assert.deepEqual(await gruppi(pa, "#cr-elenco"), [["Ieri · mercoledì 16", ["Ferramenta Verdi Srl"]]]);
+    assert.equal(await testo(pa, "#cr-giorno-testo"), "mer 16 dic");
+    assert.equal(await pa.isVisible("#cr-mese-box"), false, "il mese lascia il posto al giorno");
+    assert.ok(await pa.$eval("#cr-giorno-box", el=>el.classList.contains("attivo")));
+    const q = decodeURIComponent(ricerche("rapportini").at(-1)[2]);
+    assert.match(q, /data=gte\.2026-12-16/, q); assert.match(q, /data=lte\.2026-12-16/, q);
+    assert.equal(await testo(pa, "#cr-stampa-testo"), "Stampa il giorno (PDF)");
+    await pa.click("#cr-giorno-dopo");
+    await attendiNota(pa, "#cr-nota", /2 rapportini · giovedì 17 dicembre 2026/);
+    await pa.click("#cr-giorno-dopo");
+    await attendiNota(pa, "#cr-nota", /0 rapportini · venerdì 18 dicembre 2026/);
+    assert.match(await testo(pa, "#cr-elenco"), /Cambia giorno/);
+    assert.equal(await pa.isVisible("#cr-stampa"), false);
+    // insieme a operaio e solo bozze
+    await pa.click("#cr-giorno-prima");
+    await attendiNota(pa, "#cr-nota", /2 rapportini · giovedì 17/);
+    await pa.selectOption("#cr-operaio", MARIO.id);
+    await attendiNota(pa, "#cr-nota", /1 rapportino · giovedì 17/);
+    assert.deepEqual((await gruppi(pa, "#cr-elenco")).flatMap(g=>g[1]), ["Condominio Le Rose"]);
+    await pa.selectOption("#cr-operaio", "");
+    await pa.click("#cr-bozze");
+    await attendiNota(pa, "#cr-nota", /1 rapportino · giovedì 17/);
+    assert.deepEqual((await gruppi(pa, "#cr-elenco")).flatMap(g=>g[1]), ["Bianchi Mario"]);
+    await pa.click("#cr-bozze");
+    await attendiNota(pa, "#cr-nota", /2 rapportini · giovedì 17/);
+    // un giorno di un altro mese porta lì anche il mese
+    await pa.fill("#cr-giorno", "2026-11-20"); await pa.dispatchEvent("#cr-giorno", "change");
+    await attendiNota(pa, "#cr-nota", /1 rapportino · venerdì 20 novembre 2026/);
+    assert.equal(await pa.inputValue("#cr-mese"), "2026-11");
+    // scrivendo, il giorno non conta (si cerca in tutti i mesi); cancellando il testo torna
+    await scrivi(pa, "valvola");
+    await attendiNota(pa, "#cr-nota", /1 rapportino in tutti i mesi/);
+    assert.equal(await pa.isVisible("#cr-giorno-box"), false);
+    await scrivi(pa, "");
+    await attendiNota(pa, "#cr-nota", /venerdì 20 novembre 2026/);
+    // ×: tutto il mese del giorno scelto
+    await pa.click("#cr-giorno-togli");
+    await attendiNota(pa, "#cr-nota", /1 rapportino · Novembre 2026/);
+    assert.equal(await testo(pa, "#cr-giorno-testo"), "Giorno");
+    assert.equal(await pa.isVisible("#cr-mese-box"), true);
+    await pa.click('#cr-mese-box [aria-label="Mese successivo"]');
+    await attendiNota(pa, "#cr-nota", /4 rapportini · Dicembre 2026/);
+  });
+
   await prova("⋯ sulla riga: Apri, Scarica PDF, Elimina; eliminazione con conferma e riepilogo", async()=>{
     await pa.click('#cr-elenco .cr-riga:has-text("Ferramenta Verdi") .cr-tre');
     await pa.waitForSelector(".tendina-menu");
@@ -291,6 +340,22 @@ try{
     await pa.waitForFunction(()=>document.querySelector("#rm-msg").textContent.trim() || document.querySelector("#rm-esito").textContent.trim(), null, { timeout: 8000 });
     await pa.evaluate(()=>apriCerca());
     await pa.selectOption("#cr-operaio", "");
+  });
+
+  await prova("«Stampa il giorno (PDF)»: porta alla stampa del giorno con giorno e operaio scelti", async()=>{
+    await pa.fill("#cr-giorno", OGGI); await pa.dispatchEvent("#cr-giorno", "change");
+    await pa.selectOption("#cr-operaio", MARIO.id);
+    await attendiNota(pa, "#cr-nota", /1 rapportino · giovedì 17 dicembre 2026/);
+    await pa.click("#cr-stampa");
+    await pa.waitForSelector("#vista-rapporti:not(.nascosto)");
+    assert.equal(await pa.isVisible("#sb-giorno"), true);
+    assert.equal(await pa.inputValue("#rg-data"), OGGI);
+    assert.equal(await pa.inputValue("#rg-operaio"), MARIO.id);
+    await pa.waitForFunction(()=>document.querySelector("#rg-msg").textContent.trim() || document.querySelector("#rg-esito").textContent.trim(), null, { timeout: 8000 });
+    await pa.evaluate(()=>apriCerca());
+    await pa.selectOption("#cr-operaio", "");
+    await pa.click("#cr-giorno-togli");
+    await attendiNota(pa, "#cr-nota", /· Dicembre 2026/);
   });
 
   await prova("Clienti: un solo campo, azioni rapide sulla riga, «Nuovo cliente «…»» se non c'è", async()=>{
@@ -344,6 +409,25 @@ try{
     await pa.waitForSelector("#int-dettaglio:not(.nascosto)");
     await attendiTesto(pa, "#int-dettaglio", "Rossi Spa");
     await pa.evaluate(()=>chiudiDettaglioIntervento());
+  });
+
+  await prova("Interventi: filtro per giorno in ordine di agenda, comune con i Rapportini", async()=>{
+    await scrivi(pa, "");
+    await pa.click("#cerca-tab-interventi");
+    await attendiNota(pa, "#ci-nota", /4 interventi · Dicembre 2026/);
+    await pa.fill("#ci-giorno", "2026-12-05"); await pa.dispatchEvent("#ci-giorno", "change");
+    await attendiNota(pa, "#ci-nota", /2 interventi · sabato 5 dicembre 2026/);
+    assert.deepEqual(await gruppi(pa, "#ci-elenco"), [["sabato 5 dicembre", ["Bar Centrale", "Ferri Snc"]]]);
+    const q = decodeURIComponent(ricerche("interventi").at(-1)[2]);
+    assert.match(q, /data=gte\.2026-12-05/, q); assert.match(q, /data=lte\.2026-12-05/, q);
+    await pa.click("#cerca-tab-rapportini");
+    await attendiNota(pa, "#cr-nota", /0 rapportini · sabato 5 dicembre 2026/);
+    assert.equal(await testo(pa, "#cr-giorno-testo"), "sab 5 dic");
+    await pa.click("#cr-giorno-togli");
+    await attendiNota(pa, "#cr-nota", /· Dicembre 2026/);
+    await pa.click("#cerca-tab-interventi");
+    await attendiNota(pa, "#ci-nota", /4 interventi · Dicembre 2026/);
+    assert.equal(await testo(pa, "#ci-giorno-testo"), "Giorno");
   });
 
   await prova("linguette con le frecce della tastiera", async()=>{

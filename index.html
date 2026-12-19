@@ -79,6 +79,7 @@
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.8.8 2.8 2.6 3 5.2"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -670,7 +671,7 @@
              aria-label="Cerca" oninput="cercaDigitato()">
     </div>
 
-    <!-- Rapportini: del mese, oppure scrivendo in tutti i mesi -->
+    <!-- Rapportini: del mese o di un giorno, oppure scrivendo in tutti i mesi -->
     <div id="cerca-p-rapportini" role="tabpanel" aria-labelledby="cerca-tab-rapportini">
       <div class="cerca-chips">
         <div class="chip-mese" id="cr-mese-box">
@@ -678,12 +679,18 @@
           <label class="chip-mese-testo"><span id="cr-mese-testo"></span><input type="month" id="cr-mese" aria-label="Mese" onchange="scegliMeseCerca(this)" onclick="apriSceltaMese(this)"></label>
           <button type="button" class="chip-freccia" onclick="spostaMeseCerca(1)" aria-label="Mese successivo"><svg class="i i-sm"><use href="#i-chev-r"/></svg></button>
         </div>
+        <div class="chip-mese chip-giorno" id="cr-giorno-box">
+          <button type="button" class="chip-freccia nascosto" id="cr-giorno-prima" onclick="spostaGiornoCerca(-1)" aria-label="Giorno precedente"><svg class="i i-sm"><use href="#i-chev-l"/></svg></button>
+          <label class="chip-mese-testo"><svg class="i i-sm" aria-hidden="true"><use href="#i-cal"/></svg><span id="cr-giorno-testo">Giorno</span><input type="date" id="cr-giorno" aria-label="Scegli un giorno" onchange="scegliGiornoCerca(this)" onclick="apriSceltaMese(this)"></label>
+          <button type="button" class="chip-freccia nascosto" id="cr-giorno-dopo" onclick="spostaGiornoCerca(1)" aria-label="Giorno successivo"><svg class="i i-sm"><use href="#i-chev-r"/></svg></button>
+          <button type="button" class="chip-freccia nascosto" id="cr-giorno-togli" onclick="togliGiornoCerca()" aria-label="Togli il giorno: tutto il mese"><svg class="i i-sm"><use href="#i-x"/></svg></button>
+        </div>
         <select id="cr-operaio" class="chip-scelta" data-permesso="rapportini.consulta" aria-label="Operaio" onchange="scegliOperaioCerca(this)"><option value="">Tutti gli operai</option></select>
         <button type="button" class="chip" id="cr-bozze" aria-pressed="false" onclick="interruttoreBozze()">Solo bozze</button>
       </div>
       <p class="elenco-nota" id="cr-nota" role="status" aria-live="polite"></p>
       <div id="cr-elenco"></div>
-      <button type="button" class="btn btn-secondario btn-blocco nascosto cerca-stampa" id="cr-stampa" onclick="stampaMeseDaCerca()"><svg class="i"><use href="#i-printer"/></svg><span>Stampa il mese (PDF)</span></button>
+      <button type="button" class="btn btn-secondario btn-blocco nascosto cerca-stampa" id="cr-stampa" onclick="stampaMeseDaCerca()"><svg class="i"><use href="#i-printer"/></svg><span id="cr-stampa-testo">Stampa il mese (PDF)</span></button>
     </div>
 
     <!-- Clienti: anagrafica -->
@@ -698,13 +705,19 @@
       <div id="cerca-risultati" style="margin-top:16px"></div>
     </div>
 
-    <!-- Interventi: del mese in ordine di agenda, oppure scrivendo in tutte le date -->
+    <!-- Interventi: del mese o di un giorno in ordine di agenda, oppure scrivendo in tutte le date -->
     <div id="cerca-p-interventi" role="tabpanel" aria-labelledby="cerca-tab-interventi" class="nascosto">
       <div class="cerca-chips">
         <div class="chip-mese" id="ci-mese-box">
           <button type="button" class="chip-freccia" onclick="spostaMeseCerca(-1)" aria-label="Mese precedente"><svg class="i i-sm"><use href="#i-chev-l"/></svg></button>
           <label class="chip-mese-testo"><span id="ci-mese-testo"></span><input type="month" id="ci-mese" aria-label="Mese" onchange="scegliMeseCerca(this)" onclick="apriSceltaMese(this)"></label>
           <button type="button" class="chip-freccia" onclick="spostaMeseCerca(1)" aria-label="Mese successivo"><svg class="i i-sm"><use href="#i-chev-r"/></svg></button>
+        </div>
+        <div class="chip-mese chip-giorno" id="ci-giorno-box">
+          <button type="button" class="chip-freccia nascosto" id="ci-giorno-prima" onclick="spostaGiornoCerca(-1)" aria-label="Giorno precedente"><svg class="i i-sm"><use href="#i-chev-l"/></svg></button>
+          <label class="chip-mese-testo"><svg class="i i-sm" aria-hidden="true"><use href="#i-cal"/></svg><span id="ci-giorno-testo">Giorno</span><input type="date" id="ci-giorno" aria-label="Scegli un giorno" onchange="scegliGiornoCerca(this)" onclick="apriSceltaMese(this)"></label>
+          <button type="button" class="chip-freccia nascosto" id="ci-giorno-dopo" onclick="spostaGiornoCerca(1)" aria-label="Giorno successivo"><svg class="i i-sm"><use href="#i-chev-r"/></svg></button>
+          <button type="button" class="chip-freccia nascosto" id="ci-giorno-togli" onclick="togliGiornoCerca()" aria-label="Togli il giorno: tutto il mese"><svg class="i i-sm"><use href="#i-x"/></svg></button>
         </div>
       </div>
       <p class="elenco-nota" id="ci-nota" role="status" aria-live="polite"></p>
