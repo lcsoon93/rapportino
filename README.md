@@ -33,7 +33,8 @@ Chi può fare cosa:
 | Report ore del mese, orario della giornata | sì | — | — |
 | Gestione utenti, bot Telegram | sì | — | — |
 
-Sul computer il menu diventa laterale, il rapportino va su due colonne e i pulsanti PDF aprono la stampa.
+Sul computer l'app ha un layout da scrivania: menu laterale con «+ Nuovo», Oggi su due colonne, settimana a
+sette colonne, Cerca a righe di tabella, dettagli in un pannello a destra; i pulsanti PDF aprono la stampa.
 Amministratore e ufficio hanno anche `search.html` (riepilogo del mese, filtri, export dei materiali).
 
 ## Ore: una regola sola

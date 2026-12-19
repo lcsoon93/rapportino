@@ -189,7 +189,8 @@ Cinque voci, **nelle stesse posizioni per tutti i ruoli**: **Oggi · Agenda · +
 (`NAV` in `js/core/permessi.js`, `costruisciNav` in `navigation.js`). "Giornata" si chiama **Oggi**; la voce
 "Rapportini" non c'è più: l'elenco è in Cerca, le stampe in Altro.
 
-**+ Nuovo** è il pulsante tondo al centro (sul computer, nel menu laterale, è allineato alle altre voci).
+**+ Nuovo** è il pulsante tondo al centro (sul computer è il pulsante pieno in cima al menu laterale e il
+foglio si apre come tendina sotto di lui).
 Apre il foglio «Cosa vuoi creare?» (`js/modules/menu-nuovo.js`, con `scegli()`) con le sole voci del ruolo:
 
 | Voce | Amministratore | Ufficio | Operaio |
@@ -236,3 +237,27 @@ Test:
 - aggiornati `nuovo-rapportino` (riquadri al posto dei pulsanti), `giornata` (contatore "in corso" tolto),
   `rapportini-mese` (al posto dei filtri dell'elenco: Stampe e report, ritorno ad Altro, rimando a Cerca)
   e i commenti di `pdf-giornata`.
+
+## Layout da computer
+
+Sul computer l'app era il telefono ingrandito: comandi da dito, pulsanti a tutta larghezza, una colonna di
+schede, settimana in verticale, barra in basso fuori asse. Ora (da 1200 px, col mouse da 960 px):
+
+- **menu laterale da applicazione**: marchio e utente in alto, **+ Nuovo** pulsante pieno sopra le voci,
+  voci a elenco con la riga attiva evidenziata; «Cosa vuoi creare?» si apre come tendina sotto «Nuovo»;
+- **misure da scrivania** col mouse: campi e pulsanti alti 40 px, pulsanti delle schede della misura del
+  testo e a destra, righe più basse con evidenziazione al passaggio del mouse;
+- **Oggi**: numeri del giorno accanto al saluto, le 4 cose come pulsanti larghi e bassi, sotto il lavoro di
+  oggi a sinistra e una colonna a destra con prossimi giorni, ritorni, assenze, orario e "da inviare";
+- **Agenda**: titolo e viste sulla stessa riga, barra con periodo, filtro e «Nuovo intervento»; la
+  **settimana a sette colonne** (oggi evidenziato, sabato e domenica in grigio chiaro); il mese a tutta
+  larghezza;
+- **Cerca**: schede e campo sulla stessa riga; ogni rapportino o intervento è **una riga** (cliente, orari e
+  lavoro, stato); i clienti con indirizzo, telefono e azioni rapide sulla stessa riga;
+- **dettaglio intervento e scheda cliente** in un pannello a destra: l'elenco resta visibile;
+- **rapportino**: due colonne e azioni in basso a destra, allineate al modulo.
+
+Sul telefono e sul tablet touch non cambia nulla. Solo CSS (`css/responsive.css`), più due contenitori in
+Oggi (`.mg-principale`, `.mg-lato`: sul telefono stesso ordine di prima) e l'opzione `ancora` di `scegli()`.
+
+Test: `tests/e2e/layout-pc.e2e.mjs` (nuovo, 12 prove a 1440×900 e sul telefono).

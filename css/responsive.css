@@ -1,4 +1,4 @@
-/* Media query: pad firma in orizzontale, schermi stretti, tablet, desktop. */
+/* Media query: pad firma in orizzontale, schermi stretti, tablet, computer (misure col mouse, layout da scrivania). */
 @media (orientation: landscape) and (max-height: 560px){
   .firma-overlay{display:grid;grid-template-columns:1fr 190px;grid-template-rows:auto 1fr}
   .firma-overlay-top{grid-column:1 / 3;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px}
@@ -46,7 +46,10 @@
   .nav-tondo{margin-top:0;width:48px;height:48px;border-width:0}
   .barra{bottom:0;padding-bottom:calc(12px + var(--safe-b))}
   .app-top,.colonna{max-width:1080px;padding-left:32px;padding-right:32px}
-  .barra .dentro,.avviso{max-width:760px}
+  .barra{padding:10px 32px calc(10px + var(--safe-b));background:rgba(255,255,255,.96);box-shadow:0 -4px 16px rgba(23,32,51,.06)}
+  .barra .dentro{max-width:1016px;justify-content:flex-end}
+  .barra .invia{flex:none;padding:12px 24px}
+  .avviso{max-width:760px}
   .home-griglia{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
   .home-griglia .sezione-head{margin-top:18px}
   #vista-giorno,#vista-cerca{max-width:760px;margin:0 auto}
@@ -57,31 +60,185 @@
   .btn-primario:hover,.voce:hover,.cli-riga:hover{filter:none}
   .voce:hover,.cli-riga:hover{background:var(--sfondo)}
 }
+/* ================= computer col mouse: misure da scrivania ================= */
+/* Sul telefono e sul tablet i comandi restano grandi (dito); col mouse si compattano: piu' righe a schermo. */
+@media (min-width: 960px) and (hover: hover) and (pointer: fine){
+  body{font-size:15px}
+  .btn{min-height:40px;padding:8px 16px;font-size:14.5px;border-radius:10px}
+  .btn-xl{width:auto;min-height:42px;padding:9px 18px;font-size:15px;border-radius:10px;box-shadow:none}
+  .btn-xl .i-lg{width:20px;height:20px}
+  .invia,.secondario{min-height:42px;font-size:14.5px;border-radius:10px}
+  input,textarea,select{min-height:40px;padding:8px 12px;font-size:14.5px;border-radius:9px}
+  input[type="date"],input[type="time"],input[type="month"]{min-height:40px}
+  select{padding-right:34px;background-position:right 10px center}
+  label{font-size:12.5px;margin-bottom:5px}
+  .campo,.campo-sep{margin-top:12px}
+  .freccia{width:40px}
+  .periodo .freccia{height:40px}
+  .icon-btn,.indietro,.foglio-chiudi,.btn-tre{width:38px;height:38px;border-radius:10px}
+  .foglio-chiudi{font-size:22px}
+  .seg{display:inline-flex;max-width:100%;padding:3px;border-radius:11px}
+  .seg button{flex:none;min-height:34px;padding:0 18px;font-size:14px;border-radius:8px}
+  .cerca-input input{min-height:44px;border-radius:11px}
+  .chip,.chip-scelta{min-height:38px;font-size:14px}
+  .chip-mese-testo{min-height:32px;font-size:14px}
+  .chip-freccia{width:32px;height:32px}
+  .chip-az{min-height:32px;padding:4px 11px;font-size:13px}
+  .check,.check span{font-size:14.5px}
+  .check{padding:8px 0}
+  .check input[type=checkbox]{width:18px;height:18px}
+  .cli-riga{min-height:52px;padding:10px 14px}
+  .cr-apri{min-height:52px;padding:9px 6px 9px 14px}
+  .cli-riga:hover,.cr-apri:hover,.sl-voce:hover,.tendina-voce:hover,.ag-giorno-testa:hover{background:var(--sfondo)}
+  .modulo{padding:18px 20px}
+  .vista-head{padding:14px 0 12px}
+  .vista-head h1{font-size:24px}
+  .saluto{padding:14px 2px 12px}
+  .saluto h1{font-size:26px}
+  .sezione-head{margin:22px 2px 10px}
+  .sezione-head h2{font-size:17px}
+  .link-btn{min-height:34px;padding:6px 4px}
+  .titolo{font-size:16px}
+  .titolo .t-icona{width:32px;height:32px}
+  /* azioni delle schede: pulsanti della misura del testo, a destra (non a tutta larghezza) */
+  .int-azioni{justify-content:flex-end}
+  .int-azioni .btn{flex:0 0 auto;min-height:38px;padding:7px 14px;font-size:14px}
+  .foglio-pannello{padding:20px 22px}
+  .sl-voce{min-height:56px}
+  .tendina-voce{padding:9px 2px}
+  .tendina-voce .tv-ic{width:34px;height:34px}
+  /* Oggi: le 4 cose di ogni giorno come pulsanti larghi e bassi (icona a sinistra) */
+  .mg-azioni4{gap:12px;margin:0 0 6px}
+  .mg-az{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:0;padding:12px 14px;border-radius:14px;box-shadow:none}
+  .mg-az:hover{border-color:var(--bordo-forte);box-shadow:var(--ombra-2)}
+  .mg-az.pieno{box-shadow:none}
+  .mg-az.pieno:hover{background:var(--brand-scuro);border-color:var(--brand-scuro)}
+  .mg-az-ic{flex:none;width:40px;height:40px;border-radius:11px}
+  .mg-az-tit{font-size:15px}
+  .mg-az small{font-size:12.5px}
+}
+
 /* ================= computer: schermo largo (da 1200 px) ================= */
 @media (min-width: 1200px){
-  :root{--rail-w:224px}
-  /* menu laterale con le voci per esteso */
-  .navbar{padding:calc(24px + env(safe-area-inset-top,0px)) 12px 20px}
-  .navbar .nav-in{gap:4px}
-  .nav-btn{flex-direction:row;justify-content:flex-start;height:48px;gap:10px;padding:0 8px;font-size:15px;border-radius:12px}
-  .nav-btn .nav-pill{width:40px;height:34px}
-  .nav-btn:hover{background:var(--sfondo)}
-  .nav-tondo{width:40px;height:40px;flex:none}
-  .nav-tondo .i{width:22px;height:22px}
-  .app-top,.colonna{max-width:1320px}
-  /* elenchi di schede: due colonne */
+  :root{--rail-w:248px}
+  /* menu laterale da applicazione: marchio e utente in alto, «+ Nuovo» come pulsante, voci a elenco */
+  .app-top{position:fixed;top:0;left:0;z-index:101;width:var(--rail-w);max-width:none;margin:0;gap:10px;
+    padding:calc(18px + env(safe-area-inset-top,0px)) 16px 16px;background:var(--superficie);border-right:1px solid var(--bordo)}
+  .app-top .icon-btn{display:none}
+  .app-logo{height:36px;padding:4px 7px;border-radius:10px}
+  .app-nome{font-size:16px}
+  .app-sub{font-size:12px;white-space:normal;line-height:1.3}
+  .navbar{padding:calc(90px + env(safe-area-inset-top,0px)) 14px 20px}
+  .navbar .nav-in{gap:2px}
+  .nav-btn{flex-direction:row;justify-content:flex-start;height:40px;gap:10px;padding:0 12px;font-size:14.5px;border-radius:9px;color:var(--testo-2)}
+  .nav-btn .nav-pill{width:auto;height:auto;background:none!important}
+  .nav-btn .i{width:20px;height:20px}
+  .nav-btn:hover{background:var(--sfondo);color:var(--testo)}
+  .nav-btn[aria-current="page"],.nav-btn[aria-current="page"]:hover{background:var(--brand-chiaro);color:var(--brand)}
+  .nav-btn.nav-nuovo{order:-1;height:42px;margin-bottom:14px;justify-content:center;background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(8,127,120,.25)}
+  .nav-btn.nav-nuovo:hover{background:var(--brand-scuro);color:#fff}
+  .nav-tondo{width:auto;height:auto;margin:0;border:none;background:none;box-shadow:none}
+  .nav-tondo .i{width:20px;height:20px}
+  main.colonna{padding-top:10px}
+  .colonna{max-width:1320px}
+  .barra .dentro{max-width:1256px}
+  /* tendina «Cosa vuoi creare?» sotto il pulsante Nuovo */
+  .foglio.ancorato{align-items:flex-start;justify-content:flex-start}
+  .foglio.ancorato .foglio-sfondo{background:rgba(23,32,51,.12)}
+  .foglio.ancorato .foglio-pannello{position:fixed;width:420px;max-width:calc(100vw - 24px);border-radius:14px;padding:14px}
+  .foglio.ancorato .foglio-testa h2{font-size:16px}
+  /* dettaglio intervento e scheda cliente: pannello a destra, l'elenco resta visibile */
+  #int-dettaglio,#cli-foglio{justify-content:flex-end;align-items:stretch}
+  #int-dettaglio .foglio-sfondo,#cli-foglio .foglio-sfondo{background:rgba(23,32,51,.25)}
+  #int-dettaglio .foglio-pannello,#cli-foglio .foglio-pannello{max-width:520px;height:100%;max-height:none;border-radius:16px 0 0 16px;
+    padding:22px 24px;animation:pannello-entra .18s ease-out}
+
+  /* ---- Oggi: intestazione con i numeri a destra, sotto il lavoro di oggi e una colonna laterale ---- */
+  .mg-dash{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"saluto numeri" "azioni azioni" "colonne colonne";column-gap:24px}
+  .mg-dash > .saluto{grid-area:saluto}
+  .mg-dash > #mg-riepilogo{grid-area:numeri;align-self:end;margin:0 0 14px}
+  .mg-dash > #mg-azioni{grid-area:azioni}
+  .mg-dash > .mg-colonne{grid-area:colonne}
+  .mg-colonne{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:0 28px;align-items:start}
+  .mg-lato .orario-g{margin-top:22px}
+  .mg-lato .sezione-head + div .mg-prossimo:last-child{margin-bottom:0}
+
+  /* ---- Agenda: titolo e viste sulla stessa riga; barra con periodo, filtro e «Nuovo intervento» ---- */
+  #cal-testa{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  #cal-testa .vista-head{flex:1;min-width:0}
+  #cal-testa .seg{margin:0}
+  #vista-interventi{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;column-gap:18px;row-gap:0}
+  #vista-interventi > *{grid-column:1 / -1}
+  #vista-interventi > .periodo{grid-column:1;grid-row:1;width:360px;margin:0 0 14px!important}
+  #vista-interventi > .check{grid-column:2;grid-row:1;margin:0 0 14px!important}
+  #vista-interventi > #int-nuovo{grid-column:4;grid-row:1;margin:0 0 14px}
+  #int-form{margin:0 0 16px!important}
   #int-elenco,#st-elenco{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}
-  #anag-elenco .cli-elenco{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  #anag-elenco .cli-elenco .cli-riga:nth-child(odd){border-right:1px solid var(--bordo)}
-  #vista-cerca{max-width:1080px}
-  /* rapportino: cliente e attivita' a sinistra, ore / foto / firma a destra */
+  /* Mese (agenda): il calendario occupa tutta la larghezza, caselle alte */
+  body.mese-agenda #vista-mese .cal-griglia-layout{display:block;max-width:none}
+  body.mese-agenda #vista-mese .periodo{max-width:380px}
+  body.mese-agenda #vista-mese .cal-g{height:76px}
+  /* Settimana: sette colonne, come un calendario da scrivania */
+  #vista-sett .m-sett{background:none;border:none;box-shadow:none;padding:0}
+  #vista-sett .m-sett > .titolo{display:none}
+  #vista-sett .periodo{max-width:380px}
+  #sett-interventi{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:stretch}
+  #sett-interventi .ag-giorno{margin:0;display:flex;flex-direction:column;min-height:340px;background:var(--superficie);
+    border:1px solid var(--bordo);border-radius:12px;overflow:hidden}
+  #sett-interventi .ag-giorno:nth-child(n+6){background:#FAFBFC}
+  #sett-interventi .ag-giorno.oggi{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+  #sett-interventi .ag-giorno-testa{flex-direction:column;align-items:flex-start;gap:0;padding:10px 12px 8px;border-bottom:1px solid var(--bordo);font-size:14px}
+  #sett-interventi .ag-giorno-testa .ag-conta{font-size:12px;font-weight:500}
+  #sett-interventi .cli-elenco{border:none;border-radius:0;box-shadow:none;background:none}
+  #sett-interventi .ag-riga{flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px;min-height:0}
+  #sett-interventi .ag-riga .chev{display:none}
+  #sett-interventi .ag-ora{align-self:flex-start;height:24px;min-width:0;padding:0 7px;border-radius:7px;font-size:12.5px}
+  #sett-interventi .cli-nome{font-size:14px;white-space:normal;overflow-wrap:anywhere}
+  #sett-interventi .cli-ind{font-size:12.5px;white-space:normal;overflow-wrap:anywhere}
+  #sett-interventi .int-badge{margin-top:2px!important;gap:4px}
+  #sett-interventi .int-badge .badge{font-size:11px}
+
+  /* ---- Cerca: schede e campo di ricerca sulla stessa riga, risultati a righe di tabella ---- */
+  #vista-cerca{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center}
+  #vista-cerca > *{grid-column:1 / -1}
+  #vista-cerca > .cerca-seg{grid-column:1;margin:0}
+  #vista-cerca > .cerca-input{grid-column:2}
+  .cr-apri{min-height:48px}
+  .cr-testi{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,2fr) auto;align-items:center;column-gap:18px}
+  .cr-testi b{grid-column:1}
+  .cr-testi small{grid-column:2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cr-testi .int-badge{grid-column:3;margin:0;flex-wrap:nowrap;justify-content:flex-end}
+  .cerca-stampa{width:auto;margin-left:auto;display:flex}
+  /* clienti: nome, indirizzo, telefono in colonna e azioni rapide sulla stessa riga */
+  .cli-voce{display:flex;align-items:center}
+  .cli-voce:hover{background:var(--sfondo)}
+  .cli-voce .cli-riga{flex:1;min-width:0;background:none!important}
+  .cli-voce .cli-riga .chev{display:none}
+  .cli-voce .cli-testi{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,1.4fr) minmax(0,.7fr);column-gap:16px;align-items:center}
+  .cli-voce .cli-testi > .int-badge{grid-column:1 / -1}
+  .cli-voce .cli-info{margin:0}
+  .cli-rapide{flex:none;flex-wrap:nowrap;gap:6px;padding:0 14px 0 0;margin:0}
+  /* nuovo cliente e importa a destra, «archiviati» a sinistra sulla stessa riga */
+  #cerca-p-clienti{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center}
+  #cerca-p-clienti > *{grid-column:1 / -1}
+  #cerca-p-clienti > .anag-barra{grid-column:2;grid-row:1;justify-content:flex-end}
+  #cerca-p-clienti > .anag-arch{grid-column:1;grid-row:1}
+  .anag-barra .btn{flex:0 0 auto}
+
+  /* ---- Rapportino: cliente e attivita' a sinistra, ore / foto / firma a destra ---- */
   #rap-form{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:auto auto auto 1fr;gap:0 24px;align-items:start}
   #rap-form > .modulo:first-child{grid-column:1;grid-row:1 / span 4}
   #rap-form > .modulo:not(:first-child){grid-column:2}
+  #rf-modo-box{display:inline-flex;min-width:320px}
   /* intervento: il modulo resta leggibile, non a tutta larghezza */
   #int-form{max-width:900px}
-  /* PDF della giornata e filtri dei rapportini affiancati all'elenco */
-  #vista-rapporti .rg-box{max-width:900px}
+  /* Stampe e report */
+  #vista-rapporti .rg-box,#vista-rapporti .stampe-cerca{max-width:900px}
+  /* file di pulsanti (PDF, assistente, assenze): della misura del testo, non a tutta larghezza */
+  .ai-pulsanti .btn{flex:0 0 auto;padding-left:20px;padding-right:20px}
+}
+@media (min-width: 1200px) and (prefers-reduced-motion: no-preference){
+  @keyframes pannello-entra{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
 }
 @media (min-width: 1600px){
   #int-elenco,#st-elenco{grid-template-columns:repeat(3,minmax(0,1fr))}

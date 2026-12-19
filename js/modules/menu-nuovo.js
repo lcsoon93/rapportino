@@ -1,4 +1,5 @@
-// «+ Nuovo»: il pulsante tondo al centro del menu in basso, uguale in ogni schermata.
+// «+ Nuovo»: il pulsante tondo al centro del menu in basso, uguale in ogni schermata (sul computer il
+// pulsante pieno in cima al menu laterale, con il foglio aperto come tendina sotto di lui).
 // Apre un foglio con le sole cose che il ruolo può creare (le regole vere restano le policy sul server):
 //   amministratore: intervento, rapportino, cliente, assenza
 //   ufficio:        intervento, cliente, assenza
@@ -30,7 +31,9 @@ export async function apriMenuNuovo(){
   aperto = true;
   let scelta;
   try{
-    scelta = await scegli({ titolo: "Cosa vuoi creare?", gruppi: [{ voci: vociNuovo() }] });
+    // da computer (menu laterale con le voci per esteso) il foglio si apre come tendina sotto «Nuovo»
+    const ancora = matchMedia("(min-width: 1200px)").matches ? document.querySelector(".navbar .nav-nuovo") : null;
+    scelta = await scegli({ titolo: "Cosa vuoi creare?", gruppi: [{ voci: vociNuovo() }], ancora });
   }finally{ aperto = false; }
   if(scelta === "intervento") return apriModuloIntervento();
   if(scelta === "rapportino") return nuovoRapportinoGuidato();
