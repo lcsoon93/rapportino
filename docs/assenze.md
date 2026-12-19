@@ -1,6 +1,7 @@
 # Ferie, malattia e permessi
 
-Riquadro **«Ferie, malattia e permessi»** in *La mia giornata* (Home), per tutti i ruoli.
+Riquadro **«Ferie, malattia e permessi»** in **Oggi** (la Home), per tutti i ruoli; si apre anche da
+**+ Nuovo** → «Ferie, malattia o permesso» e, per operaio e ufficio, dal pulsante «Ferie / permesso».
 
 - **Chi segna**: ognuno le proprie assenze (operai e amministratore, cioè chi lavora sul campo);
   amministratore e azienda anche quelle degli operai (scelta «Operaio» nel modulo).
