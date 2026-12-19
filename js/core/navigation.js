@@ -47,6 +47,8 @@ export function mostraVista(v){
   window.scrollTo(0, 0);
   if(disegnatori[v]) disegnatori[v]();
 }
+// ridisegna la vista aperta (es. dopo aver annullato o eliminato un intervento dal foglio di dettaglio)
+export function ridisegnaVista(){ if(disegnatori[vistaCorrente]) disegnatori[vistaCorrente](); }
 // voci della barra in basso in base al ruolo
 export function costruisciNav(){
   document.querySelector(".navbar .nav-in").innerHTML = vocinav().map(([id, etichetta, icona, vista])=>
