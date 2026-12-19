@@ -36,9 +36,9 @@ const PERMESSI = {
 
 // navigazione in basso per ruolo: [id, etichetta, icona, vista]
 const NAV = {
-  admin:   [["giornata", "Giornata", "home", "giornata"], ["agenda", "Agenda", "cal", "interventi"], ["clienti", "Clienti", "users", "cerca"], ["rapporti", "Rapportini", "file", "rapporti"], ["altro", "Altro", "grid", "altro"]],
-  company: [["giornata", "Giornata", "home", "giornata"], ["agenda", "Agenda", "cal", "interventi"], ["clienti", "Clienti", "users", "cerca"], ["rapporti", "Rapportini", "file", "rapporti"], ["altro", "Altro", "grid", "altro"]],
-  worker:  [["giornata", "Giornata", "home", "giornata"], ["agenda", "Agenda", "cal", "cal"], ["rapporti", "Rapportini", "file", "rapporti"], ["altro", "Altro", "grid", "altro"]],
+  admin:   [["giornata", "Giornata", "home", "giornata"], ["agenda", "Agenda", "cal", "interventi"], ["cerca", "Cerca", "search", "cerca"], ["rapporti", "Rapportini", "file", "rapporti"], ["altro", "Altro", "grid", "altro"]],
+  company: [["giornata", "Giornata", "home", "giornata"], ["agenda", "Agenda", "cal", "interventi"], ["cerca", "Cerca", "search", "cerca"], ["rapporti", "Rapportini", "file", "rapporti"], ["altro", "Altro", "grid", "altro"]],
+  worker:  [["giornata", "Giornata", "home", "giornata"], ["agenda", "Agenda", "cal", "cal"], ["cerca", "Cerca", "search", "cerca"], ["rapporti", "Rapportini", "file", "rapporti"], ["altro", "Altro", "grid", "altro"]],
 };
 const VISTA_INIZIALE = { admin: "giornata", company: "giornata", worker: "giornata" };
 

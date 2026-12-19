@@ -647,20 +647,58 @@
 
   <!-- ================= CLIENTI ================= -->
   <section id="vista-cerca" class="nascosto">
-    <div class="vista-head"><div class="vh-testi"><h1>Clienti</h1><div class="vh-sub">Anagrafica clienti e storico dei lavori</div></div></div>
+    <div class="vista-head"><div class="vh-testi"><h1>Cerca</h1><div class="vh-sub">Rapportini, clienti e interventi</div></div></div>
+    <div class="seg cerca-seg" role="tablist" aria-label="Cosa cercare" id="cerca-schede">
+      <button type="button" role="tab" id="cerca-tab-rapportini" aria-controls="cerca-p-rapportini" aria-selected="true" onclick="cercaScheda('rapportini')">Rapportini</button>
+      <button type="button" role="tab" id="cerca-tab-clienti" aria-controls="cerca-p-clienti" aria-selected="false" tabindex="-1" onclick="cercaScheda('clienti')">Clienti</button>
+      <button type="button" role="tab" id="cerca-tab-interventi" aria-controls="cerca-p-interventi" aria-selected="false" tabindex="-1" onclick="cercaScheda('interventi')">Interventi</button>
+    </div>
     <div class="cerca-input">
       <span class="cerca-lente"><svg class="i"><use href="#i-search"/></svg></span>
-      <input type="search" id="cerca-input" placeholder="Cerca nome, indirizzo, telefono…" autocomplete="off"
-             aria-label="Cerca clienti" oninput="eseguiRicerca()">
+      <input type="search" id="cerca-input" placeholder="Cliente, indirizzo, lavoro, note…" autocomplete="off"
+             aria-label="Cerca" oninput="cercaDigitato()">
     </div>
-    <div class="anag-barra">
-      <button type="button" class="btn btn-primario" id="anag-nuovo" data-permesso="clienti.crea" onclick="nuovoClienteUI()"><svg class="i"><use href="#i-plus"/></svg><span>Nuovo cliente</span></button>
-      <button type="button" class="btn btn-secondario" id="anag-importa" data-permesso="clienti.gestisci" onclick="importaClientiUI(this)"><span>Importa dallo storico</span></button>
+
+    <!-- Rapportini: del mese, oppure scrivendo in tutti i mesi -->
+    <div id="cerca-p-rapportini" role="tabpanel" aria-labelledby="cerca-tab-rapportini">
+      <div class="cerca-chips">
+        <div class="chip-mese" id="cr-mese-box">
+          <button type="button" class="chip-freccia" onclick="spostaMeseCerca(-1)" aria-label="Mese precedente"><svg class="i i-sm"><use href="#i-chev-l"/></svg></button>
+          <label class="chip-mese-testo"><span id="cr-mese-testo"></span><input type="month" id="cr-mese" aria-label="Mese" onchange="scegliMeseCerca(this)" onclick="apriSceltaMese(this)"></label>
+          <button type="button" class="chip-freccia" onclick="spostaMeseCerca(1)" aria-label="Mese successivo"><svg class="i i-sm"><use href="#i-chev-r"/></svg></button>
+        </div>
+        <select id="cr-operaio" class="chip-scelta" data-permesso="rapportini.consulta" aria-label="Operaio" onchange="scegliOperaioCerca(this)"><option value="">Tutti gli operai</option></select>
+        <button type="button" class="chip" id="cr-bozze" aria-pressed="false" onclick="interruttoreBozze()">Solo bozze</button>
+      </div>
+      <p class="elenco-nota" id="cr-nota" role="status" aria-live="polite"></p>
+      <div id="cr-elenco"></div>
+      <button type="button" class="btn btn-secondario btn-blocco nascosto cerca-stampa" id="cr-stampa" onclick="stampaMeseDaCerca()"><svg class="i"><use href="#i-printer"/></svg><span>Stampa il mese (PDF)</span></button>
     </div>
-    <label class="check anag-arch" data-permesso="clienti.gestisci"><input type="checkbox" id="anag-archiviati" onchange="eseguiRicerca()"><span>Mostra anche gli archiviati</span></label>
-    <div class="msg-info" id="anag-msg" role="status" aria-live="polite"></div>
-    <div id="anag-elenco"></div>
-    <div id="cerca-risultati" style="margin-top:16px"></div>
+
+    <!-- Clienti: anagrafica -->
+    <div id="cerca-p-clienti" role="tabpanel" aria-labelledby="cerca-tab-clienti" class="nascosto">
+      <div class="anag-barra">
+        <button type="button" class="btn btn-primario" id="anag-nuovo" data-permesso="clienti.crea" onclick="nuovoClienteUI()"><svg class="i"><use href="#i-plus"/></svg><span>Nuovo cliente</span></button>
+        <button type="button" class="btn btn-secondario" id="anag-importa" data-permesso="clienti.gestisci" onclick="importaClientiUI(this)"><span>Importa dallo storico</span></button>
+      </div>
+      <label class="check anag-arch" data-permesso="clienti.gestisci"><input type="checkbox" id="anag-archiviati" onchange="eseguiRicerca()"><span>Mostra anche gli archiviati</span></label>
+      <div class="msg-info" id="anag-msg" role="status" aria-live="polite"></div>
+      <div id="anag-elenco"></div>
+      <div id="cerca-risultati" style="margin-top:16px"></div>
+    </div>
+
+    <!-- Interventi: del mese in ordine di agenda, oppure scrivendo in tutte le date -->
+    <div id="cerca-p-interventi" role="tabpanel" aria-labelledby="cerca-tab-interventi" class="nascosto">
+      <div class="cerca-chips">
+        <div class="chip-mese" id="ci-mese-box">
+          <button type="button" class="chip-freccia" onclick="spostaMeseCerca(-1)" aria-label="Mese precedente"><svg class="i i-sm"><use href="#i-chev-l"/></svg></button>
+          <label class="chip-mese-testo"><span id="ci-mese-testo"></span><input type="month" id="ci-mese" aria-label="Mese" onchange="scegliMeseCerca(this)" onclick="apriSceltaMese(this)"></label>
+          <button type="button" class="chip-freccia" onclick="spostaMeseCerca(1)" aria-label="Mese successivo"><svg class="i i-sm"><use href="#i-chev-r"/></svg></button>
+        </div>
+      </div>
+      <p class="elenco-nota" id="ci-nota" role="status" aria-live="polite"></p>
+      <div id="ci-elenco"></div>
+    </div>
   </section>
 
   <!-- ================= ALTRO ================= -->
@@ -734,7 +772,7 @@
         <div class="gruppo" data-permesso="vista.storico vista.cerca">
           <div class="gruppo-tit">Consultazione</div>
           <div class="card">
-            <button type="button" class="voce" id="altro-anagrafica" data-permesso="clienti.consulta" onclick="mostraVista('cerca')"><span class="v-ic azzurro"><svg class="i"><use href="#i-users"/></svg></span><span class="v-testi"><span class="v-tit">Anagrafica clienti</span><span class="v-sub">Schede clienti: nome, indirizzo, telefono, email, P. IVA</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+            <button type="button" class="voce" id="altro-anagrafica" data-permesso="clienti.consulta" onclick="apriCerca('clienti')"><span class="v-ic azzurro"><svg class="i"><use href="#i-users"/></svg></span><span class="v-testi"><span class="v-tit">Anagrafica clienti</span><span class="v-sub">Schede clienti: nome, indirizzo, telefono, email, P. IVA</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
             <button type="button" class="voce" data-permesso="vista.storico" onclick="mostraVista('storico')"><span class="v-ic pervinca"><svg class="i"><use href="#i-search"/></svg></span><span class="v-testi"><span class="v-tit">Storico</span><span class="v-sub">Interventi e rapportini: filtri, ricerca, ore, foto e PDF</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
           </div>
         </div>

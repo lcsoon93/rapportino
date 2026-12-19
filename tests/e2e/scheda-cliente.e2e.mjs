@@ -199,7 +199,7 @@ async function prova(nome, fn){
 }
 const foto = async(page, nome)=>{ if(process.env.SCREENSHOT) await page.screenshot({ path: path.join(process.env.SCREENSHOT, nome + ".png") }); };
 async function apriScheda(page, nome){
-  await page.evaluate(()=>window.mostraVista("cerca"));
+  await page.evaluate(()=>window.apriCerca("clienti"));
   await page.evaluate(()=>{ document.getElementById("cerca-input").value = ""; window.eseguiRicerca(); });
   await page.waitForFunction(n=>[...document.querySelectorAll("#anag-elenco .cli-nome")].some(x=>x.textContent === n), nome, { timeout: 15000 });
   await page.locator("#anag-elenco .cli-riga", { hasText: nome }).first().click();
@@ -246,7 +246,7 @@ try{
   const c = await apri(browser, base, "company");
 
   await prova("anagrafica estesa: creazione con tipologia, stato, referente, sedi e dati fiscali (campi non obbligatori)", async()=>{
-    await c.page.evaluate(()=>window.mostraVista("cerca"));
+    await c.page.evaluate(()=>window.apriCerca("clienti"));
     await c.page.click("#anag-nuovo");
     await c.page.waitForSelector("#cli-form");
     await c.page.fill("#cli-nome", "Condominio Aurora");
@@ -470,7 +470,7 @@ try{
   DB.estesa = false; DB.senzaTabelle = true;
   const a = await apri(browser, base, "admin");
   await prova("database senza la migrazione: scheda e salvataggio come prima, campi nuovi nascosti, impianti/documenti non attivi", async()=>{
-    await a.page.evaluate(()=>window.mostraVista("cerca"));
+    await a.page.evaluate(()=>window.apriCerca("clienti"));
     await a.page.waitForFunction(()=>document.querySelectorAll("#anag-elenco .cli-riga").length >= 3, null, { timeout: 15000 });
     await a.page.click("#anag-nuovo");
     await a.page.waitForSelector("#cli-form");

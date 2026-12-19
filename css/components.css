@@ -1040,3 +1040,40 @@ body.con-barra .avviso-breve{bottom:calc(var(--nav-h) + var(--barra-h) + var(--s
 .sl-testi b{display:block;font-size:16px;font-weight:650;word-break:break-word}
 .sl-testi small{display:block;font-size:13.5px;color:var(--testo-2);margin-top:2px;line-height:1.35}
 .sl-freccia{flex:none;color:var(--testo-2);display:flex}
+/* ================= CERCA (rapportini, clienti, interventi) ================= */
+.cerca-seg button[aria-selected="true"]{background:var(--superficie);color:var(--brand);box-shadow:var(--ombra-1)}
+.cerca-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip-mese{display:flex;align-items:center;gap:2px;background:var(--superficie);border:1.5px solid var(--bordo-forte);border-radius:999px;padding:2px}
+.chip-mese-testo{position:relative;display:flex;align-items:center;min-height:38px;padding:0 8px;margin:0;font-size:15px;font-weight:600;color:var(--testo);cursor:pointer;white-space:nowrap}
+.chip-mese-testo input[type="month"]{position:absolute;inset:0;width:100%;min-height:0;height:100%;padding:0;border:none;opacity:0;cursor:pointer}
+.chip-mese:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(8,127,120,.18)}
+.chip-freccia{flex:none;width:38px;height:38px;border:none;border-radius:999px;background:transparent;color:var(--testo-2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chip-freccia:active{background:var(--sfondo)}
+.chip-scelta{width:auto;max-width:100%;min-height:44px;border-radius:999px;padding:8px 36px 8px 14px;font-size:15px;font-weight:600}
+.chip{min-height:44px;border-radius:999px;border:1.5px solid var(--bordo-forte);background:var(--superficie);color:var(--testo);
+  padding:8px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand-chiaro);border-color:var(--brand);color:var(--brand)}
+.cr-giorno{margin-top:14px}
+.cr-elenco{overflow:hidden;padding:0;margin:0}
+.cr-riga{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--bordo);padding-right:8px}
+.cr-riga:last-child{border-bottom:none}
+.cr-apri{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 6px 12px 14px;border:none;background:none;text-align:left;font:inherit;color:var(--testo);cursor:pointer;min-height:64px}
+.cr-apri:active{background:var(--sfondo)}
+.cr-apri:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
+.cr-apri .chev{flex:none;color:#A3ACB8}
+.cr-testi{flex:1;min-width:0}
+.cr-testi b{display:block;font-size:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-testi small{display:block;font-size:13.5px;color:var(--testo-2);margin-top:2px;line-height:1.35}
+.cr-testi .int-badge{margin-top:6px}
+.cr-tre{width:40px;height:40px}
+.cerca-stampa{margin-top:16px}
+/* clienti: azioni rapide sotto la riga */
+.cli-voce{border-bottom:1px solid var(--bordo)}
+.cli-voce:last-child{border-bottom:none}
+.cli-voce .cli-riga{border-bottom:none}
+.cli-rapide{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 12px 68px;margin-top:-4px}
+.chip-az{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--bordo);
+  background:var(--superficie);color:var(--testo);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
+.chip-az .i{color:var(--brand)}
+.chip-az:active{background:var(--sfondo)}
+.cli-nuovo-nome{margin-top:12px}

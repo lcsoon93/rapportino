@@ -192,6 +192,39 @@ export async function elencoRapportini({ dal, al, stato, autore, intervento } = 
     return q.order("data", { ascending: false }).order("aggiornato_il", { ascending: false });
   });
 }
+// ---------------------------------------------------------------- ricerca (scheda "Cerca")
+// Parola da cercare sul server: la piu' lunga fatta solo di lettere, cifre, ' e - (niente caratteri
+// che cambiano il filtro "or" di PostgREST). Tutte le parole si controllano poi sul telefono.
+export function parolaPerServer(testo){
+  const parole = String(testo || "").split(/[^\p{L}\p{N}'-]+/u).filter(p=>p.length >= 2);
+  return parole.sort((a, b)=>b.length - a.length)[0] || "";
+}
+const filtroTesto = (campi, parola)=>campi.map(c=>c + ".ilike.*" + parola + "*").join(",");
+// Rapportini per la ricerca: periodo (dal/al) oppure, con il testo, in tutti i mesi; con ore e numero
+// di foto. Massimo "limite" righe (dalla piu' recente). Solo cio' che RLS consente.
+export async function cercaRapportini({ dal, al, stato, autore, testo, limite = 300 } = {}){
+  const parola = parolaPerServer(testo);
+  return leggiConRipiego(async campi=>{
+    let q = client.from("rapportini").select(campi(CAMPI_RAPPORTINO.replace("firma, ", "") + ", allegati(count)"));
+    if(dal) q = q.gte("data", dal);
+    if(al) q = q.lte("data", al);
+    if(stato) q = q.eq("stato", stato);
+    if(autore) q = q.eq("autore_id", autore);
+    if(parola) q = q.or(filtroTesto(["cliente", "indirizzo", "attivita", "note", "tipologia"], parola));
+    return q.order("data", { ascending: false }).order("aggiornato_il", { ascending: false }).limit(limite);
+  });
+}
+// Interventi per la ricerca: periodo oppure, con il testo, in tutte le date (dal piu' recente)
+export async function cercaInterventi({ dal, al, testo, limite = 300 } = {}){
+  const parola = parolaPerServer(testo);
+  return leggiConRipiego(async campi=>{
+    let q = client.from("interventi").select(campi(CAMPI_INTERVENTO));
+    if(dal) q = q.gte("data", dal);
+    if(al) q = q.lte("data", al);
+    if(parola) q = q.or(filtroTesto(["cliente", "indirizzo", "descrizione", "tipologia"], parola));
+    return q.order("data", { ascending: false }).order("ora", { ascending: true, nullsFirst: false }).limit(limite);
+  });
+}
 // Storico: rapportini di un periodo (per data del rapportino) e quelli collegati agli interventi
 // indicati, con ore e numero di foto. Solo cio' che RLS consente all'utente.
 const CAMPI_STORICO = "id, intervento_id, autore_id, data, cliente, indirizzo, tipologia, attivita, materiali, note, esito, stato, completato_il, " +

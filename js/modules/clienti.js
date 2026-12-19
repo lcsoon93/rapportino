@@ -4,7 +4,6 @@ import { dataIt } from "../utils/dates.js";
 import { esc, euro, evidenzia, iniziali } from "../utils/formatters.js";
 import { leggiDB } from "../core/storage.js";
 import { archivioVisibile } from "../services/importati.js";
-import { registraVista } from "../core/navigation.js";
 import { icona } from "../utils/dom.js";
 import { nuovoRapportino } from "./dashboard.js";
 import { su } from "../core/eventi.js";
@@ -155,7 +154,20 @@ function disegnaAnagrafica(query){
   const stessi = query ? omonimi(elencoAnagrafica, query, { archiviati }) : [];
   box.innerHTML = '<div class="elenco-nota">' + (query ? trovati.length + (trovati.length === 1 ? " cliente trovato" : " clienti trovati") : attivi + (attivi === 1 ? " cliente" : " clienti")) +
     (stessi.length > 1 ? ' · ' + stessi.length + ' con lo stesso nome: controlla l\'indirizzo' : '') + '</div>' +
-    (trovati.length ? '<div class="card cli-elenco">' + trovati.map(rigaClienteHtml).join("") + '</div>' : '<div class="ris-niente">Nessun cliente in anagrafica per "' + esc(query) + '"</div>');
+    (trovati.length ? '<div class="card cli-elenco">' + trovati.map(c=>'<div class="cli-voce">' + rigaClienteHtml(c) + azioniRapide(c) + '</div>').join("") + '</div>'
+      : '<div class="ris-niente">Nessun cliente in anagrafica per "' + esc(query) + '"</div>') +
+    // cercato un nome che non c'è (con lo stesso nome esatto non si propone): nuova scheda già col nome
+    (query.length >= 2 && puo("clienti.crea") && !stessi.length
+      ? '<button type="button" class="btn btn-secondario btn-blocco cli-nuovo-nome" id="anag-nuovo-nome" onclick="nuovoClienteUI()">' + icona("user-plus") + '<span>Nuovo cliente «' + esc(query) + '»</span></button>' : '');
+}
+// azioni rapide sotto la riga: Chiama, Intervento (già compilato), Rapportino, Storico dei lavori
+function azioniRapide(c){
+  const az = [];
+  if(c.telefono) az.push('<a class="chip-az" href="tel:' + esc(String(c.telefono).replace(/[^\d+]/g, "")) + '">' + icona("phone", "i-sm") + 'Chiama</a>');
+  if(puo("interventi.gestisci")) az.push('<button type="button" class="chip-az" data-rapida="intervento" data-id="' + esc(c.id) + '">' + icona("cal", "i-sm") + 'Intervento</button>');
+  if(puo("rapportini.compila")) az.push('<button type="button" class="chip-az" data-rapida="rapportino" data-id="' + esc(c.id) + '">' + icona("pen", "i-sm") + 'Rapportino</button>');
+  az.push('<button type="button" class="chip-az" data-rapida="storico" data-id="' + esc(c.id) + '">' + icona("file", "i-sm") + 'Storico</button>');
+  return '<div class="cli-rapide">' + az.join("") + '</div>';
 }
 export async function aggiornaVistaClienti(){
   elencoAnagrafica = await elencoClienti();
@@ -168,7 +180,15 @@ export function eseguiRicerca(){
   cont.innerHTML = "";
   if(query.length >= 2 && Object.keys(leggiDB()).length) storicoVecchio(query.toLowerCase(), cont);
 }
-document.getElementById("anag-elenco").addEventListener("click", e=>{
+document.getElementById("anag-elenco").addEventListener("click", async e=>{
+  const r = e.target.closest("[data-rapida]");
+  if(r){
+    const c = await leggiCliente(r.dataset.id);
+    if(!c) return;
+    if(r.dataset.rapida === "intervento") return nuovoInterventoPerCliente(c);
+    if(r.dataset.rapida === "rapportino") return nuovoRapportinoPerCliente(c);
+    return apriSchedaCliente({ id: c.id, sezione: "lavori" });
+  }
   const b = e.target.closest("[data-cliente]");
   if(b) apriSchedaCliente({ id: b.dataset.cliente });
 });
@@ -477,7 +497,8 @@ function storicoVecchio(query, cont){
     (corrispondenze.length === 1 ? "o" : "i") + '</div>');
 }
 
-registraVista("cerca", ()=>{ eseguiRicerca(); aggiornaClienti().then(l=>{ elencoAnagrafica = l; disegnaAnagrafica($("cerca-input").value.trim()); }); });
+// linguetta "Clienti" della scheda Cerca (cerca.js): elenco subito, poi aggiornato dal server
+export function disegnaVistaClienti(){ eseguiRicerca(); aggiornaClienti().then(l=>{ elencoAnagrafica = l; disegnaAnagrafica($("cerca-input").value.trim()); }); }
 su("clienti-aggiornati", ()=>{ if(!$("vista-cerca").classList.contains("nascosto")) aggiornaVistaClienti(); });
 su("vista-cambiata", chiudiSuggerimenti);
 su("giornata-salvata", aggiornaClientiNoti);
