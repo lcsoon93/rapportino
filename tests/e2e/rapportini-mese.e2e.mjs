@@ -1,4 +1,4 @@
-// Rapportini: filtro per giorno (tre date diverse, combinato con stato e operaio, risposte lente) e
+// Stampe e report (Altro): mese predefinito locale, rimando a Cerca per l'elenco dei rapportini e
 // PDF del mese (tutti / un operaio, più giorni, ore effettive, esclusi, cambio mese e anno, mese vuoto,
 // condivisione). Playwright + Chromium con un finto Supabase; il PDF è generato davvero con jsPDF 2.5.1.
 // Esecuzione: JSPDF=<percorso di jspdf.umd.min.js 2.5.1> node tests/e2e/rapportini-mese.e2e.mjs
@@ -139,11 +139,6 @@ async function prova(nome, fn){
   try{ await fn(); risultati.push("ok"); console.log("ok   -", nome); }
   catch(e){ risultati.push("FAIL"); console.log("FAIL -", nome, "\n      ", e && String(e.message).split("\n").slice(0, 4).join(" | ")); }
 }
-const clientiElenco = page=>page.$$eval("#rap-nuovi .cli-nome", e=>e.map(x=>x.textContent).sort());
-const attendiElenco = (page, attesi)=>page.waitForFunction(a=>{
-  const v = [...document.querySelectorAll("#rap-nuovi .cli-nome")].map(x=>x.textContent).sort();
-  return JSON.stringify(v) === JSON.stringify(a);
-}, [...attesi].sort(), { timeout: 10000 });
 const preparaMese = async (page, mese, operaio = "")=>{
   await page.click("#sb-seg-mese");
   await page.fill("#rm-mese", mese);
@@ -167,69 +162,33 @@ try{
   immagini.jpeg = Buffer.from(immagini.jpeg.split(",")[1], "base64");
   await p0.close();
 
-  const { page, sb, errori } = await apri(browser, base, immagini);
+  const { page, errori } = await apri(browser, base, immagini);
   await metteSospeso(page, A.id, "2026-11-13");
   await page.evaluate(()=>window.mostraVista("rapporti"));
-  // "Stampa e report": il PDF del mese e' nella scheda "Mese"
+  // "Stampe e report": il PDF del mese e' nella scheda "Mese"
   await page.click("#sb-seg-mese");
   await page.waitForSelector("#rm-prepara:visible");
 
   await prova("mese predefinito = mese locale (00:30 dell'1/12 a Roma -> dicembre, non novembre UTC)", async()=>{
-    assert.equal(await page.inputValue("#rap-mese"), "2026-12");
     assert.equal(await page.inputValue("#rm-mese"), "2026-12");
-    await attendiElenco(page, ["Dicembre Srl"]);
+    assert.equal(await page.inputValue("#rg-data"), "2026-12-01");
   });
 
-  await prova("filtro giornaliero: tre date diverse, compaiono solo i rapportini del giorno scelto", async()=>{
-    await page.fill("#rap-mese", "2026-11"); await page.dispatchEvent("#rap-mese", "change");
-    await attendiElenco(page, ["Alfa Srl", "Beta Spa", "Bozza Novembre", "Delta Sas", "Epsilon Srl", "Eta Srl", "Gamma Snc", "Zeta Spa"]);
-    // il giorno scelto nel PDF della giornata filtra anche l'elenco
-    await page.click("#sb-seg-giorno");
-    await page.fill("#rg-data", "2026-11-13"); await page.dispatchEvent("#rg-data", "change");
-    await attendiElenco(page, ["Epsilon Srl", "Zeta Spa"]);
-    assert.equal(await page.inputValue("#rap-giorno"), "2026-11-13");
-    const q = sb.stato.query.at(-1);
-    assert.match(q, /data=gte\.2026-11-13/); assert.match(q, /data=lte\.2026-11-13/);
-    await page.fill("#rap-giorno", "2026-11-03"); await page.dispatchEvent("#rap-giorno", "change");
-    await attendiElenco(page, ["Alfa Srl", "Beta Spa", "Delta Sas", "Gamma Snc"]);
-    await page.fill("#rap-giorno", "2026-11-24"); await page.dispatchEvent("#rap-giorno", "change");
-    await attendiElenco(page, ["Bozza Novembre", "Eta Srl"]);
-    await page.fill("#rap-giorno", "2026-11-25"); await page.dispatchEvent("#rap-giorno", "change");
-    await page.waitForFunction(()=>/Nessun rapportino il mercoled/.test(document.getElementById("rap-nuovi").textContent));
-  });
-
-  await prova("filtro giornaliero combinato con stato e operaio", async()=>{
-    await page.fill("#rap-giorno", "2026-11-24"); await page.dispatchEvent("#rap-giorno", "change");
-    await attendiElenco(page, ["Bozza Novembre", "Eta Srl"]);
-    await page.selectOption("#rap-filtro-stato", "completato");
-    await attendiElenco(page, ["Eta Srl"]);
-    await page.selectOption("#rap-filtro-stato", "");
-    await page.fill("#rap-giorno", "2026-11-03"); await page.dispatchEvent("#rap-giorno", "change");
-    await page.selectOption("#rap-filtro-operaio", N.id);
-    await attendiElenco(page, ["Delta Sas", "Gamma Snc"]);
-    await page.selectOption("#rap-filtro-operaio", "");
-    await attendiElenco(page, ["Alfa Srl", "Beta Spa", "Delta Sas", "Gamma Snc"]);
-  });
-
-  await prova("risposta lenta del mese dopo la scelta del giorno: resta solo il giorno", async()=>{
-    sb.stato.ritardo = 800;
-    await page.click("#rap-giorno-tutti");                         // parte la lettura (lenta) del mese
-    await page.waitForTimeout(100);
-    await page.fill("#rap-giorno", "2026-11-13"); await page.dispatchEvent("#rap-giorno", "change");
-    await page.waitForTimeout(1300);
-    assert.deepEqual(await clientiElenco(page), ["Epsilon Srl", "Zeta Spa"]);
-    sb.stato.ritardo = 0;
-    await page.click("#rap-giorno-tutti");
-    await attendiElenco(page, ["Alfa Srl", "Beta Spa", "Bozza Novembre", "Delta Sas", "Epsilon Srl", "Eta Srl", "Gamma Snc", "Zeta Spa"]);
-    assert.equal(await page.inputValue("#rap-giorno"), "");
-  });
-
-  await prova("cambio mese: il giorno scelto non resta attivo su un altro mese", async()=>{
-    await page.fill("#rap-giorno", "2026-11-13"); await page.dispatchEvent("#rap-giorno", "change");
-    await attendiElenco(page, ["Epsilon Srl", "Zeta Spa"]);
-    await page.evaluate(()=>spostaMeseRapporti(-1));
-    await attendiElenco(page, ["Ottobre Srl"]);
-    assert.equal(await page.inputValue("#rap-giorno"), "");
+  await prova("Stampe e report: titolo, ritorno ad Altro, niente elenco dei rapportini (è in Cerca)", async()=>{
+    assert.equal((await page.textContent("#vista-rapporti h1")).trim(), "Stampe e report");
+    for(const id of ["rap-mese", "rap-giorno", "rap-nuovi", "rap-filtro-stato", "rap-filtro-operaio"]) assert.equal(await page.$("#" + id), null, id);
+    // nel menu in basso è evidenziato «Altro», da cui si arriva
+    assert.equal(await page.$eval('.navbar .nav-btn[data-voce="altro"]', b=>b.getAttribute("aria-current")), "page");
+    await page.click("#stampe-vai-cerca");
+    await page.waitForSelector("#vista-cerca:not(.nascosto)");
+    assert.equal(await page.$eval("#cerca-tab-rapportini", b=>b.getAttribute("aria-selected")), "true");
+    await page.evaluate(()=>mostraVista("altro"));
+    await page.click("#altro-stampe");
+    await page.waitForSelector("#vista-rapporti:not(.nascosto)");
+    await page.click("#vista-rapporti .vista-head .indietro");
+    await page.waitForSelector("#vista-altro:not(.nascosto)");
+    await page.click("#altro-stampe");
+    await page.waitForSelector("#vista-rapporti:not(.nascosto)");
   });
 
   await prova("PDF della giornata: fascia oraria distinta dalle ore effettive (sovrapposte e contigue)", async()=>{
@@ -314,7 +273,7 @@ try{
     assert.ok(c.dim > 2000);
   });
 
-  await prova("Rapportini -> Mese -> Report ore del mese: apre il report dello stesso mese, con il ritorno a Rapportini", async()=>{
+  await prova("Stampe e report -> Mese -> Report ore del mese: apre il report dello stesso mese, con il ritorno a Stampe e report", async()=>{
     await page.click("#sb-seg-mese");
     await page.fill("#rm-mese", "2026-11");
     await page.click("#rm-report-ore");

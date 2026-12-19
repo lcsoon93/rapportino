@@ -3,7 +3,7 @@
 Bot **privato**: solo il proprietario (un account Telegram) crea rapportini scrivendo o mandando vocali.
 Il bot prepara una bozza, la mostra e crea il rapportino **solo dopo «Conferma»**. Il rapportino viene
 salvato nella tabella `rapportini` con `salva_rapportino` e la sessione dell'utente dell'app collegato al bot:
-compare in Rapportini, nella scheda del cliente, nei PDF e nelle statistiche come uno creato dall'app
+compare in Cerca, nella scheda del cliente, nei PDF e nelle statistiche come uno creato dall'app
 (autore = quell'utente, regole RLS e notifiche invariate). Firma e foto si aggiungono dall'app se servono.
 
 ## Come funziona

@@ -501,11 +501,11 @@ select{
   background:var(--brand-chiaro);color:var(--brand);
 }
 .voce .v-ic.pervinca{background:var(--pervinca-chiaro);color:var(--pervinca-scuro)}
-.voce .v-ic.azzurro{background:var(--azzurro-chiaro);color:var(--azzurro)}
+.voce .v-ic.azzurro,.stampe-cerca .v-ic{background:var(--azzurro-chiaro);color:var(--azzurro)}
 .voce .v-ic.att{background:var(--att-chiaro);color:var(--att-testo)}
-.voce .v-testi{flex:1;min-width:0;display:flex;flex-direction:column}
-.voce .v-tit{font-weight:600;font-size:15.5px}
-.voce .v-sub{font-size:13px;color:var(--testo-2)}
+.voce .v-testi,.stampe-cerca .v-testi{flex:1;min-width:0;display:flex;flex-direction:column}
+.voce .v-tit,.stampe-cerca .v-tit{font-weight:600;font-size:15.5px}
+.voce .v-sub,.stampe-cerca .v-sub{font-size:13px;color:var(--testo-2)}
 .voce .chev{color:#A3ACB8}
 .info-riga{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--bordo);font-size:14.5px}
 .info-riga:last-child{border-bottom:none}
@@ -876,10 +876,36 @@ body[data-ruolo="admin"] .solo-senza-report{display:none}
 .ag-sez + .ag-sez{margin-top:14px}
 .ag-sez .gruppo-tit{display:flex;align-items:center;gap:6px;margin:4px 2px 8px}
 .ag-sez-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--sfondo);font-size:12px;color:var(--testo-2)}
-/* ================= LA MIA GIORNATA ================= */
-.mg-azioni-rapide{display:grid;gap:10px;margin:0 0 16px}
-.mg-btn-programma,.mg-btn-rapportino{min-height:54px;font-size:16px;border-radius:16px}
-.mg-riepilogo{margin-bottom:16px}
+/* ================= OGGI (vista giornata) ================= */
+/* le 4 cose di ogni giorno: riquadri grandi, due per riga */
+.mg-azioni4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.mg-az{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:10px;min-height:124px;
+  padding:16px 14px 14px;border-radius:var(--r-card);border:1px solid var(--bordo);background:var(--superficie);color:var(--testo);
+  box-shadow:var(--ombra-1);text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.mg-az:active{transform:scale(.98)}
+.mg-az:focus-visible{outline:3px solid var(--azzurro);outline-offset:2px}
+.mg-az-ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--brand-chiaro);color:var(--brand)}
+.mg-az-testi{display:block;min-width:0}
+.mg-az-tit{display:block;font-size:17px;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
+.mg-az small{display:block;margin-top:3px;font-size:12.5px;line-height:1.3;color:var(--testo-2)}
+.mg-az.pieno{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 18px rgba(8,127,120,.28)}
+.mg-az.pieno .mg-az-ic{background:rgba(255,255,255,.18);color:#fff}
+.mg-az.pieno small{color:rgba(255,255,255,.85)}
+.mg-az.blu .mg-az-ic{background:var(--azzurro-chiaro);color:var(--azzurro)}
+.mg-az.viola .mg-az-ic{background:var(--pervinca-chiaro);color:var(--pervinca-scuro)}
+.mg-az.arancio .mg-az-ic{background:var(--att-chiaro);color:var(--att-testo)}
+/* riepilogo del giorno: una riga di numeri */
+.mg-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.mg-chip{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:5px 10px;border-radius:999px;
+  background:var(--superficie);border:1px solid var(--bordo);font-size:13px;font-weight:600;color:var(--testo-2);white-space:nowrap}
+.mg-chip .i{width:15px;height:15px;color:var(--testo-2)}
+.mg-chip b{color:var(--testo);font-weight:700}
+.mg-chip.ok b{color:var(--ok-testo)}
+#as-box{scroll-margin-top:16px}
+/* Stampe e report: rimando alla ricerca dei rapportini */
+.stampe-cerca{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-top:16px}
+.stampe-cerca .v-ic{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.stampe-cerca .btn{flex:none;min-height:44px}
 .mg-intervento,.mg-bozza,.mg-prossimo{margin-bottom:10px}
 .mg-fine-giornata{padding:16px;margin:20px 0}
 .mg-fine-giornata .titolo{margin-bottom:10px}
@@ -889,7 +915,7 @@ body[data-ruolo="admin"] .solo-senza-report{display:none}
 .mg-fine-item span{flex:1;font-weight:500;min-width:0;overflow-wrap:anywhere}
 .mg-fine-item .btn{min-height:40px;padding:6px 14px;font-size:14px}
 .mg-imprevisto{border-left:4px solid var(--att)}
-@media (min-width:600px){.mg-azioni-rapide{grid-template-columns:1fr 1fr}}
+@media (min-width:600px){.mg-azioni4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* ================= DETTAGLI AVANZATI INTERVENTO ================= */
 .int-avanzati{margin-top:8px}
 .int-avanzati summary{font-size:14px;color:var(--brand);font-weight:500}

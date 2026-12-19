@@ -18,7 +18,7 @@ Riquadro **«Ferie, malattia e permessi»** in *La mia giornata* (Home), per tut
 
 ## Report e PDF
 
-- **Report ore del mese** (Rapportini → Mese → *Report ore del mese*): per ogni operaio le assenze del
+- **Report ore del mese** (Altro → Stampe e report → Mese → *Report ore del mese*): per ogni operaio le assenze del
   mese («ferie 3 g. · malattia 1 g. · permesso 3 ore»), anche per chi non ha lavorato. Con
   «Confronta con il monte ore» il monte dovuto di ciascuno è *giorni lavorativi × 9 ore* **meno** le sue
   assenze nei giorni lavorativi (ferie e malattia = 9 ore al giorno; permesso = le sue ore, al massimo 9).

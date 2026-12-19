@@ -1,4 +1,4 @@
-// PDF della giornata (Rapportini -> "PDF della giornata"): solo i rapportini COMPLETATI del giorno.
+// PDF della giornata (Altro -> Stampe e report -> Giorno): solo i rapportini COMPLETATI del giorno.
 // Playwright + Chromium con un finto Supabase; il PDF e' generato davvero con jsPDF 2.5.1 (stessa
 // versione dell'app) e poi letto per controllarne il contenuto. Nessuna richiesta esterna reale.
 // jsPDF: JSPDF=<percorso di jspdf.umd.min.js> (es. npm i jspdf@2.5.1 in una cartella temporanea).

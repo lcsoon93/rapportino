@@ -330,24 +330,35 @@
         <p id="mg-data-oggi"></p>
       </div>
 
-      <!-- azioni rapide -->
-      <div class="mg-azioni-rapide">
-        <button type="button" class="btn btn-primario btn-xl mg-btn-programma" id="mg-programma" data-permesso="interventi.gestisci" onclick="apriModuloIntervento()">
-          <svg class="i i-lg"><use href="#i-cal"/></svg>Nuovo intervento
+      <!-- le cose di ogni giorno, sempre nello stesso posto: ognuno vede solo quelle che può usare (al massimo 4) -->
+      <div class="mg-azioni4" id="mg-azioni">
+        <button type="button" class="mg-az pieno" id="mg-programma" data-permesso="interventi.gestisci" onclick="apriModuloIntervento()">
+          <span class="mg-az-ic"><svg class="i i-lg" aria-hidden="true"><use href="#i-cal"/></svg></span>
+          <span class="mg-az-testi"><b class="mg-az-tit">Nuovo intervento</b><small>Da programmare</small></span>
         </button>
-        <button type="button" class="btn btn-secondario btn-xl mg-btn-rapportino" id="mg-nuovo-rapportino" data-permesso="rapportini.compila" onclick="nuovoRapportinoGuidato()">
-          <svg class="i i-lg"><use href="#i-pen"/></svg>Nuovo rapportino
+        <button type="button" class="mg-az pieno" id="mg-nuovo-rapportino" data-permesso="rapportini.compila" onclick="nuovoRapportinoGuidato()">
+          <span class="mg-az-ic"><svg class="i i-lg" aria-hidden="true"><use href="#i-pen"/></svg></span>
+          <span class="mg-az-testi"><b class="mg-az-tit">Nuovo rapportino</b><small>Con o senza intervento</small></span>
+        </button>
+        <button type="button" class="mg-az blu" id="mg-cerca-rapportini" data-permesso="vista.cerca" onclick="apriCerca('rapportini')">
+          <span class="mg-az-ic"><svg class="i i-lg" aria-hidden="true"><use href="#i-file"/></svg></span>
+          <span class="mg-az-testi"><b class="mg-az-tit" id="mg-cerca-rap-tit">Cerca rapportino</b><small id="mg-cerca-rap-sotto">Cliente, data, operaio</small></span>
+        </button>
+        <button type="button" class="mg-az viola" id="mg-cerca-clienti" data-permesso="clienti.consulta" onclick="apriCerca('clienti')">
+          <span class="mg-az-ic"><svg class="i i-lg" aria-hidden="true"><use href="#i-users"/></svg></span>
+          <span class="mg-az-testi"><b class="mg-az-tit">Cerca cliente</b><small>Nome, via, telefono</small></span>
+        </button>
+        <button type="button" class="mg-az arancio" id="mg-assenza" onclick="segnaAssenza()">
+          <span class="mg-az-ic"><svg class="i i-lg" aria-hidden="true"><use href="#i-clock"/></svg></span>
+          <span class="mg-az-testi"><b class="mg-az-tit">Ferie / permesso</b><small>Segna un'assenza</small></span>
         </button>
       </div>
 
-      <!-- riepilogo del giorno -->
-      <div class="card riepilogo mg-riepilogo" id="mg-riepilogo">
-        <div class="stat-griglia">
-          <div class="stat brand"><span class="stat-val" id="mg-tot">0</span><span class="stat-lab"><svg class="i i-sm"><use href="#i-file"/></svg>Interventi</span></div>
-          <div class="stat ok"><span class="stat-val" id="mg-completati">0</span><span class="stat-lab"><svg class="i i-sm"><use href="#i-check"/></svg>Completati</span></div>
-          <div class="stat att"><span class="stat-val" id="mg-incorso">0</span><span class="stat-lab"><svg class="i i-sm"><use href="#i-clock"/></svg>In corso</span></div>
-          <div class="stat pervinca"><span class="stat-val" id="mg-ore">0h</span><span class="stat-lab"><svg class="i i-sm"><use href="#i-clock"/></svg>Ore lavorate</span></div>
-        </div>
+      <!-- riepilogo del giorno: una riga compatta -->
+      <div class="mg-chips" id="mg-riepilogo" aria-label="Riepilogo di oggi">
+        <span class="mg-chip"><b id="mg-tot">0</b> <span id="mg-tot-lab">interventi</span></span>
+        <span class="mg-chip ok"><b id="mg-completati">0</b> <span id="mg-completati-lab">completati</span></span>
+        <span class="mg-chip" title="Ore lavorate oggi"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><b id="mg-ore">0h</b> <span class="sr-solo">lavorate oggi</span></span>
       </div>
 
       <!-- lista interventi di oggi -->
@@ -371,9 +382,9 @@
       </div>
       <div id="mg-lista-fuori"></div>
 
-      <!-- bozze in sospeso -->
+      <!-- da finire: bozze lasciate a metà (server + telefono) -->
       <div class="sezione-head nascosto" id="mg-sez-bozze-head">
-        <h2>Bozze da completare</h2>
+        <h2>Da finire</h2>
         <span class="ag-conta" id="mg-conta-bozze"></span>
       </div>
       <div id="mg-lista-bozze"></div>
@@ -460,7 +471,7 @@
   <section id="vista-giorno" class="nascosto">
 
     <div class="vista-head">
-      <button type="button" class="indietro" onclick="mostraVista('giornata')" aria-label="Torna alla giornata"><svg class="i"><use href="#i-chev-l"/></svg></button>
+      <button type="button" class="indietro" onclick="mostraVista('giornata')" aria-label="Torna a Oggi"><svg class="i"><use href="#i-chev-l"/></svg></button>
       <div class="vh-testi">
         <h1>Rapportino</h1>
         <div class="vh-sub" id="giorno-sottotitolo"></div>
@@ -597,7 +608,7 @@
   <!-- ================= MESE ================= -->
   <section id="vista-mese" class="nascosto">
     <div class="vista-head solo-report-mese">
-      <button type="button" class="indietro" onclick="mostraVista('rapporti')" aria-label="Torna a Rapportini"><svg class="i"><use href="#i-chev-l"/></svg></button>
+      <button type="button" class="indietro" onclick="mostraVista('rapporti')" aria-label="Torna a Stampe e report"><svg class="i"><use href="#i-chev-l"/></svg></button>
       <div class="vh-testi"><h1>Report ore del mese</h1><div class="vh-sub">Ore per operaio, giornate e clienti, PDF</div></div>
     </div>
     <div class="cal-griglia-layout">
@@ -622,7 +633,7 @@
 
       <div class="modulo m-sett" data-permesso="report">
         <div class="titolo" style="margin-bottom:6px"><span class="t-icona pervinca"><svg class="i"><use href="#i-chart"/></svg></span><span id="mese-titolo">Report mensile</span></div>
-        <p class="elenco-nota" style="margin:0 2px 8px">Ore della giornata 8–17 (9 ore) per ogni operaio, salvo l'orario inserito in Giornata. Le giornate escluse dal monte ore restano in elenco ma non si sommano. Ferie, malattia e permessi (segnati in Giornata) si mostrano per operaio e si tolgono dal suo monte ore.</p>
+        <p class="elenco-nota" style="margin:0 2px 8px">Ore della giornata 8–17 (9 ore) per ogni operaio, salvo l'orario inserito in Oggi. Le giornate escluse dal monte ore restano in elenco ma non si sommano. Ferie, malattia e permessi (segnati in Oggi o da «+ Nuovo») si mostrano per operaio e si tolgono dal suo monte ore.</p>
         <div class="og-nota" id="mese-nota" role="status" aria-live="polite"></div>
         <div id="meseelenco"></div>
         <div id="mesericap" style="margin-top:12px"></div>
@@ -703,35 +714,25 @@
 
   <!-- ================= ALTRO ================= -->
   <section id="vista-altro" class="nascosto">
-    <div class="vista-head"><div class="vh-testi"><h1>Altro</h1><div class="vh-sub">Strumenti, report, documenti e archivio</div></div></div>
+    <div class="vista-head"><div class="vh-testi"><h1>Altro</h1><div class="vh-sub">Stampe, strumenti, account e archivio</div></div></div>
     <div class="altro-griglia">
       <div>
-        <div class="gruppo">
-          <div class="gruppo-tit">Account</div>
-          <div class="card">
-            <div class="info-riga"><span>Utente</span><b id="altro-utente">—</b></div>
-            <button type="button" class="voce" onclick="apriPin()"><span class="v-ic"><svg class="i"><use href="#i-lock"/></svg></span><span class="v-testi"><span class="v-tit">PIN di accesso</span><span class="v-sub">Accedi con 6 cifre invece della password</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
-            <button type="button" class="voce" onclick="apriCambioPassword()"><span class="v-ic"><svg class="i"><use href="#i-lock"/></svg></span><span class="v-testi"><span class="v-tit">Cambia password</span><span class="v-sub">Serve la password attuale</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
-            <div class="notifiche-box" id="notifiche-box">
-              <div class="info-riga"><span>Notifiche su questo telefono</span><b id="notifiche-stato">—</b></div>
-              <p class="nota" id="notifiche-nota"></p>
-              <div class="notifiche-azioni">
-                <button type="button" class="btn btn-primario nascosto" id="notifiche-attiva" onclick="attivaNotificheUI(this)"><svg class="i"><use href="#i-check"/></svg><span>Attiva notifiche</span></button>
-                <button type="button" class="btn btn-secondario nascosto" id="notifiche-prova" onclick="provaNotificaUI(this)"><span>Invia una prova</span></button>
-                <button type="button" class="btn btn-secondario nascosto" id="notifiche-spegni" onclick="disattivaNotificheUI(this)"><span>Disattiva</span></button>
-              </div>
-            </div>
-            <button type="button" class="voce" onclick="esciDallApp()"><span class="v-ic att"><svg class="i"><use href="#i-logout"/></svg></span><span class="v-testi"><span class="v-tit">Esci</span><span class="v-sub">Prima invia al server le modifiche</span></span></button>
-          </div>
-        </div>
         <div class="gruppo" data-permesso="vista.rapporti">
-          <div class="gruppo-tit">PDF della giornata</div>
+          <div class="gruppo-tit">Stampe e report</div>
           <div class="card">
+            <button type="button" class="voce" id="altro-stampe" onclick="mostraVista('rapporti')"><span class="v-ic azzurro"><svg class="i"><use href="#i-printer"/></svg></span><span class="v-testi"><span class="v-tit">Stampe e report</span><span class="v-sub">PDF dei rapportini del giorno e del mese, report ore</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
             <label class="check" style="padding:14px 16px">
               <input type="checkbox" id="pref-pdf-foglio-unico" onchange="impostaPDFFoglioUnico(this.checked)">
               <span>Foglio unico: tutti gli interventi del giorno di seguito in un solo documento A4 (anche se sono più di uno)<br>
                 <small class="nota" style="padding:0">Spento: un rapportino A5 per intervento, due per foglio da tagliare. Vale per questo telefono.</small></span>
             </label>
+          </div>
+        </div>
+        <div class="gruppo" data-permesso="vista.storico vista.cerca">
+          <div class="gruppo-tit">Consultazione</div>
+          <div class="card">
+            <button type="button" class="voce" id="altro-anagrafica" data-permesso="clienti.consulta" onclick="apriCerca('clienti')"><span class="v-ic azzurro"><svg class="i"><use href="#i-users"/></svg></span><span class="v-testi"><span class="v-tit">Anagrafica clienti</span><span class="v-sub">Schede clienti: nome, indirizzo, telefono, email, P. IVA</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+            <button type="button" class="voce" data-permesso="vista.storico" onclick="mostraVista('storico')"><span class="v-ic pervinca"><svg class="i"><use href="#i-search"/></svg></span><span class="v-testi"><span class="v-tit">Storico</span><span class="v-sub">Interventi e rapportini: filtri, ricerca, ore, foto e PDF</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
           </div>
         </div>
         <div class="gruppo" data-permesso="ai.ricerca ai.assistente">
@@ -769,16 +770,26 @@
             </div>
           </div>
         </div>
-        <div class="gruppo" data-permesso="vista.storico vista.cerca">
-          <div class="gruppo-tit">Consultazione</div>
-          <div class="card">
-            <button type="button" class="voce" id="altro-anagrafica" data-permesso="clienti.consulta" onclick="apriCerca('clienti')"><span class="v-ic azzurro"><svg class="i"><use href="#i-users"/></svg></span><span class="v-testi"><span class="v-tit">Anagrafica clienti</span><span class="v-sub">Schede clienti: nome, indirizzo, telefono, email, P. IVA</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
-            <button type="button" class="voce" data-permesso="vista.storico" onclick="mostraVista('storico')"><span class="v-ic pervinca"><svg class="i"><use href="#i-search"/></svg></span><span class="v-testi"><span class="v-tit">Storico</span><span class="v-sub">Interventi e rapportini: filtri, ricerca, ore, foto e PDF</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
-          </div>
-        </div>
-
       </div>
       <div>
+        <div class="gruppo">
+          <div class="gruppo-tit">Account</div>
+          <div class="card">
+            <div class="info-riga"><span>Utente</span><b id="altro-utente">—</b></div>
+            <button type="button" class="voce" onclick="apriPin()"><span class="v-ic"><svg class="i"><use href="#i-lock"/></svg></span><span class="v-testi"><span class="v-tit">PIN di accesso</span><span class="v-sub">Accedi con 6 cifre invece della password</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+            <button type="button" class="voce" onclick="apriCambioPassword()"><span class="v-ic"><svg class="i"><use href="#i-lock"/></svg></span><span class="v-testi"><span class="v-tit">Cambia password</span><span class="v-sub">Serve la password attuale</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+            <div class="notifiche-box" id="notifiche-box">
+              <div class="info-riga"><span>Notifiche su questo telefono</span><b id="notifiche-stato">—</b></div>
+              <p class="nota" id="notifiche-nota"></p>
+              <div class="notifiche-azioni">
+                <button type="button" class="btn btn-primario nascosto" id="notifiche-attiva" onclick="attivaNotificheUI(this)"><svg class="i"><use href="#i-check"/></svg><span>Attiva notifiche</span></button>
+                <button type="button" class="btn btn-secondario nascosto" id="notifiche-prova" onclick="provaNotificaUI(this)"><span>Invia una prova</span></button>
+                <button type="button" class="btn btn-secondario nascosto" id="notifiche-spegni" onclick="disattivaNotificheUI(this)"><span>Disattiva</span></button>
+              </div>
+            </div>
+            <button type="button" class="voce" onclick="esciDallApp()"><span class="v-ic att"><svg class="i"><use href="#i-logout"/></svg></span><span class="v-testi"><span class="v-tit">Esci</span><span class="v-sub">Prima invia al server le modifiche</span></span></button>
+          </div>
+        </div>
         <div class="gruppo" data-permesso="vista.archivio">
           <div class="gruppo-tit">Vecchia app</div>
           <div class="card">
@@ -1002,23 +1013,13 @@
   </section>
   <!-- ================= RAPPORTINI COMPILATI (company e admin) ================= -->
   <section id="vista-rapporti" class="nascosto">
-    <div class="vista-head"><div class="vh-testi"><h1>Rapportini</h1><div class="vh-sub">Elenco, PDF del giorno e del mese, report ore</div></div></div>
-    <div class="periodo">
-      <button type="button" class="freccia" onclick="spostaMeseRapporti(-1)" aria-label="Mese precedente"><svg class="i"><use href="#i-chev-l"/></svg></button>
-      <input type="month" id="rap-mese" onchange="disegnaRapporti()" aria-label="Mese">
-      <button type="button" class="freccia" onclick="spostaMeseRapporti(1)" aria-label="Mese successivo"><svg class="i"><use href="#i-chev-r"/></svg></button>
+    <div class="vista-head">
+      <button type="button" class="indietro" onclick="mostraVista('altro')" aria-label="Torna ad Altro"><svg class="i"><use href="#i-chev-l"/></svg></button>
+      <div class="vh-testi"><h1>Stampe e report</h1><div class="vh-sub">PDF del giorno e del mese, report ore</div></div>
     </div>
-    <div class="campo" style="margin-bottom:8px"><label for="rap-giorno">Solo il giorno</label>
-      <div class="oranow"><input type="date" id="rap-giorno" onchange="filtraGiornoRapporti(this.value)"><button type="button" class="btn-ora" id="rap-giorno-tutti" onclick="filtraGiornoRapporti('')">Tutto il mese</button></div></div>
-    <div class="msg-info" id="rap-stato" role="status" aria-live="polite"></div>
-    <div class="due" style="margin-bottom:12px">
-      <div><label for="rap-filtro-stato">Stato</label><select id="rap-filtro-stato" onchange="disegnaRapporti()"><option value="">Tutti</option><option value="bozza">Bozze</option><option value="completato">Completati</option></select></div>
-      <div data-permesso="rapportini.consulta"><label for="rap-filtro-operaio">Operaio</label><select id="rap-filtro-operaio" onchange="disegnaRapporti()"><option value="">Tutti</option></select></div>
-    </div>
-    <div id="rap-nuovi"></div>
 
     <div class="modulo rg-box" id="stampa-box">
-      <div class="titolo"><span class="t-icona azzurro"><svg class="i"><use href="#i-printer"/></svg></span>Stampa e report</div>
+      <div class="titolo"><span class="t-icona azzurro"><svg class="i"><use href="#i-printer"/></svg></span>Rapportini in PDF</div>
       <div class="seg" role="group" aria-label="Periodo della stampa" style="margin:0 0 12px">
         <button type="button" id="sb-seg-giorno" aria-pressed="true" onclick="stampaPeriodo('giorno')">Giorno</button>
         <button type="button" id="sb-seg-mese" aria-pressed="false" onclick="stampaPeriodo('mese')">Mese</button>
@@ -1026,7 +1027,7 @@
       <div id="sb-giorno">
       <p class="nota" style="padding:0 0 10px">Tutti i rapportini <b>completati</b> del giorno in un solo PDF, con firme e foto. Bozze e rapportini non ancora inviati restano fuori (vengono elencati).</p>
       <div class="due">
-        <div><label for="rg-data">Giorno</label><input type="date" id="rg-data" onchange="azzeraPDFGiornata();filtraGiornoRapporti(this.value)"></div>
+        <div><label for="rg-data">Giorno</label><input type="date" id="rg-data" onchange="azzeraPDFGiornata()"></div>
         <div data-permesso="rapportini.consulta"><label for="rg-operaio">Operaio</label><select id="rg-operaio" onchange="azzeraPDFGiornata()"><option value="">Tutti</option></select></div>
       </div>
       <div class="ai-pulsanti">
@@ -1052,6 +1053,11 @@
         <button type="button" class="btn btn-secondario btn-blocco" id="rm-report-ore" onclick="apriReportOre()"><svg class="i"><use href="#i-chart"/></svg><span>Report ore del mese (operai, monte ore)</span></button>
       </div>
       </div>
+    </div>
+    <div class="card stampe-cerca">
+      <span class="v-ic azzurro"><svg class="i"><use href="#i-search"/></svg></span>
+      <span class="v-testi"><span class="v-tit">Cerchi un rapportino?</span><span class="v-sub">Per cliente, giorno o operaio: è in «Cerca», con PDF ed eliminazione dal menu ⋯</span></span>
+      <button type="button" class="btn btn-secondario" id="stampe-vai-cerca" onclick="apriCerca('rapportini')">Cerca</button>
     </div>
   </section>
 

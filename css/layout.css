@@ -75,6 +75,14 @@
 }
 .nav-btn[aria-current="page"]{color:var(--brand)}
 .nav-btn[aria-current="page"] .nav-pill{background:var(--brand-chiaro)}
+/* «+ Nuovo»: pulsante tondo al centro, sollevato sulla barra */
+.nav-btn.nav-nuovo{overflow:visible;color:var(--brand)}
+.nav-tondo{width:54px;height:54px;margin-top:-26px;border-radius:50%;background:var(--brand);color:#fff;border:4px solid var(--superficie);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(8,127,120,.35);transition:transform .15s}
+.nav-tondo .i{width:26px;height:26px;stroke-width:2.4}
+.nav-nuovo:active .nav-tondo{transform:scale(.94)}
+.nav-nuovo:focus-visible{outline:none}
+.nav-nuovo:focus-visible .nav-tondo{outline:3px solid var(--azzurro);outline-offset:2px}
 
 /* accesso: finche' non c'e' un utente autorizzato si vede solo la schermata di login */
 body.non-autenticato .app-top,

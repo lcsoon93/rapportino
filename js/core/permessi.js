@@ -34,11 +34,13 @@ const PERMESSI = {
   ],
 };
 
-// navigazione in basso per ruolo: [id, etichetta, icona, vista]
+// navigazione in basso per ruolo: [id, etichetta, icona, vista]. Stesse cinque posizioni per tutti;
+// "nuovo" (vista null) e' il pulsante tondo al centro che apre il foglio «Nuovo» (modules/menu-nuovo.js).
+// L'elenco dei rapportini e' in Cerca; PDF del giorno/mese e report ore in Altro -> Stampe e report.
 const NAV = {
-  admin:   [["giornata", "Giornata", "home", "giornata"], ["agenda", "Agenda", "cal", "interventi"], ["cerca", "Cerca", "search", "cerca"], ["rapporti", "Rapportini", "file", "rapporti"], ["altro", "Altro", "grid", "altro"]],
-  company: [["giornata", "Giornata", "home", "giornata"], ["agenda", "Agenda", "cal", "interventi"], ["cerca", "Cerca", "search", "cerca"], ["rapporti", "Rapportini", "file", "rapporti"], ["altro", "Altro", "grid", "altro"]],
-  worker:  [["giornata", "Giornata", "home", "giornata"], ["agenda", "Agenda", "cal", "cal"], ["cerca", "Cerca", "search", "cerca"], ["rapporti", "Rapportini", "file", "rapporti"], ["altro", "Altro", "grid", "altro"]],
+  admin:   [["giornata", "Oggi", "home", "giornata"], ["agenda", "Agenda", "cal", "interventi"], ["nuovo", "Nuovo", "plus", null], ["cerca", "Cerca", "search", "cerca"], ["altro", "Altro", "grid", "altro"]],
+  company: [["giornata", "Oggi", "home", "giornata"], ["agenda", "Agenda", "cal", "interventi"], ["nuovo", "Nuovo", "plus", null], ["cerca", "Cerca", "search", "cerca"], ["altro", "Altro", "grid", "altro"]],
+  worker:  [["giornata", "Oggi", "home", "giornata"], ["agenda", "Agenda", "cal", "cal"], ["nuovo", "Nuovo", "plus", null], ["cerca", "Cerca", "search", "cerca"], ["altro", "Altro", "grid", "altro"]],
 };
 const VISTA_INIZIALE = { admin: "giornata", company: "giornata", worker: "giornata" };
 

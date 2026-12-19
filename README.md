@@ -13,13 +13,15 @@ Pubblicata con GitHub Pages: https://lcsoon93.github.io/rapportino/
 
 | Funzione | Dove | Chi |
 |---|---|---|
-| Interventi: crea, assegna agli operai, stato | Interventi, Calendario | admin, company |
+| **Uso quotidiano**: Home «Oggi» con le 4 azioni del ruolo; menu Oggi · Agenda · **+ Nuovo** · Cerca · Altro (docs/semplificazione-ui.md) | ovunque | tutti |
+| Interventi: crea, assegna agli operai, stato | + Nuovo, Agenda | admin, company |
 | Rapportini: bozza, ore dalle–alle, materiali, foto, firma, completa (anche senza rete) | Lavoro, Rapportino | operai, admin |
 | Home: giorno scelto (vale anche per Calendario e PDF), lavori del giorno, **orario della giornata** 8–17 salvo inserimento, "escludi dal monte ore" | Home | admin |
 | Giornata: da eseguire, eseguiti, non programmati; pulsante "Invia PDF" (computer: "Stampa PDF") | Home → Apri giornata | tutti |
-| PDF della giornata: rapportini completati con orario e ore passate dal cliente; in fondo il riepilogo con le ore della giornata | Home, Apri giornata, Rapportini | tutti |
+| PDF della giornata: rapportini completati con orario e ore passate dal cliente; in fondo il riepilogo con le ore della giornata | Home, Apri giornata, Altro → Stampe e report | tutti |
 | Report mensile: ore per operaio, giornate e clienti, PDF (le giornate escluse non si sommano) | Calendario → Mese, Altro | admin |
-| Anagrafica clienti con omonimi, suggerimenti e uso offline | Clienti, campo Cliente | tutti (modifica admin/company) |
+| Ricerca unica di rapportini, clienti e interventi (PDF ed eliminazione dal menu ⋯) | Cerca | tutti (secondo il ruolo) |
+| Anagrafica clienti con omonimi, suggerimenti e uso offline | Cerca → Clienti, campo Cliente | tutti (modifica admin/company) |
 | Storico e ricerca | Storico | admin, company |
 | Notifiche push (assegnazioni, modifiche, rapportini) | Altro → Account | tutti |
 | Assistente AI (Groq): testo, foto, controlli, ricerca, domande, tendenze | Rapportino, Storico, Altro | secondo il ruolo |

@@ -43,6 +43,7 @@
   }
   .navbar .nav-in{flex-direction:column;height:auto;gap:8px}
   .nav-btn{flex:none;height:72px}
+  .nav-tondo{margin-top:0;width:48px;height:48px;border-width:0}
   .barra{bottom:0;padding-bottom:calc(12px + var(--safe-b))}
   .app-top,.colonna{max-width:1080px;padding-left:32px;padding-right:32px}
   .barra .dentro,.avviso{max-width:760px}
@@ -65,6 +66,8 @@
   .nav-btn{flex-direction:row;justify-content:flex-start;height:48px;gap:10px;padding:0 8px;font-size:15px;border-radius:12px}
   .nav-btn .nav-pill{width:40px;height:34px}
   .nav-btn:hover{background:var(--sfondo)}
+  .nav-tondo{width:40px;height:40px;flex:none}
+  .nav-tondo .i{width:22px;height:22px}
   .app-top,.colonna{max-width:1320px}
   /* elenchi di schede: due colonne */
   #int-elenco,#st-elenco{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}

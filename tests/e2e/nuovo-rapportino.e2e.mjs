@@ -193,8 +193,8 @@ try{
   const pm = mario.page;
 
   await prova("operaio: un solo pulsante «Nuovo rapportino» in evidenza (niente «Registra imprevisto», niente «Nuovo intervento»)", async()=>{
-    assert.equal(await testo(pm, "#mg-nuovo-rapportino"), "Nuovo rapportino");
-    assert.ok(await pm.$eval("#mg-nuovo-rapportino", el=>el.classList.contains("btn-primario") && !!el.offsetParent));
+    assert.equal(await testo(pm, "#mg-nuovo-rapportino .mg-az-tit"), "Nuovo rapportino");
+    assert.ok(await pm.$eval("#mg-nuovo-rapportino", el=>el.classList.contains("pieno") && !!el.offsetParent));
     assert.equal(await pm.$eval("#mg-programma", el=>!!el.offsetParent), false);
     assert.equal(await pm.$("#mg-imprevisto"), null);
     assert.doesNotMatch(await testo(pm, "#vista-giornata"), /Registra imprevisto|Programma intervento/);
@@ -333,8 +333,8 @@ try{
   const admin = await apri(browser, base, ADMIN);
   const pa = admin.page;
   await prova("amministratore: «Nuovo intervento» e «Nuovo rapportino»; nel foglio i suoi e quelli degli altri operai", async()=>{
-    assert.equal(await testo(pa, "#mg-programma"), "Nuovo intervento");
-    assert.ok(await pa.$eval("#mg-nuovo-rapportino", el=>el.classList.contains("btn-secondario") && !!el.offsetParent));
+    assert.equal(await testo(pa, "#mg-programma .mg-az-tit"), "Nuovo intervento");
+    assert.ok(await pa.$eval("#mg-nuovo-rapportino", el=>!!el.offsetParent));
     await nuovo(pa);
     const g = await voci(pa);
     assert.deepEqual(g.map(x=>x[0]), ["I tuoi interventi di oggi", "Altri interventi di oggi", "Oppure"], JSON.stringify(g));
