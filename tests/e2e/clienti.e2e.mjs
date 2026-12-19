@@ -137,6 +137,13 @@ function nuovoSupabase(ruolo){
   };
 }
 
+// «Nuovo rapportino» → se chiede "per quale lavoro?", «Lavoro non programmato»
+async function nuovoNonProgrammato(page){
+  await page.click("#mg-nuovo-rapportino");
+  await page.waitForSelector(".foglio.scelta, #vista-rapportino:not(.nascosto)", { timeout: 8000 });
+  if(await page.$(".foglio.scelta")) await page.click("#nr-non-programmato");
+  await page.waitForSelector("#vista-rapportino:not(.nascosto)");
+}
 async function apri(browser, base, ruolo){
   const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
   const gestisci = nuovoSupabase(ruolo);
@@ -498,12 +505,11 @@ try{
     await a.page.waitForFunction(()=>document.getElementById("rf-cliente").value === "Lavoro Fatto A Mano");
   });
 
-  await prova("Giornata: «Registra imprevisto» apre un rapportino normale (Veloce, con anagrafica in Completo)", async()=>{
+  await prova("Giornata: «Nuovo rapportino» (non programmato) apre un rapportino normale (Veloce, con anagrafica in Completo)", async()=>{
     await a.page.evaluate(()=>window.mostraVista("giornata"));
     assert.equal(await a.page.$('#vista-calgiorno button:has-text("foglio giornaliero")'), null, "niente pulsante del foglio vecchio");
     await foto(a.page, "home");
-    await a.page.click("#mg-imprevisto");
-    await a.page.waitForSelector("#vista-rapportino:not(.nascosto)");
+    await nuovoNonProgrammato(a.page);
     assert.equal(await a.page.inputValue("#rf-cliente"), "");
     assert.equal(await a.page.isVisible("#rf-telefono"), false, "rapportino nuovo: modalita' Veloce");
     await a.page.click("#rf-modo-completo");

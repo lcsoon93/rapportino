@@ -20,6 +20,7 @@ import { oraAdesso } from "../utils/dom.js";
 import { apriCambioPassword, apriPin, esciDallApp } from "../modules/accesso.js";
 import { apriModuloIntervento, chiudiModuloIntervento, disegnaInterventi, spostaPeriodoInterventi } from "../modules/gestione-interventi.js";
 import { aggiungiFotoRapportino, aggiungiMaterialeRapportino, aggiungiOreRapportino, apriRapportino, chiudiRapportino, completaRapportino, eliminaRapportinoAperto, impostaModalitaRapportino, inviaFotoOra, menuRapportino, nuovoRapportinoAutonomo, pdfRapportino, rapportinoPerIntervento, riapriRapportinoAperto, risolviConflitto, salvaBozzaRapportino } from "../modules/modulo-rapportino.js";
+import { nuovoRapportinoGuidato } from "../modules/nuovo-rapportino.js";
 import { disegnaArchivio, disegnaRapporti, filtraGiornoRapporti, pdfRapporto, spostaMeseArchivio, spostaMeseRapporti } from "../modules/consultazione.js";
 import { apriReportOre, azzeraPDFMese, condividiPDFMese, preparaPDFMese, spostaMesePDF, stampaPeriodo } from "../modules/stampa-mese.js";
 import { disegnaOrarioGiornata } from "../modules/dashboard.js";
@@ -54,7 +55,7 @@ Object.assign(window, {
   apriCambioPassword, apriPin, esciDallApp,
   apriModuloIntervento, chiudiModuloIntervento, disegnaInterventi, spostaPeriodoInterventi,
   aggiungiFotoRapportino, aggiungiMaterialeRapportino, aggiungiOreRapportino, apriRapportino, chiudiRapportino, completaRapportino, impostaModalitaRapportino,
-  eliminaRapportinoAperto, inviaFotoOra, menuRapportino, nuovoRapportinoAutonomo, pdfRapportino, rapportinoPerIntervento, riapriRapportinoAperto, risolviConflitto, salvaBozzaRapportino,
+  eliminaRapportinoAperto, inviaFotoOra, menuRapportino, nuovoRapportinoAutonomo, nuovoRapportinoGuidato, pdfRapportino, rapportinoPerIntervento, riapriRapportinoAperto, risolviConflitto, salvaBozzaRapportino,
   eliminaBozzaLocale, riprovaInvio, sincronizzaOra,
   azzeraFiltriStorico, cambiaDateStorico, cercaStorico, disegnaStorico, pdfClienteStorico, scegliMeseStorico,
   disegnaArchivio, disegnaRapporti, filtraGiornoRapporti, pdfRapporto, spostaMeseArchivio, spostaMeseRapporti,

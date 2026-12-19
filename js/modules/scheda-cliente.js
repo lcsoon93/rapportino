@@ -183,7 +183,7 @@ function moduloImpiantoHtml(i){
     (i ? '<label class="check"><input type="checkbox" id="sc-imp-dismesso"' + (v.dismesso ? " checked" : "") + '><span>Dismesso (non più in uso)</span></label>' : '') +
     '<div class="msg-info" id="sc-imp-msg" role="status"></div>' +
     '<div class="due"><div><button type="button" class="btn btn-primario btn-blocco" data-sc-imp-salva>' + icona("check") + 'Salva</button></div>' +
-    '<div><button type="button" class="btn btn-secondario btn-blocco" data-sc-imp-annulla>Annulla</button></div></div></form>';
+    '<div><button type="button" class="btn btn-secondario btn-blocco" data-sc-imp-annulla>Chiudi</button></div></div></form>';
 }
 function impiantiHtml(){
   const s = stato, im = s.impianti || {};

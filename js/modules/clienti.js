@@ -14,7 +14,7 @@ import { aggiornaClienti, archiviaCliente, elencoClienti, eliminaCliente, leggiC
 import { CAMPI_CLIENTE, STATI_CLIENTE, TIPOLOGIE_CLIENTE, campiConfrontabili, candidatiImportazione, cercaClienti, datiPerDocumento, erroriCliente, etichettaCliente, omonimi, pulisciSedi, stessoCampo, valoreCampo } from "../services/clienti-logica.js";
 import { elencoInterventi, elencoRapportini } from "../services/api-lavori.js";
 import { registraSchedaCliente } from "./scelta-cliente.js";
-import { nuovoRapportinoAutonomo } from "./modulo-rapportino.js";
+import { nuovoRapportinoGuidato } from "./nuovo-rapportino.js";
 import { apriModuloIntervento } from "./gestione-interventi.js";
 import { avviaScheda, chiudiScheda, testaSchedaHtml } from "./scheda-cliente.js";
 
@@ -318,7 +318,7 @@ function moduloScheda(base, valori){
   $("cli-nome").addEventListener("input", avvisaOmonimi);
   elencoClienti().then(l=>{ elencoAnagrafica = l; avvisaOmonimi(); });
   $("cli-azioni").innerHTML = '<button type="button" class="btn btn-primario btn-blocco" id="cli-salva">' + icona("check") + 'Salva</button>' +
-    '<button type="button" class="btn btn-secondario btn-blocco" id="cli-annulla">Annulla</button>';
+    '<button type="button" class="btn btn-secondario btn-blocco" id="cli-annulla">Chiudi</button>';
   $("cli-azioni").onclick = async e=>{
     if(e.target.closest("#cli-annulla")) return base ? apriSchedaCliente({ id: base.id, onSalvato: schedaAperta && schedaAperta.onSalvato }) : chiudiSchedaCliente();
     if(!e.target.closest("#cli-salva")) return;
@@ -381,7 +381,8 @@ export async function importaClientiUI(btn){
 
 // ---------------------------------------------------------------- nuovi documenti per un cliente
 export async function nuovoRapportinoPerCliente(c){
-  await nuovoRapportinoAutonomo(datiPerDocumento(c));
+  // se il cliente ha un intervento di oggi lo propone (il rapportino resta collegato), altrimenti non programmato
+  await nuovoRapportinoGuidato(datiPerDocumento(c));
 }
 export async function nuovoInterventoPerCliente(c){
   mostraVista("interventi");

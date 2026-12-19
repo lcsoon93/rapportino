@@ -50,7 +50,7 @@ function moduloModifica(u){
       'Lavora anche come operaio (compare tra gli operai, si assegna agli interventi, compila i propri rapportini)</label>' : '') +
     '<div class="msg-errore" id="um-errore" role="alert"></div>' +
     '<div class="utente-azioni" style="padding-left:0"><button type="submit" class="btn btn-primario">Salva</button>' +
-    '<button type="button" class="btn btn-secondario" onclick="annullaModificaUtente()">Annulla</button></div></form>';
+    '<button type="button" class="btn btn-secondario" onclick="annullaModificaUtente()">Chiudi</button></div></form>';
 }
 const quando = t=>new Date(t).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const scaduta = u=>!!u.password_temporanea_scade && new Date(u.password_temporanea_scade) <= new Date();

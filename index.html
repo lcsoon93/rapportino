@@ -279,7 +279,7 @@
 
 
         <div class="home-cta">
-          <button type="button" class="btn btn-primario btn-xl" id="home-nuovo-rapportino" onclick="nuovoRapportinoAutonomo()">
+          <button type="button" class="btn btn-primario btn-xl" id="home-nuovo-rapportino" onclick="nuovoRapportinoGuidato()">
             <svg class="i i-lg"><use href="#i-plus"/></svg>Nuovo rapportino
           </button>
         </div>
@@ -333,10 +333,10 @@
       <!-- azioni rapide -->
       <div class="mg-azioni-rapide">
         <button type="button" class="btn btn-primario btn-xl mg-btn-programma" id="mg-programma" data-permesso="interventi.gestisci" onclick="apriModuloIntervento()">
-          <svg class="i i-lg"><use href="#i-cal"/></svg>Programma intervento
+          <svg class="i i-lg"><use href="#i-cal"/></svg>Nuovo intervento
         </button>
-        <button type="button" class="btn btn-secondario btn-xl mg-btn-imprevisto" id="mg-imprevisto" onclick="registraImprevisto()">
-          <svg class="i i-lg"><use href="#i-alert"/></svg>Registra imprevisto
+        <button type="button" class="btn btn-secondario btn-xl mg-btn-rapportino" id="mg-nuovo-rapportino" data-permesso="rapportini.compila" onclick="nuovoRapportinoGuidato()">
+          <svg class="i i-lg"><use href="#i-pen"/></svg>Nuovo rapportino
         </button>
       </div>
 
@@ -425,7 +425,7 @@
           <p class="og-nota">Ferie e malattia: si segnano i giorni da lunedì a venerdì del periodo. Nel report ore del mese le assenze si tolgono dal monte ore.</p>
           <div class="ai-pulsanti">
             <button type="button" class="btn btn-primario" id="as-salva" onclick="salvaAssenzaUI(this)"><svg class="i"><use href="#i-check"/></svg><span>Salva</span></button>
-            <button type="button" class="btn btn-secondario" onclick="chiudiFormAssenza()"><span>Annulla</span></button>
+            <button type="button" class="btn btn-secondario" onclick="chiudiFormAssenza()"><span>Chiudi</span></button>
           </div>
         </div>
         <div class="msg-info" id="as-msg" role="status" aria-live="polite"></div>
@@ -774,7 +774,7 @@
       </div>
     </div>
     <div class="home-cta">
-      <button type="button" class="btn btn-primario btn-xl" onclick="nuovoRapportinoAutonomo()"><svg class="i i-lg"><use href="#i-plus"/></svg>Nuovo rapportino</button>
+      <button type="button" class="btn btn-primario btn-xl" onclick="nuovoRapportinoGuidato()"><svg class="i i-lg"><use href="#i-plus"/></svg>Nuovo rapportino</button>
     </div>
     <div class="msg-info" id="lavoro-stato" role="status" aria-live="polite"></div>
     <div class="sezione-head"><h2>I miei interventi</h2></div>
@@ -811,7 +811,7 @@
       </details>
       <div class="msg-errore" id="int-errore" role="alert"></div>
       <div class="due" style="margin-top:12px">
-        <div><button type="button" class="btn btn-secondario btn-blocco" onclick="chiudiModuloIntervento()">Annulla</button></div>
+        <div><button type="button" class="btn btn-secondario btn-blocco" onclick="chiudiModuloIntervento()">Chiudi</button></div>
         <div><button type="submit" class="btn btn-primario btn-blocco" id="int-salva"><svg class="i"><use href="#i-check"/></svg><span>Salva</span></button></div>
       </div>
     </form>

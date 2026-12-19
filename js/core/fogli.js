@@ -3,6 +3,7 @@
 //    spenta e con il motivo (niente pulsanti che spariscono o "non fanno niente").
 //  - conferma({...}): domanda dal basso con il riepilogo di cosa cambia; risponde true / false.
 //    I pulsanti dicono l'azione ("Sì, elimina" / "No, tienilo"): mai un "Annulla" ambiguo.
+//  - scegli({...}): foglio dal basso con righe da toccare (es. "Nuovo rapportino: per quale lavoro?").
 //  - avvisoBreve(testo): messaggio in basso che sparisce da solo (es. "Rapportino eliminato").
 // Solo interfaccia: chi puo' fare cosa lo decidono le policy del database.
 import { esc } from "../utils/formatters.js";
@@ -107,6 +108,61 @@ export function conferma(opz){
     el.querySelector("#cf-no").onclick = ()=>fine(false);
     el.querySelector("#cf-si").onclick = ()=>fine(true);
     el.querySelector("#cf-no").focus({ preventScroll: true });   // la scelta prudente ha il fuoco
+  });
+}
+
+// ---------------------------------------------------------------- scelta da un elenco
+// Foglio dal basso con righe da toccare: un tocco = una scelta. Risponde con il "valore" della voce
+// scelta, oppure null (×, Esc, tocco fuori dal foglio).
+// opz: { titolo, nota?, gruppi: [{ titolo?, voci: [{ id?, testo, sotto?, ora?, icona?, tono?: "arancio" | "viola", valore }] }] }
+let sceltaAperta = null;
+export function scegli(opz){
+  if(sceltaAperta) sceltaAperta(null);
+  const voci = [];
+  const riga = v=>{
+    const k = voci.push(v) - 1;
+    return '<button type="button" class="sl-voce' + (v.tono ? " " + v.tono : "") + '"' + (v.id ? ' id="' + esc(v.id) + '"' : '') + ' data-k="' + k + '">' +
+      (v.ora ? '<span class="sl-ora">' + esc(v.ora) + '</span>' : '<span class="sl-ic">' + icona(v.icona || "file") + '</span>') +
+      '<span class="sl-testi"><b>' + esc(v.testo) + '</b>' + (v.sotto ? '<small>' + esc(v.sotto) + '</small>' : '') + '</span>' +
+      '<span class="sl-freccia">' + icona("chev-r") + '</span></button>';
+  };
+  const el = document.createElement("div");
+  el.className = "foglio scelta";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.setAttribute("aria-labelledby", "sl-titolo");
+  el.innerHTML = '<div class="foglio-sfondo"></div><div class="foglio-pannello">' +
+    '<div class="foglio-testa"><h2 id="sl-titolo">' + esc(opz.titolo) + '</h2>' +
+    '<button type="button" class="foglio-chiudi" id="sl-chiudi" aria-label="Chiudi">×</button></div>' +
+    (opz.nota ? '<p class="sl-nota" id="sl-nota">' + icona("info") + '<span>' + esc(opz.nota) + '</span></p>' : '') +
+    (opz.gruppi || []).filter(g=>g.voci && g.voci.length).map(g=>'<div class="sl-gruppo">' +
+      (g.titolo ? '<div class="sl-gruppo-tit">' + esc(g.titolo) + '</div>' : '') +
+      '<div class="sl-righe">' + g.voci.map(riga).join("") + '</div></div>').join("") +
+    '</div>';
+  const focusPrima = document.activeElement;
+  document.body.appendChild(el);
+  document.body.classList.add("foglio-aperto");
+  return new Promise(ok=>{
+    const fine = valore=>{
+      if(sceltaAperta !== fine) return;
+      sceltaAperta = null;
+      document.removeEventListener("keydown", tasti, true);
+      el.remove();
+      if(!document.querySelector(".foglio:not(.nascosto)")) document.body.classList.remove("foglio-aperto");
+      if(valore == null && focusPrima && document.contains(focusPrima)) focusPrima.focus({ preventScroll: true });
+      ok(valore);
+    };
+    const tasti = e=>{ if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); fine(null); } };
+    sceltaAperta = fine;
+    document.addEventListener("keydown", tasti, true);
+    el.querySelector(".foglio-sfondo").onclick = ()=>fine(null);
+    el.querySelector("#sl-chiudi").onclick = ()=>fine(null);
+    el.querySelector(".foglio-pannello").addEventListener("click", e=>{
+      const b = e.target.closest(".sl-voce");
+      if(b) fine(voci[+b.dataset.k].valore);
+    });
+    const prima = el.querySelector(".sl-voce");
+    (prima || el.querySelector("#sl-chiudi")).focus({ preventScroll: true });
   });
 }
 
