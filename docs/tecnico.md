@@ -12,7 +12,7 @@ css/
   base.css                 reset, body, utilità (.nascosto, .sr), icone, focus
   layout.css               intestazione, titoli schermate, barra azioni, navigazione
   components.css           pulsanti, card, campi, home, schede cliente, calendario, clienti, firma…
-  responsive.css           pad firma in orizzontale, schermi stretti, tablet, desktop
+  responsive.css           pad firma in orizzontale, schermi stretti, tablet, computer (layout da scrivania)
 assets/logo/logo.js        logo aziendale (base64): serve all'intestazione e ai PDF
 js/
   core/                    infrastruttura dell'app
@@ -243,9 +243,19 @@ funzione `notifiche` (verify_jwt attivo). Cambiare la coppia di chiavi obbliga t
 ## Computer (desktop)
 
 L'app si usa anche dal browser del computer (stesso indirizzo, stesso accesso):
-- da 960 px menu laterale; da 1200 px menu con le voci per esteso, contenuto più largo, rapportino su due
-  colonne (cliente e attività a sinistra; ore, foto e firma a destra), interventi, storico e clienti a
-  griglia (tre colonne da 1600 px). Sul telefono non cambia nulla.
+- da 960 px menu laterale stretto (solo icone); col mouse (`hover: hover` e `pointer: fine`) campi e
+  pulsanti si compattano (40 px invece di 48), i pulsanti delle schede prendono la misura del testo e
+  la barra delle azioni (rapportino, PDF) si allinea a destra del contenuto. Sul tablet touch i comandi
+  restano grandi.
+- da 1200 px layout da scrivania: menu laterale largo con marchio e utente in alto, «+ Nuovo» pulsante
+  pieno sopra le voci e «Cosa vuoi creare?» come tendina sotto il pulsante (`scegli({ ancora })`);
+  Oggi con i numeri accanto al saluto e due colonne (`.mg-principale` / `.mg-lato`); Agenda con titolo e
+  viste sulla stessa riga, barra periodo / filtro / «Nuovo intervento», settimana a sette colonne e mese a
+  tutta larghezza; Cerca con schede e campo sulla stessa riga e un risultato per riga (nome, dettagli,
+  stato); clienti con indirizzo, telefono e azioni sulla stessa riga; dettaglio intervento e scheda
+  cliente in un pannello a destra; rapportino su due colonne (cliente e attività a sinistra; ore, foto e
+  firma a destra). Tutto in `css/responsive.css`. Sul telefono non cambia nulla
+  (`tests/e2e/layout-pc.e2e.mjs`).
 - **PDF = stampa**: sul computer (mouse o trackpad, nessuno schermo touch) ogni pulsante PDF apre la
   finestra di stampa del browser con il PDF (da lì anche "Salva come PDF"); le etichette diventano
   "Stampa PDF". Safari su Mac apre il PDF in una nuova scheda (poi Cmd+P). Sul telefono resta la

@@ -114,7 +114,8 @@ export function conferma(opz){
 // ---------------------------------------------------------------- scelta da un elenco
 // Foglio dal basso con righe da toccare: un tocco = una scelta. Risponde con il "valore" della voce
 // scelta, oppure null (×, Esc, tocco fuori dal foglio).
-// opz: { titolo, nota?, gruppi: [{ titolo?, voci: [{ id?, testo, sotto?, ora?, icona?, tono?: "arancio" | "viola", valore }] }] }
+// opz: { titolo, nota?, gruppi: [{ titolo?, voci: [{ id?, testo, sotto?, ora?, icona?, tono?: "arancio" | "viola", valore }] }],
+//        ancora?: elemento }  con "ancora" (da computer) il foglio si apre come tendina sotto quel pulsante
 let sceltaAperta = null;
 export function scegli(opz){
   if(sceltaAperta) sceltaAperta(null);
@@ -142,6 +143,12 @@ export function scegli(opz){
   const focusPrima = document.activeElement;
   document.body.appendChild(el);
   document.body.classList.add("foglio-aperto");
+  if(opz.ancora && document.contains(opz.ancora)){
+    const r = opz.ancora.getBoundingClientRect(), p = el.querySelector(".foglio-pannello");
+    el.classList.add("ancorato");
+    p.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - p.offsetWidth - 12))) + "px";
+    p.style.top = Math.round(Math.min(r.bottom + 8, Math.max(12, innerHeight - p.offsetHeight - 12))) + "px";
+  }
   return new Promise(ok=>{
     const fine = valore=>{
       if(sceltaAperta !== fine) return;

@@ -325,7 +325,7 @@
 
   <!-- ================= LA MIA GIORNATA ================= -->
   <section id="vista-giornata" class="nascosto" aria-labelledby="mg-saluto">
-    <div>
+    <div class="mg-dash">
       <div class="saluto">
         <h1 id="mg-saluto">Buongiorno</h1>
         <p id="mg-data-oggi"></p>
@@ -362,6 +362,9 @@
         <span class="mg-chip" title="Ore lavorate oggi"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><b id="mg-ore">0h</b> <span class="sr">lavorate oggi</span></span>
       </div>
 
+      <!-- da computer: a sinistra il lavoro di oggi, a destra programmazione, assenze, orario (sul telefono una colonna, stesso ordine) -->
+      <div class="mg-colonne">
+      <div class="mg-principale">
       <!-- lista interventi di oggi -->
       <div class="sezione-head">
         <h2 id="mg-sez-oggi">I miei interventi di oggi</h2>
@@ -398,7 +401,9 @@
         </div>
         <div id="mg-fine-contenuto"></div>
       </div>
+      </div>
 
+      <div class="mg-lato">
       <!-- prossimi giorni (admin/company) -->
       <div class="sezione-head nascosto" id="mg-sez-prossimi-head" data-permesso="interventi.gestisci">
         <h2>Prossimi giorni</h2>
@@ -465,6 +470,8 @@
         (anche alla riapertura). Su iPhone l'invio non continua ad app chiusa.</p>
       <div id="lavoro-locali"></div>
     </div>
+      </div>
+      </div>
     </div>
   </section>
 
