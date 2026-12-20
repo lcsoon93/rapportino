@@ -109,7 +109,7 @@ async function apri(browser, base, oraUtc){
 const risultati = [];
 async function prova(nome, fn){
   try{ await fn(); risultati.push("ok"); console.log("ok   -", nome); }
-  catch(e){ risultati.push("FAIL"); console.log("FAIL -", nome, "\n      ", String(e && e.message).split("\n").slice(0, 4).join(" | ")); }
+  catch(e){ risultati.push("FAIL"); console.log("::error::FAIL -", nome, "\n      ", String(e && e.message).split("\n").slice(0, 4).join(" | ")); }
 }
 const testo = (page, sel)=>page.$eval(sel, el=>el.textContent.trim());
 const visibile = (page, sel)=>page.$eval(sel, el=>!!el.offsetParent);

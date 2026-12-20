@@ -153,7 +153,7 @@ async function apri(browser, base, utente, schermo = PC){
 const risultati = [];
 async function prova(nome, fn){
   try{ await fn(); risultati.push("ok"); console.log("ok   -", nome); }
-  catch(e){ risultati.push("FAIL"); console.log("FAIL -", nome, "\n      ", String(e && e.message).split("\n").slice(0, 4).join(" | ")); }
+  catch(e){ risultati.push("FAIL"); console.log("::error::FAIL -", nome, "\n      ", String(e && e.message).split("\n").slice(0, 4).join(" | ")); }
 }
 const rett = (page, sel)=>page.$eval(sel, el=>{ const r = el.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; });
 async function vaiA(page, vista){

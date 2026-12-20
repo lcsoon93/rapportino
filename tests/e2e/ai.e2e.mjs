@@ -108,7 +108,7 @@ const foto = async(page, nome)=>{ if(process.env.SCREENSHOT) await page.screensh
 const risultati = [];
 async function prova(nome, fn){
   try{ await fn(); risultati.push(["ok", nome]); console.log("ok   -", nome); }
-  catch(e){ risultati.push(["FAIL", nome]); console.log("FAIL -", nome, "\n      ", e && e.message); }
+  catch(e){ risultati.push(["FAIL", nome]); console.log("::error::FAIL -", nome, "\n      ", e && e.message); }
 }
 
 // ---------------------------------------------------------------- test

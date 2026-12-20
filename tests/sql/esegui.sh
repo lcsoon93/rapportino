@@ -11,7 +11,17 @@ trap 'rm -rf "$W"' EXIT
 cp supabase/migrations/*.sql tests/sql/*.sql "$W"/; chmod 644 "$W"/*.sql
 psql_pg(){
   if [ -n "${PGHOST:-}" ]; then
-    PGOPTIONS=--client-min-messages=warning psql -X -q -v ON_ERROR_STOP=1 "$@"
+    # In CI l'errore Postgres va anche come annotazione GitHub, visibile senza aprire i log.
+    local err; err=$(mktemp)
+    if PGOPTIONS=--client-min-messages=warning psql -X -q -v ON_ERROR_STOP=1 "$@" 2>"$err"; then
+      rm -f "$err"
+    else
+      local rc=$?
+      cat "$err" >&2
+      echo "::error::psql $*: $(tr '\n' ' ' < "$err")"
+      rm -f "$err"
+      return $rc
+    fi
   else
     # Uso locale storico: il cluster appartiene all'utente postgres.
     local argomenti=""
