@@ -190,3 +190,10 @@ body{background:#F4F5F7}
 .link{color:#46618F}
 :focus-visible{outline-color:#46618F}
 ::selection{background:#DCE3F2}
+
+/* P0 usabilità: etichetta Crea leggibile, campi definiti */
+.nav .crea{gap:0}
+.nav .crea .nic{margin-top:-34px;margin-bottom:2px}
+.campo input,.campo textarea,.campo select{border-color:#C6CEDD}
+.campo label{color:#46536A}
+details summary{cursor:pointer}
