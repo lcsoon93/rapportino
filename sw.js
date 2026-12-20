@@ -6,7 +6,7 @@ const CACHE = "rapportino-v4";
 // dopo l'installazione. I moduli JS si aggiungono in cache man mano che vengono caricati.
 const GUSCIO = ["./", "./index.html", "./manifest.webmanifest",
   "./css/variables.css", "./css/base.css", "./css/layout.css", "./css/components.css", "./css/responsive.css",
-  "./assets/icone/icona-192.png", "./assets/icone/icona-512.png", "./assets/icone/apple-touch-icon.png"];
+  "./assets/icone/icona-192.png", "./assets/icone/icona-512.png", "./assets/icone/apple-touch-icon.png", "./assets/logo/logo.svg"];
 const STESSA_ORIGINE = self.location.origin;
 const ESTERNI = ["https://fonts.googleapis.com/", "https://fonts.gstatic.com/"];
 

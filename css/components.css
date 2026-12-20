@@ -311,7 +311,7 @@ select{
 .mat-riga .m-art{flex:1;min-width:0}
 .mat-riga .m-qta{flex:none;width:76px;text-align:center;padding-left:6px;padding-right:6px}
 .mat-riga .m-del,.spesa-riga .s-del{
-  flex:none;width:32px;border:none;background:transparent;
+  flex:none;width:44px;min-height:44px;border:none;background:transparent;
   color:#8A94A3;font-size:22px;cursor:pointer;
 }
 .foto-galleria{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
@@ -654,7 +654,7 @@ select{
 /* ================= INTERVENTI E RAPPORTINI ================= */
 .intervento.annullato{opacity:.65}
 .int-rapportini{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--bordo)}
-.int-rapportini .link-btn{min-height:36px;padding:4px 2px}
+.int-rapportini .link-btn{min-height:44px;padding:4px 2px}
 .int-azioni .btn[aria-label]{flex:0 0 48px}
 #rap-form.sola-lettura input:disabled,#rap-form.sola-lettura textarea:disabled,#rap-form.sola-lettura select:disabled{
   background:var(--sfondo);color:var(--testo);opacity:1;-webkit-text-fill-color:var(--testo)}
@@ -871,7 +871,7 @@ body[data-ruolo="admin"] .solo-senza-report{display:none}
 .cs-avviso.neutro{background:var(--sfondo);color:var(--testo-2);font-weight:500}
 .cs-stato{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;font-size:13.5px;color:var(--testo-2)}
 .cs-stato:empty{display:none}
-.cs-stato .link-btn{min-height:32px;padding:2px 0;font-size:13.5px}
+.cs-stato .link-btn{min-height:44px;padding:2px 0;font-size:13.5px}
 .cs-collegato{display:inline-flex;align-items:center;gap:5px;color:var(--ok-testo);font-weight:600}
 .cs-collegato .i{width:14px;height:14px}
 /* vista Giorno: sezioni (da eseguire, eseguiti, non programmati, annullati) */
@@ -898,7 +898,7 @@ body[data-ruolo="admin"] .solo-senza-report{display:none}
 .mg-az.arancio .mg-az-ic{background:var(--att-chiaro);color:var(--att-testo)}
 /* riepilogo del giorno: una riga di numeri */
 .mg-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
-.mg-chip{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:5px 10px;border-radius:999px;
+.mg-chip{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:5px 10px;border-radius:999px;
   background:var(--superficie);border:1px solid var(--bordo);font-size:13px;font-weight:600;color:var(--testo-2);white-space:nowrap}
 .mg-chip .i{width:15px;height:15px;color:var(--testo-2)}
 .mg-chip b{color:var(--testo);font-weight:700}
@@ -989,7 +989,7 @@ body.mese-agenda #vista-mese .m-sett{display:none}
 .sc-nota-doc .link-btn{display:inline;min-height:0;padding:0 2px}
 .sc-sede{display:grid;grid-template-columns:1fr 1.6fr 40px;gap:6px;margin-bottom:6px}
 .sc-sede input{min-width:0}
-.sc-sede .gdel{width:40px;height:44px;border:none;background:transparent;color:#97A0AD;font-size:20px;cursor:pointer}
+.sc-sede .gdel{width:44px;height:44px;border:none;background:transparent;color:#97A0AD;font-size:20px;cursor:pointer}
 .sc-fiscali{margin:6px 0 10px}
 .sc-fiscali summary{cursor:pointer;font-weight:600;color:var(--brand);min-height:40px;display:flex;align-items:center}
 @media (max-width:420px){
@@ -1072,7 +1072,7 @@ body.con-barra .avviso-breve{bottom:calc(var(--nav-h) + var(--barra-h) + var(--s
 .cerca-seg button[aria-selected="true"]{background:var(--superficie);color:var(--brand);box-shadow:var(--ombra-1)}
 .cerca-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
 .chip-mese{display:flex;align-items:center;gap:2px;background:var(--superficie);border:1.5px solid var(--bordo-forte);border-radius:999px;padding:2px}
-.chip-mese-testo{position:relative;display:flex;align-items:center;min-height:38px;padding:0 8px;margin:0;font-size:15px;font-weight:600;color:var(--testo);cursor:pointer;white-space:nowrap}
+.chip-mese-testo{position:relative;display:flex;align-items:center;min-height:44px;padding:0 8px;margin:0;font-size:15px;font-weight:600;color:var(--testo);cursor:pointer;white-space:nowrap}
 .chip-mese-testo input[type="month"],.chip-mese-testo input[type="date"]{position:absolute;inset:0;width:100%;min-height:0;height:100%;padding:0;border:none;opacity:0;cursor:pointer}
 /* filtro per giorno: "Giorno" finché non se ne sceglie uno, poi ‹ gio 17 dic › × al posto del mese */
 .chip-giorno .chip-mese-testo{gap:6px}
@@ -1080,7 +1080,7 @@ body.con-barra .avviso-breve{bottom:calc(var(--nav-h) + var(--barra-h) + var(--s
 .chip-giorno.attivo{background:var(--brand-chiaro);border-color:var(--brand)}
 .chip-giorno.attivo .chip-mese-testo,.chip-giorno.attivo .chip-mese-testo .i{color:var(--brand)}
 .chip-mese:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(8,127,120,.18)}
-.chip-freccia{flex:none;width:38px;height:38px;border:none;border-radius:999px;background:transparent;color:var(--testo-2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chip-freccia{flex:none;width:44px;height:44px;border:none;border-radius:999px;background:transparent;color:var(--testo-2);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .chip-freccia:active{background:var(--sfondo)}
 .chip-scelta{width:auto;max-width:100%;min-height:44px;border-radius:999px;padding:8px 36px 8px 14px;font-size:15px;font-weight:600}
 .chip{min-height:44px;border-radius:999px;border:1.5px solid var(--bordo-forte);background:var(--superficie);color:var(--testo);
@@ -1105,7 +1105,7 @@ body.con-barra .avviso-breve{bottom:calc(var(--nav-h) + var(--barra-h) + var(--s
 .cli-voce:last-child{border-bottom:none}
 .cli-voce .cli-riga{border-bottom:none}
 .cli-rapide{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 12px 68px;margin-top:-4px}
-.chip-az{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--bordo);
+.chip-az{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--bordo);
   background:var(--superficie);color:var(--testo);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
 .chip-az .i{color:var(--brand)}
 .chip-az:active{background:var(--sfondo)}

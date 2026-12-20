@@ -356,6 +356,18 @@ try{
     const tops = await p.$$eval("#mg-azioni .mg-az", bb=>bb.filter(b=>b.offsetParent).map(b=>Math.round(b.getBoundingClientRect().top)));
     assert.equal(new Set(tops).size, 1, JSON.stringify(tops));
   });
+  await prova("routing: hash della vista, Indietro e refresh sulla stessa vista", async()=>{
+    const p = pc.page;
+    await p.click('.navbar .nav-btn[data-voce="cerca"]');
+    await p.waitForSelector("#vista-cerca:not(.nascosto)");
+    assert.equal(new URL(p.url()).hash, "#cerca");
+    await p.goBack();
+    await p.waitForSelector("#vista-giornata:not(.nascosto)");
+    await p.evaluate(()=>mostraVista("altro"));
+    await p.waitForSelector("#vista-altro:not(.nascosto)");
+    await p.reload();
+    await p.waitForSelector("#vista-altro:not(.nascosto)", { timeout: 15000 });
+  });
   await prova("nessun errore JavaScript (computer)", async()=>assert.deepEqual(pc.errori, []));
   await pc.ctx.close();
 }finally{

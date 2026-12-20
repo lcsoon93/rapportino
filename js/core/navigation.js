@@ -17,7 +17,11 @@ export let vistaCorrente = "home";
 export let ultimaVistaCal = "mese";
 export const disegnatori = {};          // vista -> funzione che la ridisegna quando viene mostrata
 export function registraVista(nome, disegna){ disegnatori[nome] = disegna; }
-export function mostraVista(v){
+export function vistaDaHash(){
+  const nome = location.hash.replace(/^#/, "");
+  return VISTE.includes(nome) || nome === "cal" || nome === "reportmese" ? nome : null;
+}
+export function mostraVista(v, daCronologia = false){
   if(v === "cal") v = ultimaVistaCal;   // voce "Agenda" dell'operaio: ultima tra giorno, settimana e mese
   if(v === "reportmese"){ v = "mese"; modoMese = "report"; } else if(v === "mese") modoMese = "agenda";
   if(!VISTE.includes(v) || !puo("vista." + v)) v = vistaIniziale();
@@ -44,9 +48,20 @@ export function mostraVista(v){
   document.querySelectorAll(".navbar .nav-btn").forEach(b=>{
     if(VOCE_NAV[v] === b.dataset.voce) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
+  // hash nell'indirizzo: Indietro torna alla vista precedente e il refresh riapre la stessa vista
+  const nomeHash = report ? "reportmese" : v;
+  if(location.hash !== "#" + nomeHash){
+    if(daCronologia) history.replaceState(null, "", "#" + nomeHash);
+    else history.pushState(null, "", "#" + nomeHash);
+  }
   window.scrollTo(0, 0);
   if(disegnatori[v]) disegnatori[v]();
+  const titolo = document.querySelector("#vista-" + v + " h1");
+  if(titolo){ titolo.setAttribute("tabindex", "-1"); titolo.focus({ preventScroll: true }); }
 }
+window.addEventListener("hashchange", ()=>{
+  mostraVista(vistaDaHash() || vistaIniziale(), true);
+});
 // ridisegna la vista aperta (es. dopo aver annullato o eliminato un intervento dal foglio di dettaglio)
 export function ridisegnaVista(){ if(disegnatori[vistaCorrente]) disegnatori[vistaCorrente](); }
 // voci della barra in basso in base al ruolo; «Nuovo» (senza vista) e' il pulsante tondo al centro

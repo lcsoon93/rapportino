@@ -1,9 +1,8 @@
 // Punto di ingresso dell'app (caricato da index.html come modulo ES).
 // Flusso: sessione salvata o login -> cambio password se richiesto -> archivio dell'utente -> app per ruolo.
 import "./azioni-html.js";
-import { LOGO_B64 } from "../../assets/logo/logo.js";
 import { SINC_ATTIVA } from "./config.js";
-import { costruisciNav, mostraVista } from "./navigation.js";
+import { costruisciNav, mostraVista, vistaDaHash } from "./navigation.js";
 import { applicaPermessi, puo, vistaIniziale } from "./permessi.js";
 import { SPUNTE_ORE_CLIENTE, leggiPrefExtra, leggiPrefFoglioUnico, leggiPrefNascondiOre, leggiPrefNascondiOreMese, aggiornaSpunteOreCliente } from "./preferenze.js";
 import { caricaImpostazioni } from "../services/impostazioni.js";
@@ -36,9 +35,7 @@ import "../modules/consultazione.js";
 import "../modules/utenti.js";
 import "../services/signature.js";
 
-document.getElementById("logoimg").src = LOGO_B64;
 etichetteDispositivo();                          // sul computer: "Stampa PDF" al posto di "Invia PDF"
-document.querySelectorAll(".logo-dinamico").forEach(img=>{ img.src = LOGO_B64; });
 const oggi = oggiIso();     // data locale (toISOString dava il giorno prima tra mezzanotte e le 2)
 document.getElementById("data").value = oggi;
 document.getElementById("settdata").value = oggi;
@@ -96,7 +93,7 @@ async function entra(p){
   aggiornaClientiNoti();
   document.getElementById("data").value = oggi;
   caricaGiornata(oggi);
-  mostraVista(vistaIniziale());
+  mostraVista(vistaDaHash() || vistaIniziale(), true);
   // notifiche: il telefono gia' iscritto resta collegato a questo utente; si inviano quelle in coda
   // anagrafica clienti: invio delle schede rimaste sul telefono e copia aggiornata (anche offline)
   avviaAnagrafica().catch(e=>console.warn("Anagrafica:", e.message));
@@ -130,7 +127,7 @@ function apriDaLink(indirizzo){
   let q;
   try{ q = new URL(indirizzo).searchParams; }catch(e){ return; }
   const int = q.get("intervento"), rap = q.get("rapportino");
-  if(int || rap) history.replaceState(null, "", location.pathname);      // non si riapre a ogni ricarica
+  if(int || rap) history.replaceState(null, "", location.pathname + location.hash);      // non si riapre a ogni ricarica
   if(!profilo) return;
   if(int && UUID.test(int)) apriDettaglioIntervento(int);
   else if(rap && UUID.test(rap)) apriRapportino(rap);
