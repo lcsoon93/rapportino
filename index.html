@@ -213,7 +213,8 @@
   <button type="button" class="icon-btn" onclick="mostraVista('altro')" aria-label="Altro e impostazioni"><svg class="i"><use href="#i-sliders"/></svg></button>
 </header>
 
-<main class="colonna">
+<a class="sr skip-link" href="#contenuto">Vai al contenuto</a>
+<main class="colonna" id="contenuto">
 
   <!-- ================= ASSISTENTE AI (foglio: anteprima modificabile + conferma) ================= -->
   <div id="ai-foglio" class="foglio nascosto" role="dialog" aria-modal="true" aria-labelledby="ai-titolo">
@@ -676,7 +677,7 @@
     <div class="cerca-input">
       <span class="cerca-lente"><svg class="i"><use href="#i-search"/></svg></span>
       <input type="search" id="cerca-input" placeholder="Cliente, indirizzo, lavoro, note…" autocomplete="off"
-             aria-label="Cerca" oninput="cercaDigitato()">
+             aria-label="Cerca" enterkeyhint="search" oninput="cercaDigitato()">
     </div>
 
     <!-- Rapportini: del mese o di un giorno, oppure scrivendo in tutti i mesi -->
@@ -822,7 +823,7 @@
           <div class="card">
             <div class="info-riga"><span>Sincronizzazione server</span><b id="info-sinc">—</b></div>
             <div class="info-riga"><span>Invio mail a</span><b id="info-mail">—</b></div>
-            <div class="info-riga"><span>Versione app</span><b id="info-versione">P2 · 20/12/2026</b></div>
+            <div class="info-riga"><span>Versione app</span><b id="info-versione">P2+UX · 20/12/2026</b></div>
           </div>
         </div>
       </div>

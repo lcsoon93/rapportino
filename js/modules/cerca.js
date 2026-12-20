@@ -287,7 +287,12 @@ $("ci-elenco").addEventListener("click", e=>{
 });
 
 // ---------------------------------------------------------------- vista
-registraVista("cerca", ()=>cercaScheda(scheda));
+registraVista("cerca", ()=>{
+  cercaScheda(scheda);
+  // da computer si puo' scrivere subito; sul telefono la tastiera non deve aprirsi da sola
+  if(window.matchMedia("(min-width: 1200px) and (pointer: fine)").matches)
+    setTimeout(()=>$("cerca-input").focus({ preventScroll: true }), 0);
+});
 su("uscita", ()=>{
   filtri.mese = ""; filtri.giorno = ""; filtri.operaio = ""; filtri.soloBozze = false; righe = new Map();
   const s = $("cr-operaio"); while(s.options.length > 1) s.remove(1);

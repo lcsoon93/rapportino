@@ -1,6 +1,7 @@
 // Schermate di accesso (password o PIN), cambio password e PIN di accesso.
 // Nessuna password e nessun PIN vengono salvati nel browser: i campi si svuotano subito dopo l'invio.
 // Del PIN il telefono ricorda solo lo username di chi l'ha attivato (per proporre l'accesso con PIN).
+import { mostraToast } from "../services/toast.js";
 import { scollegaNotifiche } from "../services/notifiche.js";
 import {
   accedi, accediConPin, cambiaPassword, esci, impostaPin, profilo, ricordaUtentePin, rimuoviPin, statoPin, utentePin,
@@ -144,7 +145,7 @@ $("pw-esci").addEventListener("click", ()=>{ chiudiPassword(false); esci(); });
 export async function apriCambioPassword(){
   const ok = await chiediCambioPassword(false);
   mostraSchermata(null);
-  if(ok) alert("Password cambiata.");
+  if(ok) mostraToast("Password cambiata.");
 }
 // "Esci": prima si prova a inviare le modifiche al server
 export async function esciDallApp(){

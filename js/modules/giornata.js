@@ -1,6 +1,7 @@
 // «Oggi» (vista "giornata"): schermata iniziale per tutti i ruoli.
 // In alto le 4 cose di ogni giorno (solo quelle del ruolo) e una riga di numeri; poi interventi di oggi, imprevisti (rapportini autonomi) di oggi, bozze di ogni giorno (server + telefono),
 // ritorni da programmare, invii in attesa e riepilogo di fine giornata. Calcoli in giornata-dati.js.
+import { mostraToast } from "../services/toast.js";
 import { profilo } from "../core/sessione.js";
 import { puo } from "../core/permessi.js";
 import { registraVista, vistaCorrente } from "../core/navigation.js";
@@ -231,7 +232,7 @@ window.apriRapportinoGiornata = id=>apriRapportino(id);
 window.programmaFollowup = async id=>{
   const f = leggiFollowup(id);
   if(!f) return disegnaGiornata();
-  if(f.stato === "programmato"){ alert("Questo ritorno è già stato programmato."); return disegnaGiornata(); }
+  if(f.stato === "programmato"){ mostraToast("Questo ritorno è già stato programmato."); return disegnaGiornata(); }
   await apriModuloIntervento(null,
     { cliente: f.cliente, indirizzo: f.indirizzo || "", telefono: f.telefono || "", cliente_id: f.cliente_id || null, tipologia: f.tipologia || "" },
     { data: f.data || sposta(oggiIso(), 1), ora: f.ora || "", descrizione: testoDescrizioneRitorno(f), operai: f.operai, origine: "followup:" + f.id, idNuovo: idInterventoPrevisto(f.id) });

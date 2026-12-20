@@ -1,4 +1,5 @@
 // Rapportino della giornata: caricamento, raccolta dati, salvataggio automatico, data selezionata.
+import { mostraToast } from "../services/toast.js";
 import { SINC_ATTIVA } from "../core/config.js";
 import { dataIt, dataLunga, etichettaGiorno, isoDi, oggiIso } from "../utils/dates.js";
 import { SPUNTE_ORE_CLIENTE, salvaPrefExtra, salvaPrefFoglioUnico, salvaPrefNascondiOre, salvaPrefNascondiOreMese, aggiornaSpunteOreCliente } from "../core/preferenze.js";
@@ -41,7 +42,7 @@ export function copiaIeri(){
   const isoPrec = isoDi(prec);
   const db = leggiDB();
   if(!db[isoPrec]){
-    alert("Nessun rapporto salvato per " + dataIt(isoPrec) + ".");
+    mostraToast("Nessun rapporto salvato per " + dataIt(isoPrec) + ".");
     return;
   }
   if(db[iso] && !confirm("Sovrascrivere la giornata attuale con i dati di ieri?")) return;

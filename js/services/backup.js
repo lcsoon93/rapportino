@@ -1,4 +1,5 @@
 // Backup: esportazione e importazione dell'archivio in JSON.
+import { mostraToast } from "./toast.js";
 import { leggiDB, scriviDB } from "../core/storage.js";
 import { emetti } from "../core/eventi.js";
 
@@ -29,7 +30,7 @@ export function importaBackup(input){
       });
       scriviDB(db);
       emetti("archivio-aggiornato", "importazione");
-      alert("Importati " + n + " giorni dal backup.");
+      mostraToast("Importati " + n + " giorni dal backup.");
     }catch(e){
       alert("File non valido: seleziona un backup esportato da questa app.");
     }

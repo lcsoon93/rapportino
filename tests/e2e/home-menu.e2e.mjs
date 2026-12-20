@@ -368,6 +368,13 @@ try{
     await p.reload();
     await p.waitForSelector("#vista-altro:not(.nascosto)", { timeout: 15000 });
   });
+  await prova("UX: toast non bloccante e skip link presenti", async()=>{
+    const p = pc.page;
+    await p.evaluate(()=>mostraToast("Prova toast"));
+    await p.waitForSelector(".toast.visibile");
+    assert.equal(await p.$eval(".toast", el=>el.textContent), "Prova toast");
+    assert.equal(await p.$eval(".skip-link", el=>el.getAttribute("href")), "#contenuto");
+  });
   await prova("nessun errore JavaScript (computer)", async()=>assert.deepEqual(pc.errori, []));
   await pc.ctx.close();
 }finally{

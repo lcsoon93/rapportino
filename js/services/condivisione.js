@@ -1,5 +1,6 @@
 // Invio: condivisione del PDF (Mail/Gmail) e testo via mailto. Sul computer il PDF si apre nella
 // finestra di stampa del browser (da li' anche "Salva come PDF").
+import { mostraToast } from "./toast.js";
 import { DESTINATARIO } from "../core/config.js";
 import { dataIt } from "../utils/dates.js";
 import { datiMese, datiSettimana, testoMese, testoRapporto, testoSettimana } from "../modules/report.js";
@@ -31,7 +32,7 @@ export async function condividi(btn, generatore, nome){
       }
     }
     doc.save(nome);
-    alert("PDF scaricato: allegalo a una mail per " + DESTINATARIO + ".");
+    mostraToast("PDF scaricato: allegalo a una mail per " + DESTINATARIO + ".");
   } finally {
     btn.disabled = false;
     etichetta.textContent = originale;

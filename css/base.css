@@ -23,3 +23,6 @@ button{font-family:inherit}
 @media (prefers-reduced-motion: reduce){
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
+
+.skip-link:focus{position:fixed;top:8px;left:8px;z-index:400;width:auto;height:auto;clip:auto;
+  background:var(--superficie);color:var(--brand);font-weight:700;padding:10px 16px;border-radius:10px}

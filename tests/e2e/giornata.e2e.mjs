@@ -231,7 +231,8 @@ try{
     assert.deepEqual([f.stato, f.intervento_id], ["programmato", nuovo.id]);
     dialoghi.length = 0;
     await page.evaluate(id=>programmaFollowup(id), f.id);
-    assert.ok(dialoghi.some(t=>/già stato programmato/.test(t)));
+    await page.waitForSelector(".toast.visibile");
+    assert.match(await page.$eval(".toast", el=>el.textContent), /già stato programmato/);
     await page.waitForTimeout(300);
     assert.equal(DB.interventi.size, 2, "nessun doppione");
     await tornaAllaGiornata(page);

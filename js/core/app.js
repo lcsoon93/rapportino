@@ -1,6 +1,7 @@
 // Punto di ingresso dell'app (caricato da index.html come modulo ES).
 // Flusso: sessione salvata o login -> cambio password se richiesto -> archivio dell'utente -> app per ruolo.
 import "./azioni-html.js";
+import "../services/toast.js";
 import { LOGO_B64 } from "../../assets/logo/logo.js";
 import { SINC_ATTIVA } from "./config.js";
 import { costruisciNav, mostraVista, vistaDaHash } from "./navigation.js";
