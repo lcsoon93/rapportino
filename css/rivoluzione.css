@@ -1,0 +1,106 @@
+/* Rivoluzione UX/UI 20/12/2026: nuovo linguaggio visivo sopra la struttura esistente.
+   Obiettivo: una cosa alla volta, azioni evidenti, superfici morbide, navigazione flottante.
+   Nessun id o comportamento cambia: solo presentazione. */
+:root{
+  --brand:#0B6B5E; --brand-scuro:#084F45; --brand-chiaro:#E2F1EC;
+  --accento:#F2A93B; --accento-testo:#7A4A00;
+  --pervinca:#7C7FB8; --pervinca-scuro:#565A96; --pervinca-chiaro:#ECECF7;
+  --azzurro:#2E7DA6; --azzurro-chiaro:#E4F0F6;
+  --sfondo:#F6F3EE; --superficie:#FFFDF9; --testo:#17211E; --testo-2:#5C6B66;
+  --bordo:#E7E0D2; --bordo-forte:#D8CDB8; --selezionato:#E2F1EC;
+  --r-card:24px; --r-btn:18px; --r-campo:16px;
+  --ombra-1:0 1px 2px rgba(23,33,30,.05),0 8px 24px rgba(23,33,30,.06);
+  --ombra-2:0 2px 4px rgba(23,33,30,.06),0 16px 36px rgba(23,33,30,.10);
+  --ombra-3:0 24px 56px rgba(23,33,30,.18);
+  --nav-h:78px;
+}
+body{background:
+  radial-gradient(720px 360px at 110% -80px, rgba(242,169,59,.20), transparent 60%),
+  radial-gradient(640px 420px at -20% 0, rgba(11,107,94,.14), transparent 55%),
+  var(--sfondo)}
+::selection{background:rgba(242,169,59,.45)}
+
+/* intestazione: vetro leggero, marchio come tessera */
+.app-top{position:sticky;top:0;z-index:95;background:rgba(246,243,238,.86);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.app-logo{border:none;border-radius:16px;box-shadow:var(--ombra-1)}
+.app-nome{font-size:20px;letter-spacing:-.4px}
+.icon-btn,.indietro{border:none;border-radius:16px;box-shadow:var(--ombra-1);color:var(--brand)}
+
+/* titoli grandi e chiari */
+.saluto h1{font-size:34px;letter-spacing:-1px}
+.saluto p{font-size:16px}
+.vista-head h1{font-size:30px;letter-spacing:-.8px}
+.vista-head .vh-sub{font-size:15px}
+.sezione-head h2{font-size:21px;letter-spacing:-.4px}
+.gruppo-tit{letter-spacing:1.2px;color:var(--brand)}
+
+/* superfici: card morbide senza contorno duro */
+.card,.modulo{border:1px solid rgba(216,205,184,.55);box-shadow:var(--ombra-1)}
+.modulo{padding:20px 18px}
+.titolo{font-size:18px}
+.titolo .t-icona{width:40px;height:40px;border-radius:14px}
+.stat{border-radius:20px;box-shadow:var(--ombra-1)}
+.stat .stat-val{font-size:27px}
+
+/* azioni: grandi, piene, con feedback tattile */
+.btn{border-radius:var(--r-btn);font-weight:700;box-shadow:var(--ombra-1)}
+.btn:active{transform:scale(.98)}
+.btn-primario{background:linear-gradient(180deg,#0E7A6A,var(--brand));box-shadow:0 10px 24px rgba(11,107,94,.30)}
+.btn-secondario{border-color:transparent;background:var(--superficie)}
+.btn-xl{min-height:62px;font-size:18px;border-radius:20px}
+.aggiungi,.fasce-add,.mat-add{border-radius:18px;border-style:solid;background:var(--brand-chiaro)}
+.mat-add{background:var(--superficie)}
+
+/* campi: pieni e leggibili, focus evidente */
+input,textarea,select{background:var(--superficie);border-color:var(--bordo);border-radius:var(--r-campo)}
+input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(11,107,94,.16)}
+label{font-size:14px;color:var(--testo)}
+.cerca-input input{min-height:58px;border-radius:20px;box-shadow:var(--ombra-1);border-color:transparent}
+
+/* segmenti e chip: pillole */
+.seg{background:#EAE3D3;border-radius:999px;padding:5px}
+.seg button{border-radius:999px;min-height:46px}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--testo);color:#fff;box-shadow:var(--ombra-2)}
+.chip,.chip-az,.mg-chip{border-radius:999px}
+
+/* elenchi: righe ariose, icone tessera */
+.voce .v-ic{border-radius:16px}
+.int-cliente{font-size:17.5px}
+.int-ora{border-radius:16px;background:var(--brand-chiaro);color:var(--brand-scuro)}
+.foglio-pannello{border-radius:28px 28px 0 0}
+.toast{background:var(--testo);border-radius:20px}
+
+/* navigazione telefono: barra flottante a pillola, Nuovo ambra */
+@media (max-width:1199px){
+  .navbar{left:12px;right:12px;bottom:calc(10px + var(--safe-b));border:none;border-radius:28px;
+    background:rgba(255,253,249,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    box-shadow:0 18px 44px rgba(23,33,30,.20);padding-bottom:0}
+  .navbar .nav-in{height:var(--nav-h);padding:6px}
+  .nav-btn{border-radius:20px;font-size:12px;color:#71807A}
+  .nav-btn .nav-pill{width:52px;height:30px}
+  .nav-btn[aria-current="page"]{color:var(--brand-scuro)}
+  .nav-btn[aria-current="page"] .nav-pill{background:var(--brand-chiaro)}
+  .nav-tondo{background:linear-gradient(180deg,#F7BC55,var(--accento));color:#3D2700;border-color:var(--superficie);
+    box-shadow:0 12px 26px rgba(242,169,59,.48);margin-top:-30px}
+  .nav-btn.nav-nuovo{color:var(--accento-testo)}
+  .barra{bottom:calc(var(--nav-h) + var(--safe-b) + 18px);background:transparent;border-top:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .barra .dentro{background:rgba(255,253,249,.94);border-radius:24px;padding:10px;box-shadow:var(--ombra-2)}
+  body{padding-bottom:calc(var(--nav-h) + var(--safe-b) + 40px)}
+  body.con-barra{padding-bottom:calc(var(--nav-h) + var(--barra-h) + var(--safe-b) + 48px)}
+  .toast{bottom:calc(var(--nav-h) + var(--safe-b) + 28px)}
+}
+
+/* computer: rail scura, contenuto arioso (misure compatte invariate) */
+@media (min-width:1200px){
+  .navbar{background:#122B26;border-right:none;box-shadow:none}
+  .app-top{position:fixed;width:var(--rail-w);background:#122B26;-webkit-backdrop-filter:none;backdrop-filter:none;border-right:none}
+  .app-nome{color:#FFFDF9}
+  .app-sub{color:#B9CFC8}
+  .nav-btn{color:#B9CFC8;border-radius:14px}
+  .nav-btn:hover{background:rgba(255,253,249,.08)}
+  .nav-btn[aria-current="page"],.nav-btn[aria-current="page"]:hover{background:var(--accento);color:#3D2700}
+  .nav-btn.nav-nuovo{background:linear-gradient(180deg,#0E7A6A,var(--brand));color:#fff}
+  .nav-btn.nav-nuovo:hover{background:var(--brand-scuro)}
+}

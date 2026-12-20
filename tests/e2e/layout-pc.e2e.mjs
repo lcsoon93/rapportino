@@ -175,8 +175,8 @@ try{
     const nuovo = await rett(p, '.navbar .nav-btn[data-voce="nuovo"]'), oggi = await rett(p, '.navbar .nav-btn[data-voce="giornata"]');
     assert.ok(nuovo.b <= oggi.t, "Nuovo sopra Oggi");
     assert.ok(nuovo.t >= top.b, "Nuovo sotto il marchio");
-    const sfondo = await p.$eval('.navbar .nav-btn[data-voce="nuovo"]', b=>getComputedStyle(b).backgroundColor);
-    assert.equal(sfondo, "rgb(8, 127, 120)");
+    const sfondo = await p.$eval('.navbar .nav-btn[data-voce="nuovo"]', b=>getComputedStyle(b).backgroundImage);
+    assert.match(sfondo, /linear-gradient/);
     assert.equal(await p.$eval(".app-top .icon-btn", b=>getComputedStyle(b).display), "none");
     // il contenuto non finisce sotto il menu
     assert.ok((await rett(p, "#mg-saluto")).l > nav.r);
@@ -272,7 +272,7 @@ try{
   await prova("telefono: menu in basso, riquadri grandi due per riga, «Nuovo» come foglio", async()=>{
     const t = tel.page;
     const nav = await rett(t, ".navbar");
-    assert.ok(nav.b === 844 && nav.w === 390, JSON.stringify(nav));
+    assert.ok(nav.b <= 844 && nav.b >= 820 && nav.w >= 350 && nav.l >= 8, JSON.stringify(nav)); // barra flottante
     const tiles = await t.$$eval("#mg-azioni .mg-az", bb=>bb.filter(b=>b.offsetParent).map(b=>{ const r = b.getBoundingClientRect(); return [Math.round(r.top), r.height]; }));
     assert.equal(new Set(tiles.map(x=>x[0])).size, 2);
     assert.ok(tiles.every(x=>x[1] >= 120));

@@ -1,11 +1,11 @@
 // Service worker di Rapportino: app installabile, apertura anche senza rete, notifiche push.
 // File dell'app: prima la rete (cosi' si vede sempre l'ultima versione pubblicata), la copia salvata
 // solo se la rete manca. I dati (Supabase) non passano mai di qui.
-const CACHE = "rapportino-v4";
+const CACHE = "rapportino-v5";
 // Guscio minimo precaricato all'installazione: l'app si apre anche alla prima visita senza rete
 // dopo l'installazione. I moduli JS si aggiungono in cache man mano che vengono caricati.
 const GUSCIO = ["./", "./index.html", "./manifest.webmanifest",
-  "./css/variables.css", "./css/base.css", "./css/layout.css", "./css/components.css", "./css/responsive.css",
+  "./css/variables.css", "./css/base.css", "./css/layout.css", "./css/components.css", "./css/responsive.css", "./css/rivoluzione.css",
   "./assets/icone/icona-192.png", "./assets/icone/icona-512.png", "./assets/icone/apple-touch-icon.png", "./assets/logo/logo.svg"];
 const STESSA_ORIGINE = self.location.origin;
 const ESTERNI = ["https://fonts.googleapis.com/", "https://fonts.gstatic.com/"];
