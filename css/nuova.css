@@ -144,3 +144,49 @@ h1.titolo{font-size:40px;letter-spacing:-1.4px;line-height:1.02;margin:22px 0 6p
   .velo{align-items:center;justify-content:center}
   .foglio{max-width:560px;border-radius:30px}
 }
+
+/* Palette professionale (21/12/2026): niente fluo, niente gradienti, niente aloni.
+   Grigio caldo, inchiostro ardesia, pervinca acciaio del logo, verde solo per gli stati. */
+:root{
+  --notte:#F4F5F7; --notte2:#ECEEF2; --vetro:#FFFFFF; --vetro2:#EEF1F6;
+  --bordo:#DDE2EA; --testo:#1C2534; --testo2:#5D6878;
+  --pervinca:#8FA0C4; --verde:#3E7C74; --blu:#46618F; --ambra:#9A6B1F; --rosso:#B3261E;
+  --grad:#46598C;
+}
+body{background:#F4F5F7}
+.accesso img,.testa img{background:#fff;border:1px solid var(--bordo)}
+.primario{background:#2E3D63;color:#fff;box-shadow:none}
+.azione{background:#2E3D63;color:#fff;box-shadow:none}
+.azione .ic{background:rgba(255,255,255,.14);color:#fff}
+.azione small{color:#C3CCDE}
+.numeri div{background:#fff;backdrop-filter:none}
+.numeri div b{background:none;-webkit-background-clip:initial;background-clip:initial;color:#2E3D63}
+.lavoro{background:#fff;backdrop-filter:none;box-shadow:0 1px 3px rgba(28,37,52,.06)}
+.lavoro::before{background:#8FA0C4}
+.lavoro:active{background:#EEF1F6}
+.ora{background:#EEF1F6;color:#46598C;border-color:#DDE2EA}
+.stato{background:#EEF1F6;color:#46598C}
+.stato.ok{background:#E4EFEc;color:#2F665E}
+.stato.att{background:#F6EEDD;color:#7A5514}
+.scelta,.voce{background:#fff}
+.scelta .ic{background:#EEF1F6;color:#46598C}
+.scelta:active{background:#EEF1F6}
+.ricerca input{background:#fff}
+.ricerca span{color:#5D6878}
+.linguette button{background:#fff;color:#5D6878}
+.linguette button[aria-pressed="true"]{background:#2E3D63;color:#fff}
+.sezione{color:#46598C}
+.avatar{background:#fff;color:#46598C}
+.nav{background:rgba(255,255,255,.97);box-shadow:0 12px 32px rgba(28,37,52,.14)}
+.nav button{color:#7A8494}
+.nav button[aria-current="page"]{background:#EEF1F6;color:#1C2534}
+.nav button[aria-current="page"] .nic{color:#46598C}
+.nav .crea{color:#1C2534}
+.nav .crea .nic{background:#2E3D63;color:#fff;border-color:#F4F5F7;box-shadow:0 8px 20px rgba(46,61,99,.30)}
+.velo{background:rgba(28,37,52,.45);backdrop-filter:none}
+.foglio{background:#fff;border-top:1px solid var(--bordo)}
+.campo input,.campo textarea,.campo select{background:#fff}
+.toast{background:#1C2534;color:#fff;box-shadow:0 12px 28px rgba(28,37,52,.25)}
+.link{color:#46618F}
+:focus-visible{outline-color:#46618F}
+::selection{background:#DCE3F2}
