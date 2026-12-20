@@ -6,6 +6,7 @@ import { client, accedi, esci, haRuolo, nomeCompleto, ripristina } from "../core
 import { elencoRapportini, nomeOperaio, operaiAttivi } from "../services/api-lavori.js";
 import { csvMateriali, dataItaliana, filtraVoci, intervalliTesto, riepilogo, unisciVoci } from "../services/ricerca-logica.js";
 import { pdfMateriali, pdfVoce } from "../services/pdf/ricerca.js";
+import { assicuraJsPDF } from "../services/pdf/carica.js";
 import { stampaPDF } from "../services/stampa.js";
 import { esc, euro, oreTesto } from "../utils/formatters.js";
 import { giorniMese, isoDi } from "../utils/dates.js";
@@ -177,8 +178,9 @@ function apriDettaglio(v){
     (v.esito || v.firmatario ? '<div class="campi">' + campo("Esito", v.esito) + campo("Firmatario", v.firmatario) + "</div>" : "");
   $("dettaglio").showModal();
 }
-function pdfDettaglio(stampa){
+async function pdfDettaglio(stampa){
   if(!aperta) return;
+  await assicuraJsPDF();
   const doc = pdfVoce(aperta), nome = "Intervento_" + nomeFile(aperta.cliente || "cliente") + "_" + aperta.data + ".pdf";
   stampa ? stampaPDF(doc, nome) : doc.save(nome);
 }
@@ -195,8 +197,9 @@ function esportaCSV(){
   const s = scelte();
   if(s.length) scarica(csvMateriali(s), "text/csv;charset=utf-8", "Materiali_" + nomeFile(nomePeriodo(periodo)) + ".csv");
 }
-function stampaMateriali(){
+async function stampaMateriali(){
   const s = scelte();
+  if(s.length) await assicuraJsPDF();
   if(s.length) stampaPDF(pdfMateriali(s, nomePeriodo(periodo)), "Materiali_" + nomeFile(nomePeriodo(periodo)) + ".pdf");
 }
 

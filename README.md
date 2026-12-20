@@ -6,7 +6,9 @@ usabile anche dal computer. Pubblicata con GitHub Pages: https://lcsoon93.github
 
 - **Tecnologia**: HTML, CSS e JavaScript a moduli ES, senza framework né build. jsPDF 4.2.1 e
   supabase-js 2.120.1 sono copie locali pinnate in `js/vendor/` (versioni e SHA-256 in
-  `js/vendor/LEGGIMI.txt`); nessuna libreria JavaScript arriva da CDN. Backend: Supabase
+  `js/vendor/LEGGIMI.txt`); nessuna libreria JavaScript arriva da CDN e jsPDF si carica solo
+  alla generazione del PDF. Pagine con Content-Security-Policy e referrer policy via meta tag.
+  Backend: Supabase
   (database con RLS, Auth, Storage, Edge Functions).
 - **Accesso**: username e password, oppure PIN di 6 cifre. Nessuna registrazione pubblica.
 - **Ruoli**: `admin` (amministratore, lavora anche come operaio), `company` (ufficio), `worker` (operaio).

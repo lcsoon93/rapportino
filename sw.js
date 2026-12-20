@@ -1,11 +1,22 @@
 // Service worker di Rapportino: app installabile, apertura anche senza rete, notifiche push.
 // File dell'app: prima la rete (cosi' si vede sempre l'ultima versione pubblicata), la copia salvata
 // solo se la rete manca. I dati (Supabase) non passano mai di qui.
-const CACHE = "rapportino-v3";
+const CACHE = "rapportino-v4";
+// Guscio minimo precaricato all'installazione: l'app si apre anche alla prima visita senza rete
+// dopo l'installazione. I moduli JS si aggiungono in cache man mano che vengono caricati.
+const GUSCIO = ["./", "./index.html", "./manifest.webmanifest",
+  "./css/variables.css", "./css/base.css", "./css/layout.css", "./css/components.css", "./css/responsive.css",
+  "./assets/icone/icona-192.png", "./assets/icone/icona-512.png", "./assets/icone/apple-touch-icon.png"];
 const STESSA_ORIGINE = self.location.origin;
 const ESTERNI = ["https://fonts.googleapis.com/", "https://fonts.gstatic.com/"];
 
-self.addEventListener("install", ()=>self.skipWaiting());
+self.addEventListener("install", e=>{
+  e.waitUntil((async()=>{
+    const cache = await caches.open(CACHE);
+    await Promise.all(GUSCIO.map(u=>cache.add(u).catch(()=>{})));
+    await self.skipWaiting();
+  })());
+});
 self.addEventListener("activate", e=>{
   e.waitUntil((async()=>{
     for(const k of await caches.keys()) if(k !== CACHE) await caches.delete(k);

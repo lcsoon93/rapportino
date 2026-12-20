@@ -7,6 +7,7 @@ import { generaPDF } from "./pdf/giornata.js";
 import { sulComputer } from "../utils/dispositivo.js";
 import { stampaPDF } from "./stampa.js";
 import { generaPDFMese, generaPDFSettimana } from "./pdf/report.js";
+import { assicuraJsPDF } from "./pdf/carica.js";
 
 export { stampaPDF };   // la stampa e' in stampa.js (usata anche da search.html)
 
@@ -16,6 +17,7 @@ export async function condividi(btn, generatore, nome){
   btn.disabled = true;
   etichetta.textContent = sulComputer() ? "Preparazione stampa…" : "Generazione…";
   try{
+    await assicuraJsPDF();
     const doc = generatore();
     if(sulComputer()){ stampaPDF(doc, nome); return; }
     const blob = doc.output("blob");

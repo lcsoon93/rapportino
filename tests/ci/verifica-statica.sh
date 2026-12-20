@@ -12,8 +12,16 @@ if grep -RInE 'cdnjs\.cloudflare\.com|jspdf/2\.5\.1|supabase-js 2\.45\.4' index.
   echo "ERRORE: riferimento a libreria vecchia o CDN" >&2; exit 1
 fi
 
-grep -q './js/vendor/jspdf.umd.min.js' index.html
-grep -q './js/vendor/jspdf.umd.min.js' search.html
+# jsPDF e' caricato solo alla generazione del PDF, mai all'avvio
+if grep -q 'jspdf.umd.min.js' index.html search.html; then
+  echo "ERRORE: jsPDF caricato all'avvio invece che alla generazione" >&2; exit 1
+fi
+grep -q 'js/vendor/jspdf.umd.min.js' js/services/pdf/carica.js
+grep -q 'Content-Security-Policy' index.html
+grep -q 'Content-Security-Policy' search.html
+if grep -q '"orientation"' manifest.webmanifest; then
+  echo "ERRORE: manifest con orientamento bloccato" >&2; exit 1
+fi
 grep -q './js/vendor/supabase.js' index.html
 grep -q './js/vendor/supabase.js' search.html
 
@@ -29,4 +37,4 @@ if grep -RIn 'jsr:@supabase/supabase-js@2"' supabase/functions; then
   echo "ERRORE: import Deno Supabase non pinnato" >&2; exit 1
 fi
 
-echo "Controlli statici P0: ok"
+echo "Controlli statici P0/P1: ok"

@@ -2,6 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Rapportino · COMP.HAS</title>
 <meta name="theme-color" content="#F4F6F8">
@@ -15,7 +17,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="./js/vendor/jspdf.umd.min.js"></script>
 <link rel="stylesheet" href="./css/variables.css">
 <link rel="stylesheet" href="./css/base.css">
 <link rel="stylesheet" href="./css/layout.css">
@@ -821,6 +822,7 @@
           <div class="card">
             <div class="info-riga"><span>Sincronizzazione server</span><b id="info-sinc">—</b></div>
             <div class="info-riga"><span>Invio mail a</span><b id="info-mail">—</b></div>
+            <div class="info-riga"><span>Versione app</span><b id="info-versione">P1 · 20/12/2026</b></div>
           </div>
         </div>
       </div>
@@ -1013,10 +1015,10 @@
       <div class="modulo rf-extra">
         <div class="titolo"><span class="t-icona att"><svg class="i"><use href="#i-pen"/></svg></span>Firma del cliente</div>
         <div class="cliente" id="rf-firma-box" style="border:none;background:none;padding:0;margin:0">
-          <div class="firma-anteprima" onclick="if(!this.closest('form').classList.contains('sola-lettura')) apriFirmaOverlay(this)">
+          <button type="button" class="firma-anteprima" aria-label="Firma del cliente: tocca per far firmare" onclick="if(!this.closest('form').classList.contains('sola-lettura')) apriFirmaOverlay(this)">
             <img class="firma-img nascosto" alt="Firma cliente">
             <span class="firma-placeholder"><svg class="i"><use href="#i-pen"/></svg>Tocca per far firmare</span>
-          </div>
+          </button>
           <button type="button" class="mat-add firma-clear-btn nascosto rf-solo-bozza" onclick="if(confirm('Cancellare la firma del cliente?')) pulisciFirma(this)"><svg class="i"><use href="#i-trash"/></svg>Cancella firma</button>
           <input type="hidden" class="c-firma-dato" value="">
         </div>

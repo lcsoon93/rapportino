@@ -61,10 +61,10 @@ export function aggiungiCliente(dati){
       '<button type="button" class="mat-add" style="flex:1" onclick="this.closest(\'.cliente\').querySelector(\'.foto-camera\').click()">' + icona("camera") + 'Scatta foto</button>' +
     '</div>' +
     '<label>Firma cliente (facoltativa)</label>' +
-    '<div class="firma-anteprima" onclick="apriFirmaOverlay(this)">' +
+    '<button type="button" class="firma-anteprima" aria-label="Firma del cliente: tocca per far firmare" onclick="apriFirmaOverlay(this)">' +
       '<img class="firma-img nascosto" alt="Firma cliente">' +
       '<span class="firma-placeholder">' + icona("pen") + 'Tocca per far firmare</span>' +
-    '</div>' +
+    '</button>' +
     '<button type="button" class="mat-add firma-clear-btn nascosto" onclick="if(confirm(\'Cancellare la firma del cliente?\')) pulisciFirma(this)">' + icona("trash") + 'Cancella firma</button>' +
     '<input type="hidden" class="c-firma-dato" value="">' +
     '<label>Nome firmatario (stampatello)</label>' +
