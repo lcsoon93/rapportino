@@ -1,6 +1,7 @@
 // Punto di ingresso dell'app (caricato da index.html come modulo ES).
 // Flusso: sessione salvata o login -> cambio password se richiesto -> archivio dell'utente -> app per ruolo.
 import "./azioni-html.js";
+import { LOGO_B64 } from "../../assets/logo/logo.js";
 import { SINC_ATTIVA } from "./config.js";
 import { costruisciNav, mostraVista, vistaDaHash } from "./navigation.js";
 import { applicaPermessi, puo, vistaIniziale } from "./permessi.js";
@@ -35,7 +36,9 @@ import "../modules/consultazione.js";
 import "../modules/utenti.js";
 import "../services/signature.js";
 
+document.getElementById("logoimg").src = LOGO_B64;
 etichetteDispositivo();                          // sul computer: "Stampa PDF" al posto di "Invia PDF"
+document.querySelectorAll(".logo-dinamico").forEach(img=>{ img.src = LOGO_B64; });
 const oggi = oggiIso();     // data locale (toISOString dava il giorno prima tra mezzanotte e le 2)
 document.getElementById("data").value = oggi;
 document.getElementById("settdata").value = oggi;
