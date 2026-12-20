@@ -181,7 +181,7 @@ try{
 
   await prova("menu in basso: «Cerca» al posto di «Clienti»; tre linguette, Rapportini per prima", async()=>{
     const voci = await pa.$$eval(".navbar .nav-btn", bb=>bb.map(b=>b.textContent.trim()));
-    assert.ok(voci.includes("Cerca") && !voci.includes("Clienti"), JSON.stringify(voci));
+    assert.ok(voci.includes("Trova") && !voci.includes("Clienti"), JSON.stringify(voci));
     await pa.click('.navbar .nav-btn[data-voce="cerca"]');
     await pa.waitForSelector("#vista-cerca:not(.nascosto)");
     assert.deepEqual(await pa.$$eval("#cerca-schede [role=tab]", bb=>bb.map(b=>[b.textContent, b.getAttribute("aria-selected")])),

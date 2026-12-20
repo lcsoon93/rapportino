@@ -6,7 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Rapportino · COMP.HAS</title>
-<meta name="theme-color" content="#EEF1F8">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icone/icona-192.png">
 <link rel="apple-touch-icon" href="./assets/icone/apple-touch-icon.png">
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="./css/layout.css">
 <link rel="stylesheet" href="./css/components.css">
 <link rel="stylesheet" href="./css/responsive.css">
-<link rel="stylesheet" href="./css/ui-nuova.css">
+<link rel="stylesheet" href="./css/app-nuova.css">
 <script>
 // Avviso di avvio: se l'app non parte (errore di caricamento o di sintassi, file mancante, avvio bloccato)
 // al posto della pagina bianca compare il messaggio d'errore, da inviare a chi gestisce l'app.
@@ -338,11 +338,11 @@
       <div class="mg-azioni4" id="mg-azioni">
         <button type="button" class="mg-az pieno" id="mg-programma" data-permesso="interventi.gestisci" onclick="apriModuloIntervento()">
           <span class="mg-az-ic"><svg class="i i-lg" aria-hidden="true"><use href="#i-cal"/></svg></span>
-          <span class="mg-az-testi"><b class="mg-az-tit">Nuovo intervento</b><small>Da programmare</small></span>
+          <span class="mg-az-testi"><b class="mg-az-tit">Programma intervento</b><small>Assegna un lavoro a un operaio</small></span>
         </button>
         <button type="button" class="mg-az pieno" id="mg-nuovo-rapportino" data-permesso="rapportini.compila" onclick="nuovoRapportinoGuidato()">
           <span class="mg-az-ic"><svg class="i i-lg" aria-hidden="true"><use href="#i-pen"/></svg></span>
-          <span class="mg-az-testi"><b class="mg-az-tit">Nuovo rapportino</b><small>Con o senza intervento</small></span>
+          <span class="mg-az-testi"><b class="mg-az-tit">Compila rapportino</b><small>Il lavoro di oggi, in pochi tocchi</small></span>
         </button>
         <button type="button" class="mg-az blu" id="mg-cerca-rapportini" data-permesso="vista.cerca" onclick="apriCerca('rapportini')">
           <span class="mg-az-ic"><svg class="i i-lg" aria-hidden="true"><use href="#i-file"/></svg></span>
@@ -559,7 +559,7 @@
 
   <!-- ================= CALENDARIO: selettore Settimana / Mese ================= -->
   <div id="cal-testa" class="nascosto">
-    <div class="vista-head"><div class="vh-testi"><h1>Agenda</h1><div class="vh-sub">Interventi in programma</div></div></div>
+    <div class="vista-head"><div class="vh-testi"><h1>Lavoro</h1><div class="vh-sub">Interventi programmati e da fare</div></div></div>
     <div class="seg" role="group" aria-label="Vista dell'agenda">
       <button type="button" id="seg-elenco" aria-pressed="false" data-permesso="interventi.gestisci" onclick="mostraVista('interventi')">Elenco</button>
       <button type="button" id="seg-giorno" aria-pressed="false" onclick="mostraVista('calgiorno')">Giorno</button>
@@ -669,7 +669,7 @@
 
   <!-- ================= CLIENTI ================= -->
   <section id="vista-cerca" class="nascosto">
-    <div class="vista-head"><div class="vh-testi"><h1>Cerca</h1><div class="vh-sub">Rapportini, clienti e interventi</div></div></div>
+    <div class="vista-head"><div class="vh-testi"><h1>Trova</h1><div class="vh-sub">Rapportini, clienti e interventi</div></div></div>
     <div class="seg cerca-seg" role="tablist" aria-label="Cosa cercare" id="cerca-schede">
       <button type="button" role="tab" id="cerca-tab-rapportini" aria-controls="cerca-p-rapportini" aria-selected="true" onclick="cercaScheda('rapportini')">Rapportini</button>
       <button type="button" role="tab" id="cerca-tab-clienti" aria-controls="cerca-p-clienti" aria-selected="false" tabindex="-1" onclick="cercaScheda('clienti')">Clienti</button>
@@ -737,11 +737,11 @@
 
   <!-- ================= ALTRO ================= -->
   <section id="vista-altro" class="nascosto">
-    <div class="vista-head"><div class="vh-testi"><h1>Altro</h1><div class="vh-sub">Stampe, strumenti, account e archivio</div></div></div>
+    <div class="vista-head"><div class="vh-testi"><h1>Menu</h1><div class="vh-sub">Documenti, dati, azienda e account</div></div></div>
     <div class="altro-griglia">
       <div>
         <div class="gruppo" data-permesso="vista.rapporti">
-          <div class="gruppo-tit">Stampe e report</div>
+          <div class="gruppo-tit">Documenti</div>
           <div class="card">
             <button type="button" class="voce" id="altro-stampe" onclick="mostraVista('rapporti')"><span class="v-ic azzurro"><svg class="i"><use href="#i-printer"/></svg></span><span class="v-testi"><span class="v-tit">Stampe e report</span><span class="v-sub">PDF dei rapportini del giorno e del mese, report ore</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
             <label class="check" style="padding:14px 16px">
@@ -752,7 +752,7 @@
           </div>
         </div>
         <div class="gruppo" data-permesso="vista.storico vista.cerca">
-          <div class="gruppo-tit">Consultazione</div>
+          <div class="gruppo-tit">Dati</div>
           <div class="card">
             <button type="button" class="voce" id="altro-anagrafica" data-permesso="clienti.consulta" onclick="apriCerca('clienti')"><span class="v-ic azzurro"><svg class="i"><use href="#i-users"/></svg></span><span class="v-testi"><span class="v-tit">Anagrafica clienti</span><span class="v-sub">Schede clienti: nome, indirizzo, telefono, email, P. IVA</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
             <button type="button" class="voce" data-permesso="vista.storico" onclick="mostraVista('storico')"><span class="v-ic pervinca"><svg class="i"><use href="#i-search"/></svg></span><span class="v-testi"><span class="v-tit">Storico</span><span class="v-sub">Interventi e rapportini: filtri, ricerca, ore, foto e PDF</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
@@ -779,7 +779,7 @@
           </div>
         </div>
         <div class="gruppo" data-permesso="utenti.gestisci">
-          <div class="gruppo-tit">Amministrazione</div>
+          <div class="gruppo-tit">Azienda</div>
           <div class="card">
             <button type="button" class="voce" onclick="mostraVista('utenti')"><span class="v-ic"><svg class="i"><use href="#i-shield"/></svg></span><span class="v-testi"><span class="v-tit">Gestione utenti</span><span class="v-sub">Nomi, ruoli, PIN; operai: crea, disattiva, password</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
           </div>
@@ -824,7 +824,7 @@
           <div class="card">
             <div class="info-riga"><span>Sincronizzazione server</span><b id="info-sinc">—</b></div>
             <div class="info-riga"><span>Invio mail a</span><b id="info-mail">—</b></div>
-            <div class="info-riga"><span>Versione app</span><b id="info-versione">UI nuova · 20/12/2026</b></div>
+            <div class="info-riga"><span>Versione app</span><b id="info-versione">App nuova · 20/12/2026</b></div>
           </div>
         </div>
       </div>

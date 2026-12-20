@@ -38,9 +38,9 @@ const PERMESSI = {
 // "nuovo" (vista null) e' il pulsante tondo al centro che apre il foglio «Nuovo» (modules/menu-nuovo.js).
 // L'elenco dei rapportini e' in Cerca; PDF del giorno/mese e report ore in Altro -> Stampe e report.
 const NAV = {
-  admin:   [["giornata", "Oggi", "home", "giornata"], ["agenda", "Agenda", "cal", "interventi"], ["nuovo", "Crea", "plus", null], ["cerca", "Cerca", "search", "cerca"], ["altro", "Menu", "grid", "altro"]],
-  company: [["giornata", "Oggi", "home", "giornata"], ["agenda", "Agenda", "cal", "interventi"], ["nuovo", "Crea", "plus", null], ["cerca", "Cerca", "search", "cerca"], ["altro", "Menu", "grid", "altro"]],
-  worker:  [["giornata", "Oggi", "home", "giornata"], ["agenda", "Agenda", "cal", "cal"], ["nuovo", "Crea", "plus", null], ["cerca", "Cerca", "search", "cerca"], ["altro", "Menu", "grid", "altro"]],
+  admin:   [["giornata", "Oggi", "home", "giornata"], ["agenda", "Lavoro", "cal", "interventi"], ["nuovo", "Crea", "plus", null], ["cerca", "Trova", "search", "cerca"], ["altro", "Menu", "grid", "altro"]],
+  company: [["giornata", "Oggi", "home", "giornata"], ["agenda", "Lavoro", "cal", "interventi"], ["nuovo", "Crea", "plus", null], ["cerca", "Trova", "search", "cerca"], ["altro", "Menu", "grid", "altro"]],
+  worker:  [["giornata", "Oggi", "home", "giornata"], ["agenda", "Lavoro", "cal", "cal"], ["nuovo", "Crea", "plus", null], ["cerca", "Trova", "search", "cerca"], ["altro", "Menu", "grid", "altro"]],
 };
 const VISTA_INIZIALE = { admin: "giornata", company: "giornata", worker: "giornata" };
 

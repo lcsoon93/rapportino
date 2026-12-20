@@ -1,4 +1,4 @@
-// Test end-to-end di "Nuovo rapportino" guidato (Playwright, Chromium) con un finto Supabase in memoria:
+// Test end-to-end di "Compila rapportino" guidato (Playwright, Chromium) con un finto Supabase in memoria:
 // una sola domanda "per quale lavoro?" con gli interventi di oggi ancora da fare (prima i propri, poi
 // per l'amministratore quelli degli altri operai) oppure "Lavoro non programmato"; bozza ripresa invece
 // di un doppione; nessuna domanda se non c'è niente da proporre; senza rete solo il non programmato;
@@ -192,11 +192,11 @@ try{
   const pm = mario.page;
 
   await prova("operaio: un solo pulsante «Nuovo rapportino» in evidenza (niente «Registra imprevisto», niente «Nuovo intervento»)", async()=>{
-    assert.equal(await testo(pm, "#mg-nuovo-rapportino .mg-az-tit"), "Nuovo rapportino");
+    assert.equal(await testo(pm, "#mg-nuovo-rapportino .mg-az-tit"), "Compila rapportino");
     assert.ok(await pm.$eval("#mg-nuovo-rapportino", el=>el.classList.contains("pieno") && !!el.offsetParent));
     assert.equal(await pm.$eval("#mg-programma", el=>!!el.offsetParent), false);
     assert.equal(await pm.$("#mg-imprevisto"), null);
-    assert.doesNotMatch(await testo(pm, "#vista-giornata"), /Registra imprevisto|Programma intervento/);
+    assert.doesNotMatch(await testo(pm, "#vista-giornata"), /Registra imprevisto|Nuovo intervento/);
   });
 
   await prova("«Nuovo rapportino» chiede per quale lavoro: i propri interventi di oggi da fare, poi «Lavoro non programmato»", async()=>{
@@ -332,7 +332,7 @@ try{
   const admin = await apri(browser, base, ADMIN);
   const pa = admin.page;
   await prova("amministratore: «Nuovo intervento» e «Nuovo rapportino»; nel foglio i suoi e quelli degli altri operai", async()=>{
-    assert.equal(await testo(pa, "#mg-programma .mg-az-tit"), "Nuovo intervento");
+    assert.equal(await testo(pa, "#mg-programma .mg-az-tit"), "Programma intervento");
     assert.ok(await pa.$eval("#mg-nuovo-rapportino", el=>!!el.offsetParent));
     await nuovo(pa);
     const g = await voci(pa);

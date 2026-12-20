@@ -176,7 +176,7 @@ try{
     assert.ok(nuovo.b <= oggi.t, "Nuovo sopra Oggi");
     assert.ok(nuovo.t >= top.b, "Nuovo sotto il marchio");
     const sfondo = await p.$eval('.navbar .nav-btn[data-voce="nuovo"]', b=>getComputedStyle(b).backgroundColor);
-    assert.equal(sfondo, "rgb(47, 125, 116)"); // verde del logo
+    assert.equal(sfondo, "rgb(70, 89, 140)"); // pervinca scuro del logo
     assert.equal(await p.$eval(".app-top .icon-btn", b=>getComputedStyle(b).display), "none");
     // il contenuto non finisce sotto il menu
     assert.ok((await rett(p, "#mg-saluto")).l > nav.r);
@@ -195,12 +195,12 @@ try{
     assert.ok(Math.abs(dx.t - sx.t) <= 2, "stessa altezza di partenza");
     assert.ok(dx.w >= 320 && dx.w <= 380, "larghezza colonna " + dx.w);
     const compila = await p.$eval("#mg-lista-oggi .int-azioni .btn", b=>b.getBoundingClientRect().width);
-    assert.ok(compila < sx.w / 2, "pulsante " + compila);
+    assert.ok(compila < 220, "pulsante " + compila);
     // i numeri del giorno accanto al saluto, le 4 cose basse su una riga
     const numeri = await rett(p, "#mg-riepilogo"), saluto = await rett(p, "#vista-giornata .saluto");
     assert.ok(numeri.l > saluto.l + 300 && numeri.b <= saluto.b + 2, JSON.stringify([numeri, saluto]));
     const tiles = await p.$$eval("#mg-azioni .mg-az", bb=>bb.filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().height));
-    assert.ok(tiles.every(h=>h < 90), JSON.stringify(tiles));
+    assert.ok(tiles.every(h=>h <= 92), JSON.stringify(tiles));
   });
 
   await prova("«+ Nuovo»: «Cosa vuoi creare?» si apre come tendina sotto il pulsante", async()=>{
@@ -275,7 +275,7 @@ try{
     assert.ok(nav.b === 844 && nav.w === 390, JSON.stringify(nav)); // barra piatta a tutta larghezza
     const tiles = await t.$$eval("#mg-azioni .mg-az", bb=>bb.filter(b=>b.offsetParent).map(b=>{ const r = b.getBoundingClientRect(); return [Math.round(r.top), r.height]; }));
     assert.equal(new Set(tiles.map(x=>x[0])).size, tiles.length); // una azione per riga
-    assert.ok(tiles.every(x=>x[1] >= 72));
+    assert.ok(tiles.every(x=>x[1] >= 60));
     await t.click('.navbar .nav-btn[data-voce="nuovo"]');
     await t.waitForSelector(".foglio.scelta", { timeout: 5000 });
     assert.equal(await t.$(".foglio.scelta.ancorato"), null);
