@@ -110,7 +110,7 @@ async function entra(page, base, username){
 const risultati = [];
 async function prova(nome, fn){
   try{ await fn(); risultati.push(["ok", nome]); console.log("ok   -", nome); }
-  catch(e){ risultati.push(["FAIL", nome]); console.log("::error::FAIL -", nome, "\n      ", e && String(e.message).split("\n").slice(0, 4).join(" | ")); }
+  catch(e){ risultati.push(["FAIL", nome]); console.log("::error::FAIL -", nome, "::", e && String(e.message).split("\n").slice(0, 4).join(" | ")); }
 }
 const nomiRisultati = page=>page.$$eval("#risultati .voce-cliente", e=>e.map(x=>x.textContent));
 

@@ -18,7 +18,7 @@ psql_pg(){
     else
       local rc=$?
       cat "$err" >&2
-      echo "::error::psql $*: $(tr '\n' ' ' < "$err")"
+      echo "::error::psql $*: $(tr '\n' ' ' < "$err")" >&2
       rm -f "$err"
       return $rc
     fi
