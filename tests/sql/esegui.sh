@@ -33,7 +33,7 @@ psql_pg(){
 psql_pg -c "drop database if exists $DB" >/dev/null
 psql_pg -c "create database $DB" >/dev/null
 psql_pg -d "$DB" -f "$W/stub-supabase.sql" >/dev/null
-for f in $(cd "$W" && ls 20*.sql | sort); do psql_pg -d "$DB" -f "$W/$f" >/dev/null; done
+for f in supabase/migrations/*.sql; do psql_pg -d "$DB" -f "$f" >/dev/null; done
 psql_pg -d "$DB" -c 'grant all on all tables in schema public to service_role' >/dev/null
 psql_pg -d "$DB" -t -f "$W/limiti-ai.sql"
 psql_pg -d "$DB" -t -f "$W/rls-ai.sql"
@@ -79,7 +79,7 @@ psql_pg -c "drop database $DB" >/dev/null
 psql_pg -c "drop database if exists $DB_IMPORTA" >/dev/null
 psql_pg -c "create database $DB_IMPORTA" >/dev/null
 psql_pg -d "$DB_IMPORTA" -f "$W/stub-supabase.sql" >/dev/null
-for f in $(cd "$W" && ls 20*.sql | sort); do psql_pg -d "$DB_IMPORTA" -f "$W/$f" >/dev/null; done
+for f in supabase/migrations/*.sql; do psql_pg -d "$DB_IMPORTA" -f "$f" >/dev/null; done
 psql_pg -d "$DB_IMPORTA" -c 'grant all on all tables in schema public to service_role' >/dev/null
 psql_pg -d "$DB_IMPORTA" -t -f "$W/importa-rapporti-vecchi.sql"
 psql_pg -c "drop database $DB_IMPORTA" >/dev/null
