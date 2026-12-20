@@ -190,7 +190,7 @@ try{
   const pm = mario.page;
 
   await prova("menu in basso: Oggi · Agenda · Nuovo · Cerca · Altro; «Nuovo» è il pulsante tondo al centro; «Oggi» attivo", async()=>{
-    assert.deepEqual(await vociNav(pm), ["Oggi", "Agenda", "Nuovo", "Cerca", "Altro"]);
+    assert.deepEqual(await vociNav(pm), ["Oggi", "Agenda", "Crea", "Cerca", "Menu"]);
     assert.ok(await esiste(pm, '.navbar .nav-btn.nav-nuovo[data-voce="nuovo"] .nav-tondo'));
     assert.equal(await pm.$eval(".navbar .nav-nuovo", b=>b.getAttribute("aria-haspopup")), "dialog");
     assert.deepEqual(await corrente(pm), ["giornata"]);
@@ -203,9 +203,9 @@ try{
     assert.deepEqual(await riquadri(pm), ["Nuovo rapportino", "I miei rapportini", "Cerca cliente", "Ferie / permesso"]);
     assert.equal(await pm.$eval("#mg-programma", el=>!!el.offsetParent), false);
     assert.equal(await testo(pm, "#mg-cerca-rap-sotto"), "Cerca e riprendi le bozze");
-    // due per riga sul telefono
+    // una azione per riga sul telefono (UI nuova)
     const tops = await pm.$$eval("#mg-azioni .mg-az", bb=>bb.filter(b=>b.offsetParent).map(b=>Math.round(b.getBoundingClientRect().top)));
-    assert.ok(tops[0] === tops[1] && tops[2] === tops[3] && tops[2] > tops[0], JSON.stringify(tops));
+    assert.equal(new Set(tops).size, tops.length, JSON.stringify(tops));
   });
 
   await prova("riepilogo in una riga (singolare/plurale) e «Da finire» con la bozza e «Riprendi»", async()=>{
@@ -314,7 +314,7 @@ try{
     assert.deepEqual(await riquadri(pa), ["Nuovo intervento", "Nuovo rapportino", "Cerca rapportino", "Cerca cliente"]);
     assert.equal(await pa.$eval("#mg-assenza", el=>!!el.offsetParent), false);
     assert.equal(await testo(pa, "#mg-cerca-rap-sotto"), "Cliente, data, operaio");
-    assert.deepEqual(await vociNav(pa), ["Oggi", "Agenda", "Nuovo", "Cerca", "Altro"]);
+    assert.deepEqual(await vociNav(pa), ["Oggi", "Agenda", "Crea", "Cerca", "Menu"]);
   });
   await prova("amministratore: «+ Nuovo» con tutte e quattro le voci; Nuovo intervento apre il modulo", async()=>{
     await apriNuovo(pa);
@@ -333,7 +333,7 @@ try{
     assert.equal(await pu.$eval("#mg-nuovo-rapportino", el=>!!el.offsetParent), false);
   });
   await prova("ufficio: «+ Nuovo» senza «Nuovo rapportino»", async()=>{
-    assert.deepEqual(await vociNav(pu), ["Oggi", "Agenda", "Nuovo", "Cerca", "Altro"]);
+    assert.deepEqual(await vociNav(pu), ["Oggi", "Agenda", "Crea", "Cerca", "Menu"]);
     await apriNuovo(pu);
     assert.deepEqual(await vociFoglio(pu), ["Nuovo intervento", "Nuovo cliente", "Ferie, malattia o permesso"]);
     await pu.keyboard.press("Escape");
@@ -354,7 +354,7 @@ try{
     const t = await p.$eval(".nav-tondo", e=>{ const a = e.getBoundingClientRect(), b = e.closest(".nav-btn").getBoundingClientRect(); return a.top >= b.top - 1 && a.bottom <= b.bottom + 1; });
     assert.ok(t);
     const tops = await p.$$eval("#mg-azioni .mg-az", bb=>bb.filter(b=>b.offsetParent).map(b=>Math.round(b.getBoundingClientRect().top)));
-    assert.equal(new Set(tops).size, 1, JSON.stringify(tops));
+    assert.equal(new Set(tops).size, 2, JSON.stringify(tops)); // due colonne da computer
   });
   await prova("routing: hash della vista, Indietro e refresh sulla stessa vista", async()=>{
     const p = pc.page;

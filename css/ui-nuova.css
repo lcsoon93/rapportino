@@ -1,0 +1,132 @@
+/* UI nuova da zero (20/12/2026), colori dal logo COMP.HAS:
+   pervinca #A5B3D0, contorno verde acqua #5E9C92, triangolo blu #2E6DA4, nero, grigio.
+   Principi: una azione evidente per schermata, righe grandi invece di riquadri,
+   niente ombre decorative, bordi netti, testo grande. */
+:root{
+  --brand:#46598C; --brand-scuro:#31436E; --brand-chiaro:#DCE3F2;
+  --pervinca:#A5B3D0; --pervinca-scuro:#46598C; --pervinca-chiaro:#E6EBF6;
+  --azzurro:#2E6DA4; --azzurro-chiaro:#E1ECF5;
+  --verde-logo:#2F7D74; --verde-chiaro:#E0EFEc;
+  --sfondo:#EEF1F8; --superficie:#FFFFFF; --testo:#14181F; --testo-2:#5A6472;
+  --bordo:#D5DCEC; --bordo-forte:#A5B3D0; --selezionato:#DCE3F2;
+  --r-card:18px; --r-btn:14px; --r-campo:12px;
+  --ombra-1:none; --ombra-2:0 10px 28px rgba(20,24,31,.14); --ombra-3:0 20px 48px rgba(20,24,31,.22);
+  --nav-h:68px;
+}
+body{background:var(--sfondo)}
+::selection{background:var(--pervinca)}
+
+/* ===== intestazione: barra bianca netta, marchio a sinistra ===== */
+.app-top{position:sticky;top:0;z-index:95;background:#fff;border-bottom:2px solid var(--bordo);
+  padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
+.app-logo{height:40px;border:none;border-radius:0;padding:0;box-shadow:none}
+.app-nome{font-size:17px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
+.app-sub{font-size:12px;letter-spacing:.4px}
+.icon-btn,.indietro{border:2px solid var(--bordo);border-radius:12px;background:#fff;color:var(--brand-scuro);box-shadow:none}
+
+/* ===== titoli: grandi, con triangolo del logo come marcatore ===== */
+.saluto{margin:16px 0 14px;padding:22px 20px;border-radius:20px;color:#fff;
+  background:linear-gradient(120deg,#31436E 0%,#46598C 55%,#2F7D74 130%)}
+.saluto h1{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.saluto p{color:#DCE3F2;font-size:15.5px;text-transform:capitalize}
+.vista-head{padding:20px 0 14px}
+.vista-head h1{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.vista-head .vh-sub{font-size:15px}
+.sezione-head{margin:26px 2px 12px}
+.sezione-head h2{font-size:15px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+.sezione-head h2::before{content:"▲";color:var(--azzurro);font-size:11px;margin-right:8px;vertical-align:2px}
+.gruppo-tit{letter-spacing:1.4px;color:var(--brand-scuro)}
+
+/* ===== Home: azioni come righe grandi a tutta larghezza, una sotto l'altra ===== */
+.mg-azioni4{display:flex;flex-direction:column;gap:10px}
+.mg-az{display:flex;flex-direction:row;align-items:center;gap:16px;width:100%;min-height:76px;
+  padding:14px 18px;border-radius:18px;border:2px solid var(--bordo);background:#fff;
+  text-align:left;box-shadow:none;cursor:pointer;font:inherit;color:var(--testo)}
+.mg-az:active{transform:scale(.99);background:var(--pervinca-chiaro)}
+.mg-az.pieno{background:var(--brand);border-color:var(--brand);color:#fff}
+.mg-az.pieno:active{background:var(--brand-scuro)}
+.mg-az-ic{flex:none;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:var(--pervinca-chiaro);color:var(--brand-scuro)}
+.mg-az.pieno .mg-az-ic{background:rgba(255,255,255,.18);color:#fff}
+.mg-az-testi{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;align-items:flex-start}
+.mg-az-tit{font-size:18px;font-weight:800}
+.mg-az small{font-size:14px;color:var(--testo-2)}
+.mg-az.pieno small{color:#DCE3F2}
+.mg-chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none}
+.mg-chips::-webkit-scrollbar{display:none}
+.mg-chip{flex:none;background:#fff;border:2px solid var(--bordo);border-radius:999px;
+  padding:8px 16px;font-size:14.5px;font-weight:600}
+.mg-chip b{font-size:17px;color:var(--brand-scuro)}
+
+/* ===== superfici piatte con bordo netto ===== */
+.card,.modulo{border:2px solid var(--bordo);border-radius:var(--r-card);box-shadow:none;background:#fff}
+.modulo{padding:20px 18px}
+.titolo{font-size:18px;font-weight:800}
+.titolo .t-icona{width:40px;height:40px;border-radius:12px;background:var(--pervinca-chiaro);color:var(--brand-scuro)}
+.stat{border:2px solid var(--bordo);border-radius:16px;box-shadow:none;background:#fff}
+.stat .stat-val{font-size:28px;font-weight:800}
+.int-cliente{font-size:18px;font-weight:800}
+.int-ora{border-radius:12px;background:var(--pervinca-chiaro);color:var(--brand-scuro);font-weight:800}
+.voce .v-ic{border-radius:12px}
+
+/* ===== pulsanti: pieni o contornati, mai ambigui ===== */
+.btn{border-radius:var(--r-btn);font-weight:800;box-shadow:none;border:2px solid transparent;min-height:52px}
+.btn:active{transform:scale(.98)}
+.btn-primario{background:var(--brand);color:#fff}
+.btn-primario:hover{background:var(--brand-scuro)}
+.btn-secondario{background:#fff;border-color:var(--bordo-forte);color:var(--brand-scuro)}
+.btn-xl{min-height:60px;font-size:18px;border-radius:16px;box-shadow:none}
+.link-btn{color:var(--azzurro);font-weight:800}
+.aggiungi,.fasce-add,.mat-add{border-radius:14px;border:2px dashed var(--bordo-forte);background:#fff;color:var(--brand-scuro);font-weight:800}
+
+/* ===== campi: bordo spesso, etichette scure ===== */
+label{font-size:14.5px;font-weight:700;color:var(--testo)}
+input,textarea,select{background:#fff;border:2px solid var(--bordo);border-radius:var(--r-campo);min-height:52px}
+input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-chiaro);outline:none}
+.cerca-input input{min-height:58px;border-radius:16px;border-color:var(--bordo-forte);font-size:17px}
+
+/* ===== segmenti e chip: scorrimento orizzontale con aggancio ===== */
+.seg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#fff;border:2px solid var(--bordo);
+  border-radius:16px;padding:5px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;scroll-snap-align:start;border-radius:11px;min-height:48px;font-weight:700;padding:0 18px}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--brand);color:#fff;box-shadow:none}
+.chip,.chip-az{border-radius:999px;border:2px solid var(--bordo);background:#fff;font-weight:700}
+.cerca-chips,.chip-riga{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.cerca-chips::-webkit-scrollbar,.chip-riga::-webkit-scrollbar{display:none}
+
+/* ===== fogli e barra azioni ===== */
+.foglio-pannello{border-radius:24px 24px 0 0;border-top:3px solid var(--pervinca)}
+.barra{background:rgba(238,241,248,.96);border-top:2px solid var(--bordo)}
+.barra .dentro{gap:10px}
+.toast{background:var(--testo);border-radius:14px;font-weight:700}
+
+/* ===== navigazione telefono: barra piatta, attiva piena, Crea verde logo ===== */
+@media (max-width:1199px){
+  .navbar{background:#fff;border-top:2px solid var(--bordo);box-shadow:none}
+  .navbar .nav-in{height:calc(var(--nav-h) + var(--safe-b));padding:6px 8px calc(6px + var(--safe-b))}
+  .nav-btn{border-radius:14px;color:var(--testo-2);font-size:12.5px;font-weight:700;gap:2px}
+  .nav-btn .nav-pill{width:auto;height:auto;background:none!important}
+  .nav-btn[aria-current="page"]{background:var(--brand-chiaro);color:var(--brand-scuro)}
+  .nav-tondo{width:50px;height:50px;margin-top:0;border-radius:16px;border:none;
+    background:var(--verde-logo);color:#fff;box-shadow:none}
+  .nav-btn.nav-nuovo{color:var(--verde-logo)}
+  body{padding-bottom:calc(var(--nav-h) + var(--safe-b) + 28px)}
+}
+
+/* ===== computer: rail pervinca chiara, attiva blu scuro ===== */
+@media (min-width:1200px){
+  .navbar{background:var(--pervinca-chiaro);border-right:2px solid var(--bordo);box-shadow:none}
+  .app-top{position:fixed;width:var(--rail-w);background:var(--pervinca-chiaro);border-bottom:none;border-right:2px solid var(--bordo)}
+  .app-titolo{display:none}
+  .app-logo{height:44px}
+  .app-nome{color:var(--testo)}
+  .app-sub{color:var(--testo-2)}
+  .nav-btn{color:var(--brand-scuro);border-radius:12px;font-weight:700}
+  .nav-btn:hover{background:#fff}
+  .nav-btn[aria-current="page"],.nav-btn[aria-current="page"]:hover{background:var(--brand);color:#fff}
+  .nav-btn.nav-nuovo{background:var(--verde-logo);color:#fff}
+  .nav-btn.nav-nuovo:hover{background:#25665E}
+  .saluto{padding:26px 28px}
+  .mg-azioni4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+}

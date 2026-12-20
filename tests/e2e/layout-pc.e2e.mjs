@@ -175,8 +175,8 @@ try{
     const nuovo = await rett(p, '.navbar .nav-btn[data-voce="nuovo"]'), oggi = await rett(p, '.navbar .nav-btn[data-voce="giornata"]');
     assert.ok(nuovo.b <= oggi.t, "Nuovo sopra Oggi");
     assert.ok(nuovo.t >= top.b, "Nuovo sotto il marchio");
-    const sfondo = await p.$eval('.navbar .nav-btn[data-voce="nuovo"]', b=>getComputedStyle(b).backgroundImage);
-    assert.match(sfondo, /linear-gradient/);
+    const sfondo = await p.$eval('.navbar .nav-btn[data-voce="nuovo"]', b=>getComputedStyle(b).backgroundColor);
+    assert.equal(sfondo, "rgb(47, 125, 116)"); // verde del logo
     assert.equal(await p.$eval(".app-top .icon-btn", b=>getComputedStyle(b).display), "none");
     // il contenuto non finisce sotto il menu
     assert.ok((await rett(p, "#mg-saluto")).l > nav.r);
@@ -272,10 +272,10 @@ try{
   await prova("telefono: menu in basso, riquadri grandi due per riga, «Nuovo» come foglio", async()=>{
     const t = tel.page;
     const nav = await rett(t, ".navbar");
-    assert.ok(nav.b <= 844 && nav.b >= 820 && nav.w >= 350 && nav.l >= 8, JSON.stringify(nav)); // barra flottante
+    assert.ok(nav.b === 844 && nav.w === 390, JSON.stringify(nav)); // barra piatta a tutta larghezza
     const tiles = await t.$$eval("#mg-azioni .mg-az", bb=>bb.filter(b=>b.offsetParent).map(b=>{ const r = b.getBoundingClientRect(); return [Math.round(r.top), r.height]; }));
-    assert.equal(new Set(tiles.map(x=>x[0])).size, 2);
-    assert.ok(tiles.every(x=>x[1] >= 120));
+    assert.equal(new Set(tiles.map(x=>x[0])).size, tiles.length); // una azione per riga
+    assert.ok(tiles.every(x=>x[1] >= 72));
     await t.click('.navbar .nav-btn[data-voce="nuovo"]');
     await t.waitForSelector(".foglio.scelta", { timeout: 5000 });
     assert.equal(await t.$(".foglio.scelta.ancorato"), null);
