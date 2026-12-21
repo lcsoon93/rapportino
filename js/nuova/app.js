@@ -30,6 +30,20 @@ function toast(testo){
   document.body.appendChild(t); setTimeout(()=>t.remove(), 3400);
 }
 function caricamento(){ app.innerHTML = '<div class="caricamento">Un attimo…</div>'; }
+function erroreSemplice(e){
+  const m = String((e && e.message) || e || "");
+  if(/failed to fetch|network|load failed|connessione/i.test(m)) return "Nessuna connessione. Controlla la rete e riprova.";
+  if(/jwt|sessione|401/i.test(m)) return "Sessione scaduta: esci e accedi di nuovo.";
+  if(/permission|policy|row-level|42501/i.test(m)) return "Operazione non consentita per il tuo account.";
+  if(/ore lavorate/i.test(m)) return "Indica le ore lavorate (dalle–alle) per completare.";
+  if(/attivit/i.test(m)) return "Descrivi cosa hai fatto per completare.";
+  if(/indexeddb|database locale|idb/i.test(m)) return "Archivio del telefono non disponibile: chiudi e riapri l'app.";
+  return m && m.length < 140 && !/[{}<>]/.test(m) ? m : "Qualcosa non ha funzionato. Riprova tra un attimo.";
+}
+function bloccoErrore(e, azione){
+  return `<div class="vuoto"><b>Non riesco a caricare.</b><br>${esc(erroreSemplice(e))}<br><br>
+    <button class="secondario" data-riprova>Riprova</button></div>`;
+}
 
 // ---------------------------------------------------------------- accesso
 function schermataAccesso(messaggio = "", modoPin = localStorage.getItem("nuova-modo") === "pin"){
@@ -96,8 +110,8 @@ async function vai(v){
     else if(v === "trova") await vistaTrova();
     else vistaMenu();
   }catch(e){
-    struttura("Qualcosa non va", "", `<div class="vuoto">Non riesco a leggere i dati.<br>${esc(e.message || e)}<br><br>
-      <button class="secondario" onclick="location.reload()">Riprova</button></div>`);
+    struttura("Qualcosa non va", "", bloccoErrore(e));
+    app.querySelector("[data-riprova]").onclick = ()=>vai(v);
   }
 }
 
@@ -236,13 +250,14 @@ function vistaCrea(){
 
 // ---------------------------------------------------------------- Trova
 async function vistaTrova(){
-  struttura("Trova", "Cerca tra rapportini, clienti e interventi", `
+  struttura("Trova", "Un solo posto per cercare: rapportini, clienti e interventi", `
     <div class="ricerca"><span aria-hidden="true">⌕</span>
       <input id="q" type="search" placeholder="Nome, cliente, lavoro…" value="${esc(testoTrova)}" autocomplete="off"></div>
     <div class="linguette" role="group" aria-label="Cosa cercare">
       ${[["rapportini", "Rapportini"], ["clienti", "Clienti"], ["interventi", "Interventi"]].map(([id, e])=>`
         <button type="button" data-scheda="${id}" aria-pressed="${schedaTrova === id}">${e}</button>`).join("")}
     </div>
+    <div id="ambito" class="sotto" style="text-transform:none;margin-bottom:12px"></div>
     <div id="risultati"><div class="caricamento">Cerco…</div></div>
   `);
   const q = document.getElementById("q");
@@ -252,7 +267,13 @@ async function vistaTrova(){
   await cerca();
   async function cerca(){
     const box = document.getElementById("risultati");
+    const ambito = document.getElementById("ambito");
     if(!box) return;
+    if(ambito) ambito.innerHTML = (testoTrova
+      ? `Cerco “${esc(testoTrova)}” in ${schedaTrova}. <button type="button" class="link" id="azzera" style="width:auto;padding:4px">Azzera ricerca</button>`
+      : `Mostro gli ultimi ${schedaTrova} visibili a te.`);
+    const az = document.getElementById("azzera");
+    if(az) az.onclick = ()=>{ testoTrova = ""; vistaTrova(); };
     try{
       if(schedaTrova === "rapportini"){
         const elenco = await rapportini({ testo: testoTrova || undefined });
@@ -281,12 +302,13 @@ async function vistaTrova(){
         box.innerHTML = filtrati.length ? filtrati.slice(0, 60).map(cartaIntervento).join("") : `<div class="vuoto">Nessun intervento trovato.</div>`;
         collegaInterventi(filtrati);
       }
-    }catch(e){ box.innerHTML = `<div class="vuoto">Ricerca non riuscita: ${esc(e.message || e)}</div>`; }
+    }catch(e){ box.innerHTML = bloccoErrore(e);
+      box.querySelector("[data-riprova]").onclick = cerca; }
   }
 }
 
 // ---------------------------------------------------------------- Menu
-function vistaMenu(){
+function vistaMenuVecchia(){
   struttura("Menu", `${nome()} · ${profilo ? profilo.ruolo : ""}`, `
     <div class="sezione">Documenti e azienda</div>
     <button type="button" class="voce" data-vai="index.html#altro"><span><b>Stampe, report e strumenti</b>
@@ -531,7 +553,7 @@ function formRapportino(intervento, esistente){
       <div class="due">
         <div class="campo"><label for="r-data">Giorno *</label><input id="r-data" type="date" value="${esc(r.data || oggiISO())}" required></div>
         <div class="campo"><label for="r-esito">Esito</label>
-          <select id="r-esito">${["Completato", "Da completare", "Da riprogrammare"].map(x=>`<option ${r.esito === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+          <select id="r-esito" required><option value="" ${r.esito ? "" : "selected"} disabled>Scegli l'esito</option>${["Completato", "Da completare", "Da riprogrammare"].map(x=>`<option ${r.esito === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
       </div>
       <div class="due">
         <div class="campo"><label for="r-dalle">Dalle</label><input id="r-dalle" type="time" value="${esc(String(oreMie.dalle || "08:00").slice(0,5))}"></div>
@@ -551,6 +573,7 @@ function formRapportino(intervento, esistente){
           <canvas id="r-firma" width="640" height="220" style="width:100%;height:150px;background:#fff;border:1px solid var(--bordo);border-radius:18px;touch-action:none"></canvas>
           <button class="link" type="button" id="r-firma-pulisci">Cancella firma</button></div>
       </details>
+      <p class="sotto" style="text-transform:none;margin:10px 0">Stato: <b>non salvato</b> finché non tocchi Completa o Salva bozza.</p>
       <div class="errore" role="alert"></div>
       <button class="primario" type="submit" data-completa="1">Completa rapportino</button>
       <button class="secondario" type="submit" data-completa="0" style="margin-top:10px">Salva bozza</button>
@@ -606,7 +629,7 @@ function formRapportino(intervento, esistente){
       vai("oggi");
     }catch(err){
       btn.disabled = false; btn.textContent = testoBtn;
-      velo.querySelector(".errore").textContent = "Non salvato: " + (err.message || err);
+      velo.querySelector(".errore").textContent = "Non salvato. " + erroreSemplice(err);
     }
   };
 }
@@ -658,7 +681,31 @@ async function formIntervento(cliente){
       chiudiFoglio(); toast("Intervento programmato" + (operai.length ? " e assegnato." : " (nessun operaio assegnato).")); vai("lavoro");
     }catch(err){
       btn.disabled = false; btn.textContent = "Programma";
-      velo.querySelector(".errore").textContent = "Non salvato: " + (err.message || err);
+      velo.querySelector(".errore").textContent = "Non salvato. " + erroreSemplice(err);
     }
   };
+}
+
+// ---------------------------------------------------------------- P1: menu per intenzione
+function vistaMenu(){
+  const admin = profilo && (profilo.ruolo === "admin" || profilo.ruolo === "company");
+  struttura("Menu", nome() + " · " + (profilo ? profilo.ruolo : ""), `
+    <div class="sezione">Il mio lavoro</div>
+    <button type="button" class="voce" data-nuova="trova"><span><b>Trova rapportini, clienti, interventi</b>
+      <small>La ricerca unica, senza duplicati</small></span><span class="freccia">›</span></button>
+    <button type="button" class="voce" data-nuova="oggi"><span><b>Chiudi giornata</b>
+      <small>Controlli di fine giornata in Oggi</small></span><span class="freccia">›</span></button>
+    ${admin ? `<div class="sezione">Amministrazione</div>
+    <button type="button" class="voce" data-vai="index.html#altro"><span><b>Stampe, report e strumenti</b>
+      <small>PDF, report ore, AI, utenti, notifiche (app attuale)</small></span><span class="freccia">›</span></button>` : ""}
+    <div class="sezione">Strumenti</div>
+    <button type="button" class="voce" data-vai="index.html"><span><b>App attuale</b>
+      <small>La versione completa di sempre</small></span><span class="freccia">›</span></button>
+    <div class="sezione">Il mio account</div>
+    <button type="button" class="voce" id="esci"><span><b>Esci</b><small>Chiudi la sessione su questo telefono</small></span><span class="freccia">›</span></button>
+    <p class="sotto" style="margin-top:26px;text-transform:none">Nuova app · P1 del 21/12/2026<br>Stessi dati e stesso account dell'app attuale.</p>
+  `);
+  app.querySelectorAll("[data-vai]").forEach(b=>b.onclick = ()=>{ location.href = b.dataset.vai; });
+  app.querySelectorAll("[data-nuova]").forEach(b=>b.onclick = ()=>vai(b.dataset.nuova));
+  document.getElementById("esci").onclick = async ()=>{ await esci(); profilo = null; schermataAccesso(); };
 }

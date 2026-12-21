@@ -197,3 +197,8 @@ body{background:#F4F5F7}
 .campo input,.campo textarea,.campo select{border-color:#C6CEDD}
 .campo label{color:#46536A}
 details summary{cursor:pointer}
+
+/* P1: maiuscole normali, scheletro caricamento */
+.sotto{text-transform:none}
+.caricamento{animation:pulsa 1.2s ease-in-out infinite}
+@keyframes pulsa{0%,100%{opacity:.55}50%{opacity:1}}
