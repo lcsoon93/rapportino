@@ -37,10 +37,12 @@ const PERMESSI = {
 // navigazione in basso per ruolo: [id, etichetta, icona, vista]. Stesse cinque posizioni per tutti;
 // "nuovo" (vista null) e' il pulsante tondo al centro che apre il foglio «Nuovo» (modules/menu-nuovo.js).
 // L'elenco dei rapportini e' in Cerca; PDF del giorno/mese e report ore in Altro -> Stampe e report.
+// Redesign 21/12/2026: sei destinazioni chiare. Rapportini e Clienti aprono la ricerca
+// sulla linguetta giusta (vista "cerca:rapportini" / "cerca:clienti", gestita in navigation.js).
 const NAV = {
-  admin:   [["giornata", "Oggi", "home", "giornata"], ["agenda", "Lavoro", "cal", "interventi"], ["nuovo", "Crea", "plus", null], ["cerca", "Trova", "search", "cerca"], ["altro", "Menu", "grid", "altro"]],
-  company: [["giornata", "Oggi", "home", "giornata"], ["agenda", "Lavoro", "cal", "interventi"], ["nuovo", "Crea", "plus", null], ["cerca", "Trova", "search", "cerca"], ["altro", "Menu", "grid", "altro"]],
-  worker:  [["giornata", "Oggi", "home", "giornata"], ["agenda", "Lavoro", "cal", "cal"], ["nuovo", "Crea", "plus", null], ["cerca", "Trova", "search", "cerca"], ["altro", "Menu", "grid", "altro"]],
+  admin:   [["giornata", "Oggi", "home", "giornata"], ["agenda", "Agenda", "cal", "interventi"], ["rapportini", "Rapportini", "file", "cerca:rapportini"], ["nuovo", "Nuovo", "plus", null], ["clienti", "Clienti", "users", "cerca:clienti"], ["altro", "Gestione", "grid", "altro"]],
+  company: [["giornata", "Oggi", "home", "giornata"], ["agenda", "Agenda", "cal", "interventi"], ["rapportini", "Rapportini", "file", "cerca:rapportini"], ["nuovo", "Nuovo", "plus", null], ["clienti", "Clienti", "users", "cerca:clienti"], ["altro", "Gestione", "grid", "altro"]],
+  worker:  [["giornata", "Oggi", "home", "giornata"], ["agenda", "Agenda", "cal", "cal"], ["rapportini", "Rapportini", "file", "cerca:rapportini"], ["nuovo", "Nuovo", "plus", null], ["clienti", "Clienti", "users", "cerca:clienti"], ["altro", "Gestione", "grid", "altro"]],
 };
 const VISTA_INIZIALE = { admin: "giornata", company: "giornata", worker: "giornata" };
 

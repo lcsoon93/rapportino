@@ -21,7 +21,7 @@ import { apriCambioPassword, apriPin, esciDallApp } from "../modules/accesso.js"
 import { apriModuloIntervento, chiudiModuloIntervento, disegnaInterventi, spostaPeriodoInterventi } from "../modules/gestione-interventi.js";
 import { aggiungiFotoRapportino, aggiungiMaterialeRapportino, aggiungiOreRapportino, apriRapportino, chiudiRapportino, completaRapportino, eliminaRapportinoAperto, impostaModalitaRapportino, inviaFotoOra, menuRapportino, nuovoRapportinoAutonomo, pdfRapportino, rapportinoPerIntervento, riapriRapportinoAperto, risolviConflitto, salvaBozzaRapportino } from "../modules/modulo-rapportino.js";
 import { nuovoRapportinoGuidato } from "../modules/nuovo-rapportino.js";
-import { apriCerca, apriSceltaMese, cercaDigitato, cercaScheda, disegnaCerca, interruttoreBozze, scegliGiornoCerca, scegliMeseCerca, scegliOperaioCerca, spostaGiornoCerca, spostaMeseCerca, stampaMeseDaCerca, togliGiornoCerca } from "../modules/cerca.js";
+import { apriCerca, apriSceltaMese, cercaDigitato, cercaScheda, disegnaCerca, interruttoreBozze, ordineCerca, scegliGiornoCerca, scegliMeseCerca, scegliOperaioCerca, spostaGiornoCerca, spostaMeseCerca, stampaMeseDaCerca, togliGiornoCerca } from "../modules/cerca.js";
 import { disegnaArchivio, pdfRapporto, spostaMeseArchivio } from "../modules/consultazione.js";
 import { apriMenuNuovo, segnaAssenza } from "../modules/menu-nuovo.js";
 import { apriReportOre, azzeraPDFMese, condividiPDFMese, preparaPDFMese, spostaMesePDF, stampaPeriodo } from "../modules/stampa-mese.js";
@@ -40,7 +40,7 @@ Object.assign(window, {
   collegaBotTelegram, statoBotTelegram,
   apriFormAssenza, chiudiFormAssenza, dataAssenza, eliminaAssenzaUI, salvaAssenzaUI, tipoAssenza,
   mostraVista,
-  apriCerca, apriSceltaMese, cercaDigitato, cercaScheda, disegnaCerca, interruttoreBozze, scegliGiornoCerca, scegliMeseCerca, scegliOperaioCerca, spostaGiornoCerca, spostaMeseCerca, stampaMeseDaCerca, togliGiornoCerca,
+  apriCerca, apriSceltaMese, cercaDigitato, cercaScheda, disegnaCerca, interruttoreBozze, ordineCerca, scegliGiornoCerca, scegliMeseCerca, scegliOperaioCerca, spostaGiornoCerca, spostaMeseCerca, stampaMeseDaCerca, togliGiornoCerca,
   vaiASezione, attivaNotificheUI, disattivaNotificheUI, provaNotificaUI,
   disegnaMese, disegnaSettimana, eliminaGiorno, eliminaGiornoMese, spostaMese, spostaSettimana,
   apriCliente, chiudiSchedaCliente, eseguiRicerca, importaClientiUI, nuovoClienteUI, nuovoPerCliente,

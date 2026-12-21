@@ -33,7 +33,7 @@ export async function apriMenuNuovo(){
   try{
     // da computer (menu laterale con le voci per esteso) il foglio si apre come tendina sotto «Nuovo»
     const ancora = matchMedia("(min-width: 1200px)").matches ? document.querySelector(".navbar .nav-nuovo") : null;
-    scelta = await scegli({ titolo: "Crea", gruppi: [{ voci: vociNuovo() }], ancora });
+    scelta = await scegli({ titolo: "Nuovo", gruppi: [{ voci: vociNuovo() }], ancora });
   }finally{ aperto = false; }
   if(scelta === "intervento") return apriModuloIntervento();
   if(scelta === "rapportino") return nuovoRapportinoGuidato();

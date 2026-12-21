@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="./css/components.css">
 <link rel="stylesheet" href="./css/responsive.css">
 <link rel="stylesheet" href="./css/app-nuova.css">
+<link rel="stylesheet" href="./css/redesign.css">
 <script>
 // Avviso di avvio: se l'app non parte (errore di caricamento o di sintassi, file mancante, avvio bloccato)
 // al posto della pagina bianca compare il messaggio d'errore, da inviare a chi gestisce l'app.
@@ -362,7 +363,10 @@
       <div class="mg-chips" id="mg-riepilogo" aria-label="Riepilogo di oggi">
         <span class="mg-chip"><b id="mg-tot">0</b> <span id="mg-tot-lab">interventi</span></span>
         <span class="mg-chip ok"><b id="mg-completati">0</b> <span id="mg-completati-lab">completati</span></span>
-        <span class="mg-chip" title="Ore lavorate oggi"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><b id="mg-ore">0h</b> <span class="sr">lavorate oggi</span></span>
+        <span class="mg-chip att" title="Interventi ancora da svolgere"><b id="mg-dasvolgere">0</b> <span>da svolgere</span></span>
+        <span class="mg-chip att" title="Rapportini da completare (bozze)"><b id="mg-bozze-n">0</b> <span>rapportini da completare</span></span>
+        <span class="mg-chip err nascosto" id="mg-urgenti-chip" title="Attività urgenti"><b id="mg-urgenti">0</b> <span>urgenti</span></span>
+        <span class="mg-chip" title="Ore lavorate oggi"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><b id="mg-ore">0h</b> <span>ore oggi</span></span>
       </div>
 
       <!-- da computer: a sinistra il lavoro di oggi, a destra programmazione, assenze, orario (sul telefono una colonna, stesso ordine) -->
@@ -449,11 +453,13 @@
           </div>
         </div>
         <div class="msg-info" id="as-msg" role="status" aria-live="polite"></div>
+        <div id="as-calendario" aria-label="Disponibilità prossimi 14 giorni"></div>
         <div id="as-elenco"></div>
       </div>
 
       <div class="card orario-g" id="home-orario" data-permesso="report">
-          <div class="og-testa"><h2>Orario della giornata</h2><span class="og-ore" id="og-ore">9 ore</span></div>
+          <div class="og-testa"><h2>Gestione ore giornaliere</h2><span class="og-ore" id="og-ore">9 ore</span></div>
+          <p class="og-nota">Orario giornaliero predefinito 08:00–17:00, modificabile per singolo giorno. È diverso dagli orari dei singoli interventi e dalle ore effettivamente lavorate nei rapportini; con «Escludi dal monte ore» il giorno non si somma.</p>
           <label class="og-giorno" for="og-giorno">Giorno<input type="date" id="og-giorno" onchange="disegnaOrarioGiornata()"></label>
           <div class="og-campi">
             <label for="og-dalle">Dalle<input type="time" id="og-dalle" onchange="cambiaOrarioGiorno()"></label>
@@ -559,7 +565,7 @@
 
   <!-- ================= CALENDARIO: selettore Settimana / Mese ================= -->
   <div id="cal-testa" class="nascosto">
-    <div class="vista-head"><div class="vh-testi"><h1>Lavoro</h1><div class="vh-sub">Interventi programmati e da fare</div></div></div>
+    <div class="vista-head"><div class="vh-testi"><h1>Agenda</h1><div class="vh-sub">Calendario e pianificazione degli interventi</div></div></div>
     <div class="seg" role="group" aria-label="Vista dell'agenda">
       <button type="button" id="seg-elenco" aria-pressed="false" data-permesso="interventi.gestisci" onclick="mostraVista('interventi')">Elenco</button>
       <button type="button" id="seg-giorno" aria-pressed="false" onclick="mostraVista('calgiorno')">Giorno</button>
@@ -669,7 +675,7 @@
 
   <!-- ================= CLIENTI ================= -->
   <section id="vista-cerca" class="nascosto">
-    <div class="vista-head"><div class="vh-testi"><h1>Trova</h1><div class="vh-sub">Rapportini, clienti e interventi</div></div></div>
+    <div class="vista-head"><div class="vh-testi"><h1>Rapportini</h1><div class="vh-sub">Elenco, consultazione e gestione dei rapportini</div></div></div>
     <div class="seg cerca-seg" role="tablist" aria-label="Cosa cercare" id="cerca-schede">
       <button type="button" role="tab" id="cerca-tab-rapportini" aria-controls="cerca-p-rapportini" aria-selected="true" onclick="cercaScheda('rapportini')">Rapportini</button>
       <button type="button" role="tab" id="cerca-tab-clienti" aria-controls="cerca-p-clienti" aria-selected="false" tabindex="-1" onclick="cercaScheda('clienti')">Clienti</button>
@@ -697,6 +703,9 @@
         </div>
         <select id="cr-operaio" class="chip-scelta" data-permesso="rapportini.consulta" aria-label="Operaio" onchange="scegliOperaioCerca(this)"><option value="">Tutti gli operai</option></select>
         <button type="button" class="chip" id="cr-bozze" aria-pressed="false" onclick="interruttoreBozze()">Solo bozze</button>
+        <select id="cr-ordine" class="chip-scelta" aria-label="Ordinamento" onchange="ordineCerca(this)">
+          <option value="recenti">Più recenti</option><option value="vecchi">Più vecchi</option><option value="cliente">Cliente A–Z</option>
+        </select>
       </div>
       <p class="elenco-nota" id="cr-nota" role="status" aria-live="polite"></p>
       <div id="cr-elenco"></div>
@@ -737,11 +746,11 @@
 
   <!-- ================= ALTRO ================= -->
   <section id="vista-altro" class="nascosto">
-    <div class="vista-head"><div class="vh-testi"><h1>Menu</h1><div class="vh-sub">Documenti, dati, azienda e account</div></div></div>
+    <div class="vista-head"><div class="vh-testi"><h1>Gestione</h1><div class="vh-sub">Report, azienda, strumenti, impostazioni e archivio</div></div></div>
     <div class="altro-griglia">
       <div>
         <div class="gruppo" data-permesso="vista.rapporti">
-          <div class="gruppo-tit">Documenti</div>
+          <div class="gruppo-tit">Report e documenti</div>
           <div class="card">
             <button type="button" class="voce" id="altro-stampe" onclick="mostraVista('rapporti')"><span class="v-ic azzurro"><svg class="i"><use href="#i-printer"/></svg></span><span class="v-testi"><span class="v-tit">Stampe e report</span><span class="v-sub">PDF dei rapportini del giorno e del mese, report ore</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
             <label class="check" style="padding:14px 16px">
@@ -752,14 +761,14 @@
           </div>
         </div>
         <div class="gruppo" data-permesso="vista.storico vista.cerca">
-          <div class="gruppo-tit">Dati</div>
+          <div class="gruppo-tit">Archivio</div>
           <div class="card">
             <button type="button" class="voce" id="altro-anagrafica" data-permesso="clienti.consulta" onclick="apriCerca('clienti')"><span class="v-ic azzurro"><svg class="i"><use href="#i-users"/></svg></span><span class="v-testi"><span class="v-tit">Anagrafica clienti</span><span class="v-sub">Schede clienti: nome, indirizzo, telefono, email, P. IVA</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
             <button type="button" class="voce" data-permesso="vista.storico" onclick="mostraVista('storico')"><span class="v-ic pervinca"><svg class="i"><use href="#i-search"/></svg></span><span class="v-testi"><span class="v-tit">Storico</span><span class="v-sub">Interventi e rapportini: filtri, ricerca, ore, foto e PDF</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
           </div>
         </div>
         <div class="gruppo" data-permesso="ai.ricerca ai.assistente">
-          <div class="gruppo-tit">Assistente AI</div>
+          <div class="gruppo-tit">Strumenti · Funzioni AI</div>
           <div class="card ai-card">
             <label for="ai-domanda">Chiedi o cerca nei dati</label>
             <textarea id="ai-domanda" rows="2" maxlength="500" placeholder="Es. quante ore per il cliente Rossi a ottobre? · interventi urgenti ancora aperti"></textarea>
@@ -779,9 +788,9 @@
           </div>
         </div>
         <div class="gruppo" data-permesso="utenti.gestisci">
-          <div class="gruppo-tit">Azienda</div>
+          <div class="gruppo-tit">Gestione aziendale</div>
           <div class="card">
-            <button type="button" class="voce" onclick="mostraVista('utenti')"><span class="v-ic"><svg class="i"><use href="#i-shield"/></svg></span><span class="v-testi"><span class="v-tit">Gestione utenti</span><span class="v-sub">Nomi, ruoli, PIN; operai: crea, disattiva, password</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+            <button type="button" class="voce" onclick="mostraVista('utenti')"><span class="v-ic"><svg class="i"><use href="#i-shield"/></svg></span><span class="v-testi"><span class="v-tit">Utenti e operai</span><span class="v-sub">Nomi, ruoli, PIN; operai: crea, disattiva, password</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
           </div>
           <div class="card tg-card">
             <div class="gruppo-tit" style="margin:0 0 4px">Bot Telegram (rapportini da messaggi e vocali)</div>
@@ -796,7 +805,7 @@
       </div>
       <div>
         <div class="gruppo">
-          <div class="gruppo-tit">Account</div>
+          <div class="gruppo-tit">Impostazioni</div>
           <div class="card">
             <div class="info-riga"><span>Utente</span><b id="altro-utente">—</b></div>
             <button type="button" class="voce" onclick="apriPin()"><span class="v-ic"><svg class="i"><use href="#i-lock"/></svg></span><span class="v-testi"><span class="v-tit">PIN di accesso</span><span class="v-sub">Accedi con 6 cifre invece della password</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
@@ -814,17 +823,17 @@
           </div>
         </div>
         <div class="gruppo" data-permesso="vista.archivio">
-          <div class="gruppo-tit">Vecchia app</div>
+          <div class="gruppo-tit">Archivio · Vecchia app</div>
           <div class="card">
             <button type="button" class="voce" onclick="mostraVista('archivio')"><span class="v-ic"><svg class="i"><use href="#i-file"/></svg></span><span class="v-testi"><span class="v-tit">Archivio vecchia app</span><span class="v-sub">Giornate del foglio giornaliero, backup (i lavori sono già tra i rapportini)</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
           </div>
         </div>
         <div class="gruppo">
-          <div class="gruppo-tit">Informazioni</div>
+          <div class="gruppo-tit">Impostazioni · Informazioni</div>
           <div class="card">
             <div class="info-riga"><span>Sincronizzazione server</span><b id="info-sinc">—</b></div>
             <div class="info-riga"><span>Invio mail a</span><b id="info-mail">—</b></div>
-            <div class="info-riga"><span>Versione app</span><b id="info-versione">App nuova · 20/12/2026</b></div>
+            <div class="info-riga"><span>Versione app</span><b id="info-versione">Redesign UX/UI · 21/12/2026</b></div>
           </div>
         </div>
       </div>
@@ -961,9 +970,14 @@
       <button type="button" class="rf-modo-btn attivo" id="rf-modo-rapido" onclick="impostaModalitaRapportino('rapido')"><svg class="i"><use href="#i-clock"/></svg>Veloce</button>
       <button type="button" class="rf-modo-btn" id="rf-modo-completo" onclick="impostaModalitaRapportino('completo')"><svg class="i"><use href="#i-file"/></svg>Completo</button>
     </div>
+    <nav class="rf-sezioni" aria-label="Sezioni del rapportino">
+      <a href="#rf-sez-1">1 Intervento</a><a href="#rf-sez-2">2 Lavoro</a><a href="#rf-sez-3">3 Ore</a>
+      <a href="#rf-sez-4">4 Materiali</a><a href="#rf-sez-5">5 Foto</a><a href="#rf-sez-6">6 Firma</a>
+    </nav>
+    <p class="elenco-nota" id="rf-salvataggio">Salvataggio automatico attivo: le modifiche si salvano da sole, anche senza rete.</p>
     <form id="rap-form" novalidate>
       <div class="modulo">
-        <div class="titolo"><span class="t-icona"><svg class="i"><use href="#i-file"/></svg></span>Cliente e intervento</div>
+        <div class="titolo" id="rf-sez-1"><span class="t-icona"><svg class="i"><use href="#i-file"/></svg></span>1 · Intervento</div>
         <div class="due">
           <div><label for="rf-data">Data</label><input type="date" id="rf-data" required></div>
           <div><label for="rf-esito">Esito</label><select id="rf-esito"><option>Completato</option><option>Da ultimare</option></select></div>
@@ -973,14 +987,14 @@
         <div class="campo rf-extra"><label for="rf-telefono">Telefono</label><input type="tel" id="rf-telefono" inputmode="tel" autocomplete="off" maxlength="60"></div>
         <div class="campo rf-extra"><label for="rf-tipologia">Tipologia</label>
           <select id="rf-tipologia"><option value="">—</option><option>Manutenzione ordinaria</option><option>Guasto / straordinaria</option><option>Nuovo impianto</option><option>Garanzia</option></select></div>
-        <div class="campo"><label for="rf-attivita">Attività svolte</label><textarea id="rf-attivita" placeholder="Cosa avete fatto (anche appunti veloci: l'assistente può scrivere la descrizione)" rows="4"></textarea>
+        <div class="campo"><label for="rf-attivita" id="rf-sez-2">2 · Lavoro svolto — attività svolte</label><textarea id="rf-attivita" placeholder="Cosa avete fatto (anche appunti veloci: l'assistente può scrivere la descrizione)" rows="4"></textarea>
           <div class="ai-barra rf-solo-bozza" data-permesso="ai.rapportino" role="group" aria-label="Assistente AI">
             <button type="button" class="ai-btn" id="rf-ai-genera" onclick="aiTestoRapportino('genera')"><svg class="i"><use href="#i-ai"/></svg>Da appunti</button>
             <button type="button" class="ai-btn" id="rf-ai-migliora" onclick="aiTestoRapportino('migliora')"><svg class="i"><use href="#i-ai"/></svg>Migliora</button>
             <button type="button" class="ai-btn" id="rf-ai-correggi" onclick="aiTestoRapportino('correggi')">Correggi</button>
             <button type="button" class="ai-btn" id="rf-ai-suggerimenti" onclick="aiSuggerimentiRapportino()">Suggerimenti</button>
           </div></div>
-        <div class="campo rf-extra"><label>Materiale utilizzato</label><div id="rf-materiali"></div>
+        <div class="campo rf-extra" id="rf-sez-4"><label>4 · Materiali utilizzati</label><div id="rf-materiali"></div>
           <button type="button" class="mat-add" onclick="aggiungiMaterialeRapportino()"><svg class="i"><use href="#i-plus"/></svg>Riga materiale</button></div>
         <div class="campo rf-extra"><label for="rf-note">Note</label><textarea id="rf-note" rows="2"></textarea></div>
         <div id="rf-followup" class="rf-followup nascosto">
@@ -995,13 +1009,13 @@
       </div>
 
       <div class="modulo">
-        <div class="titolo"><span class="t-icona pervinca"><svg class="i"><use href="#i-clock"/></svg></span>Ore lavorate<span class="t-num" id="rf-totale-ore">0 ore</span></div>
+        <div class="titolo" id="rf-sez-3"><span class="t-icona pervinca"><svg class="i"><use href="#i-clock"/></svg></span>3 · Ore e personale<span class="t-num" id="rf-totale-ore">0 ore</span></div>
         <div id="rf-ore"></div>
         <button type="button" class="aggiungi" onclick="aggiungiOreRapportino()"><svg class="i"><use href="#i-plus"/></svg>Aggiungi operaio</button>
       </div>
 
       <div class="modulo rf-extra">
-        <div class="titolo"><span class="t-icona azzurro"><svg class="i"><use href="#i-camera"/></svg></span>Foto</div>
+        <div class="titolo" id="rf-sez-5"><span class="t-icona azzurro"><svg class="i"><use href="#i-camera"/></svg></span>5 · Documentazione · Foto e allegati</div>
         <div class="foto-galleria" id="rf-foto"></div>
         <input type="file" id="rf-foto-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple style="display:none" onchange="aggiungiFotoRapportino(this)">
         <input type="file" id="rf-foto-camera" accept="image/*" capture="environment" style="display:none" onchange="aggiungiFotoRapportino(this)">
@@ -1015,7 +1029,7 @@
       </div>
 
       <div class="modulo rf-extra">
-        <div class="titolo"><span class="t-icona att"><svg class="i"><use href="#i-pen"/></svg></span>Firma del cliente</div>
+        <div class="titolo" id="rf-sez-6"><span class="t-icona att"><svg class="i"><use href="#i-pen"/></svg></span>6 · Conclusione · Firma del cliente</div>
         <div class="cliente" id="rf-firma-box" style="border:none;background:none;padding:0;margin:0">
           <button type="button" class="firma-anteprima" aria-label="Firma del cliente: tocca per far firmare" onclick="if(!this.closest('form').classList.contains('sola-lettura')) apriFirmaOverlay(this)">
             <img class="firma-img nascosto" alt="Firma cliente">

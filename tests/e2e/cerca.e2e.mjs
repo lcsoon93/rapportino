@@ -181,12 +181,12 @@ try{
 
   await prova("menu in basso: «Cerca» al posto di «Clienti»; tre linguette, Rapportini per prima", async()=>{
     const voci = await pa.$$eval(".navbar .nav-btn", bb=>bb.map(b=>b.textContent.trim()));
-    assert.ok(voci.includes("Trova") && !voci.includes("Clienti"), JSON.stringify(voci));
-    await pa.click('.navbar .nav-btn[data-voce="cerca"]');
+    assert.ok(voci.includes("Rapportini") && voci.includes("Clienti"), JSON.stringify(voci));
+    await pa.click('.navbar .nav-btn[data-voce="rapportini"]');
     await pa.waitForSelector("#vista-cerca:not(.nascosto)");
     assert.deepEqual(await pa.$$eval("#cerca-schede [role=tab]", bb=>bb.map(b=>[b.textContent, b.getAttribute("aria-selected")])),
       [["Rapportini", "true"], ["Clienti", "false"], ["Interventi", "false"]]);
-    assert.equal(await pa.$eval('.navbar .nav-btn[data-voce="cerca"]', b=>b.getAttribute("aria-current")), "page");
+    assert.equal(await pa.$eval('.navbar .nav-btn[data-voce="rapportini"]', b=>b.getAttribute("aria-current")), "page");
   });
 
   await prova("senza scrivere: i rapportini del mese, i più recenti in alto, per giorno, con operai e orari", async()=>{
@@ -453,7 +453,7 @@ try{
   const mario = await apri(browser, base, MARIO);
   const pm = mario.page;
   await prova("operaio: «Cerca» nel menu; solo i suoi rapportini, senza filtro operaio; Elimina solo sulle sue bozze", async()=>{
-    await pm.click('.navbar .nav-btn[data-voce="cerca"]');
+    await pm.click('.navbar .nav-btn[data-voce="rapportini"]');
     await pm.click("#cerca-tab-rapportini");
     await attendiNota(pm, "#cr-nota", /2 rapportini · Dicembre 2026/);
     assert.equal(await pm.isVisible("#cr-operaio"), false);
@@ -474,7 +474,7 @@ try{
   const ufficio = await apri(browser, base, UFFICIO);
   const pu = ufficio.page;
   await prova("ufficio: vede tutti i rapportini, nel ⋯ niente Elimina", async()=>{
-    await pu.click('.navbar .nav-btn[data-voce="cerca"]');
+    await pu.click('.navbar .nav-btn[data-voce="rapportini"]');
     await pu.click("#cerca-tab-rapportini");
     await attendiNota(pu, "#cr-nota", /3 rapportini · Dicembre 2026/);
     await pu.click("#cr-elenco .cr-tre");

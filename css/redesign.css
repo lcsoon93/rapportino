@@ -1,0 +1,36 @@
+/* Redesign UX/UI completo 21/12/2026: professionale sobrio, coerente con identità esistente.
+   Navigazione a 6 voci, dashboard a sezioni, stati leggibili, modulo a sezioni numerate. */
+:root{--rd-ink:#1C2534;--rd-accent:#2E3D63;--rd-accent2:#46598C;--rd-line:#DDE2EA;--rd-bg:#F4F5F7}
+body{background:var(--rd-bg)}
+@media(max-width:1199px){.navbar .nav-btn{flex:1 1 0;min-width:0;font-size:10.5px;padding-left:2px;padding-right:2px}}
+@media(max-width:420px){.navbar .nav-btn{font-size:9.5px;letter-spacing:-.2px}}
+@media(min-width:1200px){.navbar .nav-btn{font-size:14px}}
+.mg-chips{display:flex;flex-wrap:wrap;gap:8px}
+.mg-chip.att{border-color:#E7D9B8;background:#FBF6E9}
+.mg-chip.err{border-color:#EFC4C0;background:#FDF0EF;color:#8F1D16}
+.card.intervento{border:1px solid var(--rd-line);border-radius:18px;box-shadow:0 1px 3px rgba(28,37,52,.05)}
+.int-badge .badge{font-weight:800}
+.sezione-head h2{letter-spacing:-.3px}
+.gruppo-tit{color:var(--rd-accent2);letter-spacing:1.4px}
+.rf-sezioni{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 2px;background:var(--rd-bg)}
+.rf-sezioni a{flex:none;text-decoration:none;font-weight:800;font-size:13px;color:var(--rd-accent);
+  background:#fff;border:1px solid var(--rd-line);border-radius:99px;padding:10px 14px;min-height:44px;display:flex;align-items:center}
+#rap-form .modulo{border:1px solid var(--rd-line);border-radius:20px;background:#fff}
+#rap-form .titolo{font-size:18px;letter-spacing:-.3px}
+.as-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.as-giorno{background:#fff;border:1px solid var(--rd-line);border-radius:12px;padding:8px 6px;text-align:center;min-height:58px}
+.as-giorno b{display:block;font-size:11.5px;text-transform:capitalize}
+.as-giorno small{color:#3E7C74;font-weight:700;font-size:10.5px}
+.as-giorno.occupato{background:#FBF6E9;border-color:#E7D9B8}
+.as-giorno.occupato small{color:#7A5514}
+body[data-ruolo="worker"] .mg-az{min-height:76px}
+body[data-ruolo="worker"] .btn-primario{min-height:56px;font-size:16px}
+.cerca-seg button{min-height:52px;font-weight:800}
+.voce{min-height:64px}
+@media(max-width:700px){
+  .mg-azioni4{grid-template-columns:1fr 1fr}
+  .as-cal{grid-template-columns:repeat(4,1fr)}
+  .int-azioni .btn{min-height:52px;flex:1}
+}
+
+#mg-data-oggi{text-transform:none}

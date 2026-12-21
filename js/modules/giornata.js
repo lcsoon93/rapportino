@@ -55,11 +55,15 @@ function cardIntervento({ intervento: i, stato: st }){
   const oraHtml = o.tipo === "programmato" ? `<div class="int-ora" title="Orario programmato">${o.ora}</div>`
     : o.tipo === "effettivo" ? `<div class="int-ora effettivo" title="Inizio effettivo dal rapportino (nessun orario programmato)">${o.ora}<small>effettivo</small></div>`
     : `<div class="int-ora vuota" title="Nessun orario programmato">—<small>senza ora</small></div>`;
-  const sotto = [i.descrizione ? esc(i.descrizione) : "",
+  const sotto = [i.indirizzo ? "📍 " + esc(i.indirizzo) : "",
+    i.descrizione ? esc(i.descrizione) : "",
+    i.tipologia ? esc(i.tipologia) : "",
     o.tipo !== "programmato" ? "Orario non programmato" : "",
     o.lavoro ? "Lavoro effettivo " + o.lavoro : ""].filter(Boolean).join(" · ");
   return card({ oraHtml, titolo: i.cliente, sotto,
-    badge: badge("Programmato", "neutro") + badge(st.label, st.classe) + (i.priorita === "urgente" ? badge("Urgente", "err") : ""),
+    badge: badge(i.stato === "annullato" ? "Annullato" : st.codice === "completato" ? "Completato" : st.codice === "in_corso" || st.codice === "da_completare" ? "In corso" : "Pianificato", st.classe) +
+      badge(rap ? "Rapportino presente" : "Rapportino mancante", rap ? "ok" : "att") +
+      (i.priorita === "urgente" ? badge("Urgente", "err") : ""),
     azioni: azione + dettaglio });
 }
 function cardImprevisto({ rapportino: r, stato: st }){
@@ -151,6 +155,14 @@ async function disegna(){
   $("mg-completati").textContent = c.completati;
   $("mg-completati-lab").textContent = plurale(c.completati, "completato", "completati");
   $("mg-ore").textContent = minutiAOre(c.minuti);
+  const daSvolgere = g.schede.filter(s=>s.stato.codice !== "completato").length;
+  if($("mg-dasvolgere")) $("mg-dasvolgere").textContent = daSvolgere;
+  if($("mg-bozze-n")) $("mg-bozze-n").textContent = g.bozze.length;
+  const urgenti = interventi.filter(i=>i.priorita === "urgente" && i.stato !== "completato" && i.stato !== "annullato").length;
+  if($("mg-urgenti")){ $("mg-urgenti").textContent = urgenti; $("mg-urgenti-chip").classList.toggle("nascosto", !urgenti); }
+  // ruolo in chiaro sotto il saluto: interfaccia adattata a admin / ufficio / operaio
+  const ruoli = { admin: "Amministratore · situazione generale aziendale", company: "Ufficio / Azienda · agenda, assegnazioni e controllo", worker: "Operaio · i tuoi interventi e rapportini" };
+  $("mg-data-oggi").textContent = formattaData(oggi) + (profilo.ruolo ? " · " + (ruoli[profilo.ruolo] || profilo.ruolo) : "");
 
   // interventi programmati di oggi: prima quelli da riprendere
   const ordine = { da_completare: 0, in_corso: 1, da_iniziare: 2, completato: 3 };

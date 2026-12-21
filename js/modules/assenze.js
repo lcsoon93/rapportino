@@ -28,6 +28,19 @@ export async function disegnaAssenze(){
     const lista = await elencoAssenze({ dal: sposta(oggi, -31), al: sposta(oggi, 92), operaio: tutti ? null : profilo.id });
     if(n !== giro) return;
     gruppi = raggruppaAssenze(lista);
+    // calendario disponibilità: prossimi 14 giorni, chi è assente (admin/ufficio) o le proprie assenze
+    const cal = $("as-calendario");
+    if(cal){
+      const perGiorno = new Map();
+      lista.forEach(a=>{ if(!perGiorno.has(a.data)) perGiorno.set(a.data, []); perGiorno.get(a.data).push(a); });
+      cal.innerHTML = '<p class="elenco-nota" style="margin:8px 2px 6px"><b>Disponibilità prossimi 14 giorni</b> · Ferie, Malattia, Permesso/Altra assenza</p>' +
+        '<div class="as-cal">' + Array.from({ length: 14 }, (_, k)=>{
+          const iso = sposta(oggi, k), assenti = perGiorno.get(iso) || [];
+          const nomi = tutti ? assenti.map(a=>nomeOperaio(a.operaio_id) + " (" + TIPI_ASSENZA[a.tipo] + ")").join(", ") : assenti.map(a=>TIPI_ASSENZA[a.tipo]).join(", ");
+          return '<div class="as-giorno' + (assenti.length ? " occupato" : "") + '" title="' + esc(nomi || "Tutti disponibili") + '">' +
+            '<b>' + esc(giornoBreve(iso)) + '</b><small>' + esc(assenti.length ? (tutti ? assenti.length + " assenti" : nomi) : "Disponibile") + '</small></div>';
+        }).join("") + '</div>';
+    }
     $("as-elenco").innerHTML = gruppi.length ? gruppi.map((g, i)=>{
       const quando = g.dal === g.al ? giornoBreve(g.dal) : giornoBreve(g.dal) + " – " + giornoBreve(g.al) + " (" + g.giorni + " g.)";
       const passato = g.al < oggi;

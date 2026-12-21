@@ -190,7 +190,7 @@ try{
   const pm = mario.page;
 
   await prova("menu in basso: Oggi · Agenda · Nuovo · Cerca · Altro; «Nuovo» è il pulsante tondo al centro; «Oggi» attivo", async()=>{
-    assert.deepEqual(await vociNav(pm), ["Oggi", "Lavoro", "Crea", "Trova", "Menu"]);
+    assert.deepEqual(await vociNav(pm), ["Oggi", "Agenda", "Rapportini", "Nuovo", "Clienti", "Gestione"]);
     assert.ok(await esiste(pm, '.navbar .nav-btn.nav-nuovo[data-voce="nuovo"] .nav-tondo'));
     assert.equal(await pm.$eval(".navbar .nav-nuovo", b=>b.getAttribute("aria-haspopup")), "dialog");
     assert.deepEqual(await corrente(pm), ["giornata"]);
@@ -222,7 +222,7 @@ try{
 
   await prova("«+ Nuovo» per l'operaio: rapportino, cliente, assenza (niente intervento); × e Esc chiudono", async()=>{
     await apriNuovo(pm);
-    assert.equal(await testo(pm, "#sl-titolo"), "Crea");
+    assert.equal(await testo(pm, "#sl-titolo"), "Nuovo");
     assert.deepEqual(await vociFoglio(pm), ["Nuovo rapportino", "Nuovo cliente", "Ferie, malattia o permesso"]);
     await pm.click("#sl-chiudi");
     await pm.waitForSelector(foglio, { state: "detached" });
@@ -255,7 +255,7 @@ try{
     await pm.click("#mg-cerca-rapportini");
     await pm.waitForSelector("#vista-cerca:not(.nascosto)");
     assert.equal(await pm.$eval("#cerca-tab-rapportini", b=>b.getAttribute("aria-selected")), "true");
-    assert.deepEqual(await corrente(pm), ["cerca"]);
+    assert.deepEqual(await corrente(pm), ["rapportini"]);
     await vaiA(pm, "giornata");
     await pm.click("#mg-cerca-clienti");
     await pm.waitForSelector("#vista-cerca:not(.nascosto)");
@@ -288,8 +288,8 @@ try{
   await prova("Altro: «Stampe e report» in cima; apre la vista con ritorno ad Altro; Account più in basso", async()=>{
     await vaiA(pm, "altro");
     const gruppi = await pm.$$eval("#vista-altro .gruppo", gg=>gg.filter(g=>g.offsetParent).map(g=>g.querySelector(".gruppo-tit").textContent.trim()));
-    assert.equal(gruppi[0], "Documenti", JSON.stringify(gruppi));
-    assert.ok(gruppi.indexOf("Account") > 0, JSON.stringify(gruppi));
+    assert.equal(gruppi[0], "Report e documenti", JSON.stringify(gruppi));
+    assert.ok(gruppi.indexOf("Impostazioni") > 0, JSON.stringify(gruppi));
     await pm.click("#altro-stampe");
     await pm.waitForSelector("#vista-rapporti:not(.nascosto)");
     assert.equal(await testo(pm, "#vista-rapporti h1"), "Stampe e report");
@@ -314,7 +314,7 @@ try{
     assert.deepEqual(await riquadri(pa), ["Programma intervento", "Compila rapportino", "Cerca rapportino", "Cerca cliente"]);
     assert.equal(await pa.$eval("#mg-assenza", el=>!!el.offsetParent), false);
     assert.equal(await testo(pa, "#mg-cerca-rap-sotto"), "Cliente, data, operaio");
-    assert.deepEqual(await vociNav(pa), ["Oggi", "Lavoro", "Crea", "Trova", "Menu"]);
+    assert.deepEqual(await vociNav(pa), ["Oggi", "Agenda", "Rapportini", "Nuovo", "Clienti", "Gestione"]);
   });
   await prova("amministratore: «+ Nuovo» con tutte e quattro le voci; Nuovo intervento apre il modulo", async()=>{
     await apriNuovo(pa);
@@ -333,7 +333,7 @@ try{
     assert.equal(await pu.$eval("#mg-nuovo-rapportino", el=>!!el.offsetParent), false);
   });
   await prova("ufficio: «+ Nuovo» senza «Nuovo rapportino»", async()=>{
-    assert.deepEqual(await vociNav(pu), ["Oggi", "Lavoro", "Crea", "Trova", "Menu"]);
+    assert.deepEqual(await vociNav(pu), ["Oggi", "Agenda", "Rapportini", "Nuovo", "Clienti", "Gestione"]);
     await apriNuovo(pu);
     assert.deepEqual(await vociFoglio(pu), ["Nuovo intervento", "Nuovo cliente", "Ferie, malattia o permesso"]);
     await pu.keyboard.press("Escape");
@@ -358,7 +358,7 @@ try{
   });
   await prova("routing: hash della vista, Indietro e refresh sulla stessa vista", async()=>{
     const p = pc.page;
-    await p.click('.navbar .nav-btn[data-voce="cerca"]');
+    await p.click('.navbar .nav-btn[data-voce="rapportini"]');
     await p.waitForSelector("#vista-cerca:not(.nascosto)");
     assert.equal(new URL(p.url()).hash, "#cerca");
     await p.goBack();

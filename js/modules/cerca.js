@@ -34,7 +34,7 @@ const LIMITE = 300;
 const CHIAVE = "cerca:scheda";
 function schedaSalvata(){ try{ const s = localStorage.getItem(CHIAVE); return SCHEDE.includes(s) ? s : "rapportini"; }catch(e){ return "rapportini"; } }
 let scheda = schedaSalvata();
-const filtri = { mese: "", giorno: "", operaio: "", soloBozze: false };      // giorno "" = tutto il mese
+const filtri = { mese: "", giorno: "", operaio: "", soloBozze: false, ordine: "recenti" };      // giorno "" = tutto il mese
 let timer = null, richiesta = 0;
 let righe = new Map();                 // id -> rapportino mostrato (per il menu ⋯)
 
@@ -52,6 +52,16 @@ export function cercaScheda(s){
     $("cerca-p-" + k).classList.toggle("nascosto", k !== scheda);
   });
   $("cerca-input").placeholder = SEGNAPOSTO[scheda];
+  document.querySelectorAll(".navbar .nav-btn").forEach(b=>{
+    if(b.dataset.voce === scheda) b.setAttribute("aria-current", "page");
+    else if(["rapportini", "clienti"].includes(b.dataset.voce)) b.removeAttribute("aria-current");
+  });
+  const titoli = { rapportini: ["Rapportini", "Elenco, consultazione e gestione dei rapportini"],
+    clienti: ["Clienti", "Anagrafica e storico clienti"],
+    interventi: ["Interventi", "Cerca tra gli interventi programmati e passati"] };
+  const h = document.querySelector("#vista-cerca h1"), sub = document.querySelector("#vista-cerca .vh-sub");
+  if(h) h.textContent = titoli[scheda][0];
+  if(sub) sub.textContent = titoli[scheda][1] + " · ricerca in " + scheda;
   disegnaCerca();
 }
 // apre Cerca su una linguetta (es. "clienti" da Altro → Anagrafica)
@@ -99,6 +109,14 @@ export function spostaGiornoCerca(n){ if(filtri.giorno) impostaGiorno(giornoSpos
 export function togliGiornoCerca(){ impostaGiorno(""); }
 export function scegliOperaioCerca(sel){ filtri.operaio = sel.value; disegnaCerca(); }
 export function interruttoreBozze(){ filtri.soloBozze = !filtri.soloBozze; disegnaCerca(); }
+export function ordineCerca(sel){ filtri.ordine = sel.value; disegnaCerca(); }
+export function ordinaRapportini(elenco){
+  const copia = [...elenco];
+  if(filtri.ordine === "vecchi") copia.sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  else if(filtri.ordine === "cliente") copia.sort((a,b)=>String(a.cliente || "").localeCompare(String(b.cliente || ""), "it"));
+  else copia.sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  return copia;
+}
 
 function nota(id, testo){ $(id).textContent = testo || ""; }
 // testo da mandare al server: senza i nomi degli operai (non sono nelle colonne di testo del server,
@@ -191,7 +209,7 @@ async function disegnaRapportini(){
     const quanti = elenco.length === 1 ? "1 rapportino" : elenco.length + " rapportini";
     nota("cr-nota", cerca ? quanti + " in tutti i mesi" + (letti.length >= LIMITE ? " (i più recenti: scrivi qualcosa di più preciso)" : "")
       : quanti + " · " + nomePeriodo());
-    $("cr-elenco").innerHTML = elenco.length ? elencoPerGiorno(elenco, rigaRapportino)
+    $("cr-elenco").innerHTML = elenco.length ? elencoPerGiorno(ordinaRapportini(elenco), rigaRapportino, filtri.ordine === "vecchi")
       : '<div class="card vuoto"><div class="v-icona">' + icona("search", "i-lg") + '</div><h3>Nessun rapportino</h3><p>' +
         (cerca ? "Prova con un'altra parola (cliente, via, lavoro)." : filtri.giorno ? "Cambia giorno, togli i filtri o torna a tutto il mese (×)." : "Cambia mese o togli i filtri.") + '</p></div>';
     $("cr-stampa").classList.toggle("nascosto", cerca || !elenco.some(r=>r.stato === "completato"));

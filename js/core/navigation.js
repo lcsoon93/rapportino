@@ -10,7 +10,7 @@ import { puo, vistaIniziale, vocinav } from "./permessi.js";
 // suoi PDF); home e lavoro = schermate precedenti, non piu' raggiungibili (nessun permesso).
 // "reportmese" = la vista mese aperta da Stampe e report come "Report ore del mese".
 export const VISTE = ["home","giornata","giorno","calgiorno","sett","mese","cerca","altro","lavoro","interventi","rapportino","rapporti","utenti","storico","archivio"];
-export const VOCE_NAV = {home:"giornata", giornata:"giornata", giorno:"altro", calgiorno:"agenda", sett:"agenda", mese:"agenda", cerca:"cerca", altro:"altro",
+export const VOCE_NAV = {home:"giornata", giornata:"giornata", giorno:"altro", calgiorno:"agenda", sett:"agenda", mese:"agenda", cerca:"rapportini", altro:"altro",
   lavoro:"giornata", interventi:"agenda", storico:"altro", rapportino:"", rapporti:"altro", utenti:"altro", archivio:"altro"};
 let modoMese = "agenda";             // "agenda" = solo calendario; "report" = report ore del mese
 export let vistaCorrente = "home";
@@ -22,6 +22,13 @@ export function vistaDaHash(){
   return VISTE.includes(nome) || nome === "cal" || nome === "reportmese" ? nome : null;
 }
 export function mostraVista(v, daCronologia = false){
+  if(typeof v === "string" && v.startsWith("cerca:")){
+    // Rapportini / Clienti dalla navigazione: stessa vista Ricerca, linguetta giusta
+    const scheda = v.slice(6);
+    VOCE_NAV.cerca = scheda === "clienti" ? "clienti" : "rapportini";
+    if(window.apriCerca) return window.apriCerca(scheda);
+    v = "cerca";
+  }
   if(v === "cal") v = ultimaVistaCal;   // voce "Agenda" dell'operaio: ultima tra giorno, settimana e mese
   if(v === "reportmese"){ v = "mese"; modoMese = "report"; } else if(v === "mese") modoMese = "agenda";
   if(!VISTE.includes(v) || !puo("vista." + v)) v = vistaIniziale();
